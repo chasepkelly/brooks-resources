@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My 2027 Marketing Calendar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Geist:wght@400..700&family=Manrope:wght@400..700&display=swap">
+<style>
+:root{
+  --ground:#ffffff;
+  --surface:#fafafa;
+  --line:#e2e2e2;
+  --ink:#181619;
+  --muted:#5d6c7b;
+  --red:#ee4036;
+  --red-deep:#a31916;
+  --on-accent:#ffffff;
+  --brand:"Bebas Neue","Arial Narrow",Impact,sans-serif;
+  --head:Geist,"Helvetica Neue",Arial,sans-serif;
+  --body:Manrope,"Helvetica Neue",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:#ffffff;color:var(--ink);margin:0;font-family:var(--body);font-size:15px;line-height:1.55;font-weight:400}
+.gc{max-width:900px;margin:0 auto;background:#ffffff;color:var(--ink);padding-top:24px;padding-bottom:48px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));overflow-wrap:anywhere}
+.gc p{margin:0 0 8px}
+.gc b,.gc strong{font-weight:700}
+.wordmark{font-family:var(--brand);font-size:28px;line-height:1;letter-spacing:.08em;color:var(--ink);text-transform:uppercase}
+.wordmark .go{color:var(--red)}
+.eyebrow{font-family:var(--brand);font-size:24px;line-height:1;letter-spacing:.08em;color:var(--red);text-transform:uppercase;margin:0}
+.gc h1{font-family:var(--brand);font-weight:400;font-size:52px;line-height:.95;letter-spacing:.01em;color:var(--red);text-transform:uppercase;margin:6px 0 6px}
+.gc h2{font-family:var(--brand);font-weight:400;font-size:32px;line-height:1;letter-spacing:.02em;color:var(--red);text-transform:uppercase;margin:0 0 6px}
+.gc h3{font-family:var(--head);font-weight:600;font-size:17px;line-height:1.3;color:var(--ink);margin:0 0 4px}
+.sub{font-family:var(--head);font-weight:500;font-size:17px;line-height:1.35;color:var(--ink);margin:0 0 4px}
+.cap{font-size:13px;line-height:1.4;font-weight:500;color:var(--muted)}
+.tag{display:inline-block;background:var(--red-deep);color:var(--on-accent);font-family:var(--head);font-weight:700;font-size:11px;line-height:1;letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border-radius:4px;vertical-align:middle;white-space:nowrap}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.fill{display:block;border-bottom:1px solid var(--muted);height:24px}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 8px;margin:6px 0}
+.row .lbl{font-family:var(--head);font-weight:600;font-size:14px;line-height:1.3;white-space:nowrap;padding-bottom:2px}
+.row .fill{flex:1 1 140px;min-width:120px}
+.key{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:14px;line-height:1.45;background:#ffffff}
+.foot{margin-top:14px;padding-top:8px;border-top:1px solid var(--line)}
+.pg{margin:0 0 32px}
+@media (max-width:700px){
+  .gc{padding-top:16px}
+  .gc h1{font-size:42px}
+  .grid2,.grid4,.days,.quarters,.months{grid-template-columns:1fr !important}
+  .row .lbl{white-space:normal}
+}
+@page{size:letter;margin:0.45in}
+@media print{
+  html,body{background:#ffffff !important}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .gc{max-width:none;padding:0}
+  .pg{margin:0;break-after:page;page-break-after:always}
+  .pg:last-child{break-after:auto;page-break-after:auto}
+  .month,.card,.script{break-inside:avoid;page-break-inside:avoid}
+}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 10px}
+.day{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#ffffff}
+.day .dn{font-family:var(--head);font-weight:700;font-size:13px;letter-spacing:.04em;text-transform:uppercase;background:var(--red-deep);color:var(--on-accent);border-radius:4px;display:inline-block;padding:2px 7px;margin-bottom:5px}
+.day .dt{font-family:var(--head);font-weight:600;font-size:14px;line-height:1.25;margin:0 0 3px}
+.day .dd{font-size:12.5px;line-height:1.35;color:var(--muted);margin:0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#ffffff}
+.stat{display:flex;align-items:center;gap:8px}
+.stat .n{font-family:var(--brand);font-size:30px;line-height:1;color:var(--red)}
+.stat .l{font-size:13px;line-height:1.3;color:var(--ink)}
+.sec{margin:0 0 10px}
+.sec .card{padding:10px 14px}
+.months{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.month{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#ffffff}
+.mn{font-family:var(--brand);font-size:26px;line-height:1;letter-spacing:.04em;color:var(--red);text-transform:uppercase}
+.theme{font-family:var(--head);font-weight:600;font-size:14.5px;line-height:1.3;margin:2px 0 4px}
+.month .it{font-size:14px;line-height:1.4;margin:0 0 3px}
+.month .it .cap{font-size:12px}
+.month .it .k{font-family:var(--head);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block}
+.month .row{margin:1px 0}
+.month .fill{height:20px}
+.month .row .lbl{font-size:13px}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.quarters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 14px}
+.q .qh{font-family:var(--brand);font-size:26px;line-height:1;letter-spacing:.04em;color:var(--red);margin-bottom:4px}
+.rally{background:var(--red-deep);color:var(--on-accent);border-radius:12px;padding:14px 18px;margin:0 0 12px}
+.rally h2{color:var(--on-accent)}
+.rally p{color:var(--on-accent);font-size:15.5px;margin:0 0 4px}
+.rally .fill{border-bottom-color:#ffffff}
+.rally .row .lbl{color:var(--on-accent)}
+.intro{margin:0 0 8px}
+.hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 24px}
+.nm{display:flex;align-items:flex-end;gap:8px;flex:1 1 220px;max-width:340px}
+.nm .lbl{font-family:var(--head);font-weight:600;font-size:14px;white-space:nowrap;padding-bottom:2px}
+.nm .fill{flex:1}
+#p1 .fill{height:20px}
+#p1 .row{margin:4px 0}
+#p1 .card{padding:8px 12px}
+#p1 .stat .n{font-size:32px}
+#p1 .stat{padding:6px 10px}
+#p1 .grid4{margin-top:6px}
+#p1 .days{margin:6px 0 8px}
+.mini{font-size:13px;line-height:1.4;color:var(--muted);margin:2px 0 0}
+@media print{
+  .gc h1{font-size:42px;margin:2px 0 2px}
+  #p1 .sec h2{margin-bottom:3px}
+  .gc .pg>h2.big{margin-bottom:4px}
+}
+</style></head><body>
+<div class="gc">
+<div class="pg" id="p1">
+<div class="hdr"><div><div class="wordmark"><span class="go">GO!</span> COACHING</div>
+<p class="eyebrow">Foundations Masterclass: Win 2027 Before It Starts</p></div>
+<div class="nm"><span class="lbl">My name</span><span class="fill"></span></div></div>
+<h1>My 2027 Marketing Calendar</h1>
+
+<div class="grid2 top">
+<div class="sec"><h2>Who</h2>
+<div class="card">
+<h3>My numbers</h3>
+<div class="row"><span class="lbl">My Target 300 RLTRs</span><span class="fill"></span></div>
+<div class="row"><span class="lbl">My Focus 50 RLTRs</span><span class="fill"></span></div>
+<div class="row"><span class="lbl">My Focus 50 COIs</span><span class="fill"></span></div>
+<div class="row"><span class="lbl">My Focus 50 VIPs</span><span class="fill"></span></div>
+<div class="row"><span class="lbl">My Focus 50 Clients</span><span class="fill"></span></div>
+<h3 style="margin-top:10px">My top 3 audiences for 2027</h3>
+<div class="row"><span class="lbl">1</span><span class="fill"></span></div>
+<div class="row"><span class="lbl">2</span><span class="fill"></span></div>
+<div class="row"><span class="lbl">3</span><span class="fill"></span></div>
+<p class="mini" style="margin-top:8px"><b>RLTR</b> = realtor. <b>Target 300</b> = 300+ realtors who know and like you. <b>Focus 50</b> = the 50 you nurture most in each list. <b>COI</b> = circle of influence (advisors, attorneys, CPAs, insurance). <b>VIP</b> = family, friends and mentors who open doors. <b>Clients</b> = closed with you two or more times, or referred you.</p>
+<p class="mini">The funnel: 1,000 realtors see you, 300 know and like you, 50 know, like and trust you, 10 love you.</p>
+</div></div>
+<div>
+<div class="sec"><h2>What</h2>
+<div class="card">
+<h3>My weekly value</h3>
+<p class="mini" style="margin-bottom:2px">One Realtor Value Bomb (RVB), a short done-for-you playbook, sent to your realtors every week. Week 1 Growth, Week 2 Positioning, Week 3 Utility, Week 4 Scripting.</p>
+<div class="row"><span class="lbl">The value I will give every week</span><span class="fill"></span></div>
+<div class="row"><span class="fill"></span></div>
+</div></div>
+<div class="sec"><h2>How</h2>
+<div class="card">
+<h3>My 2 events per month</h3>
+<p class="mini" style="margin-bottom:2px">Events are 1-to-many, built to set up 1-to-1 meetings. Before you invite anyone, write one sentence each for the 3E Invite: Exciting, Exclusive, Enticing.</p>
+<div class="row"><span class="lbl">Event 1 (format and topic)</span><span class="fill"></span></div>
+<div class="row"><span class="fill"></span></div>
+<div class="row"><span class="lbl">Event 2 (format and topic)</span><span class="fill"></span></div>
+<div class="row"><span class="fill"></span></div>
+</div></div>
+</div>
+</div>
+
+<div class="sec"><h2>When</h2>
+<div class="days"><div class="day"><span class="dn">Mon</span><p class="dt">Realtor Outreach</p><p class="dd">RLTR (realtor) voice-to-voice (V2V) Power Hour: a blocked, themed phone hour.</p></div><div class="day"><span class="dn">Tue</span><p class="dt">Database and Past Clients</p><p class="dd">Call and nurture the people who already closed with you.</p></div><div class="day"><span class="dn">Wed</span><p class="dt">Pipeline Follow-Ups</p><p class="dd">Move the loans and leads you already have forward.</p></div><div class="day"><span class="dn">Thu</span><p class="dt">New Lead Prospecting</p><p class="dd">Plus 777 database calls: closed in the last 7 days, anniversary in the next 7, birthday in the next 7.</p></div><div class="day"><span class="dn">Fri</span><p class="dt">Gratitude, Social and Review Requests</p><p class="dd">Say thank you, post, and ask for reviews.</p></div></div>
+<div class="grid4">
+<div class="stat"><div class="n">4</div><div class="l">Monday realtor emails a month</div></div>
+<div class="stat"><div class="n">2</div><div class="l">database emails a month</div></div>
+<div class="stat"><div class="n">3</div><div class="l">social posts a week</div></div>
+<div class="stat"><div class="n">1</div><div class="l">event a week, host or attend</div></div>
+</div>
+</div>
+
+<p class="cap foot">GO! Coaching Foundations (Level 1) | Win 2027 Before It Starts | Presented by Brooks Kelly</p>
+</div>
+
+<div class="pg" id="p2">
+<h2 class="big" style="font-size:36px">My 12-Month Grid: January to June</h2>
+<div class="key"><b>Key:</b> <span class="tag">NEW</span> means a new suggestion for 2027, not yet taught by GO! No tag means it comes from GO! Coaching material (value bombs, presentation decks, Brooks, Amir and other coaches). Swap anything to fit your market.</div>
+<div class="months"><div class="month"><div class="mn">January 2027</div><div class="theme">Fresh start: update your lists and reset <span class="tag">NEW</span></div><p class="it"><span class="k">Event or Lunch and Learn</span>Annual Real Estate Review for your agents’ databases <span class="cap">(RLTR Value Bomb topic)</span></p><p class="it"><span class="k">Value piece to send</span>The Listing Launch Checklist</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div><div class="month"><div class="mn">February 2027</div><div class="theme">Be easy to find: AI search and reviews <span class="tag">NEW</span></div><p class="it"><span class="k">Event or Lunch and Learn</span>How to Get Found in AI Search <span class="cap">(RLTR deck, Feb 2026)</span></p><p class="it"><span class="k">Value piece to send</span>Every Dollar Due at Closing</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div><div class="month"><div class="mn">March 2027</div><div class="theme">Spring buying season kickoff <span class="tag">NEW</span></div><p class="it"><span class="k">Event or Lunch and Learn</span>Open Houses That Close Deals <span class="cap">(RLTR deck, Feb 2026)</span></p><p class="it"><span class="k">Value piece to send</span>The Appraisal Gap Strategy</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div><div class="month"><div class="mn">April 2027</div><div class="theme">Peak season: conversations over content <span class="tag">NEW</span></div><p class="it"><span class="k">Event or Lunch and Learn</span>Stop Chasing Views, Start Building Conversations <span class="cap">(RLTR deck, Apr 2026)</span></p><p class="it"><span class="k">Value piece to send</span>The Concession Calculator</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div><div class="month"><div class="mn">May 2027</div><div class="theme">Partner month: bring in sponsors <span class="tag">NEW</span></div><p class="it"><span class="k">Event or Lunch and Learn</span>Top producer panel or happy hour with 2 to 3 sponsors (title, insurance, inspector) <span class="cap">(Justin Lopatin)</span></p><p class="it"><span class="k">Value piece to send</span>The Stalled Listing Rescue Plan</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div><div class="month"><div class="mn">June 2027</div><div class="theme">Mid-year stamina check <span class="tag">NEW</span></div><p class="it"><span class="k">Event or Lunch and Learn</span>The Endurance Agent <span class="cap">(RLTR deck, Jun 2026)</span></p><p class="it"><span class="k">Value piece to send</span>The Lease Renewal Intercept</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div></div>
+<p class="cap foot">GO! Coaching Foundations (Level 1) | Win 2027 Before It Starts | Presented by Brooks Kelly</p>
+</div>
+<div class="pg" id="p3">
+<h2 class="big" style="font-size:36px">My 12-Month Grid: July to December</h2>
+<div class="months"><div class="month"><div class="mn">July 2027</div><div class="theme">Mid-year equity check-ins</div><p class="it"><span class="k">Event or Lunch and Learn</span>The Supercharged Real Estate Agent <span class="cap">(Amir’s RLTR deck, Jul 2026)</span></p><p class="it"><span class="k">Value piece to send</span>Past-Client Equity Check-In</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div><div class="month"><div class="mn">August 2027</div><div class="theme">Back-to-school reset and database touches <span class="tag">NEW</span></div><p class="it"><span class="k">Event or Lunch and Learn</span>30-minute Realtor Mastermind: How to Convert Open House Visitors Into Clients <span class="cap">(Brooks)</span></p><p class="it"><span class="k">Value piece to send</span>The New Construction Gap</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div><div class="month"><div class="mn">September 2027</div><div class="theme">Year-end closing countdown</div><p class="it"><span class="k">Event or Lunch and Learn</span>The Conversation Playbook workshop (role plays and a game) <span class="cap">(RLTR Presentations)</span></p><p class="it"><span class="k">Value piece to send</span>The Year End Closing Countdown</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div><div class="month"><div class="mn">October 2027</div><div class="theme">Start the Q1 listing pipeline <span class="tag">NEW</span></div><p class="it"><span class="k">Event or Lunch and Learn</span>30-minute Realtor Mastermind: How to Get More Listings in a Low-Inventory Market <span class="cap">(Brooks)</span></p><p class="it"><span class="k">Value piece to send</span>The Q4 Objection Pack</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div><div class="month"><div class="mn">November 2027</div><div class="theme">The Q1 listing pipeline builder</div><p class="it"><span class="k">Event or Lunch and Learn</span>Workshop: Social Media Blueprint for Attracting More Listings <span class="cap">(Brooks)</span></p><p class="it"><span class="k">Value piece to send</span>The Q1 Listing Pipeline Builder</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div><div class="month"><div class="mn">December 2027</div><div class="theme">Thank your partners and get a head start on 2028 <span class="tag">NEW</span></div><p class="it"><span class="k">Event or Lunch and Learn</span>Happy hour with 2 to 3 sponsors as a client and partner thank-you <span class="cap">(Justin Lopatin)</span></p><p class="it"><span class="k">Value piece to send</span>The Delisted Seller Play</p><div class="row"><span class="lbl">My event date</span><span class="fill"></span></div><div class="row"><span class="lbl">Who I am inviting</span><span class="fill"></span></div><div class="row"><span class="lbl">Partner or co-host</span><span class="fill"></span></div></div></div>
+<p class="cap foot">GO! Coaching Foundations (Level 1) | Win 2027 Before It Starts | Presented by Brooks Kelly</p>
+</div>
+
+<div class="pg" id="p4">
+<h2 class="big" style="font-size:36px">My Quarterly Review <span class="tag">NEW</span></h2>
+<p class="intro">Fill this in at the end of each quarter. Four numbers and one change.</p>
+<div class="quarters"><div class="q"><div class="qh">Q1: January to March</div><div class="row"><span class="lbl">Events held</span><span class="fill"></span></div><div class="row"><span class="lbl">One-on-ones booked from events</span><span class="fill"></span></div><div class="row"><span class="lbl">Referrals received</span><span class="fill"></span></div><div class="row"><span class="lbl">What I will change next quarter</span></div><div class="row"><span class="fill"></span></div><div class="row"><span class="fill"></span></div></div><div class="q"><div class="qh">Q2: April to June</div><div class="row"><span class="lbl">Events held</span><span class="fill"></span></div><div class="row"><span class="lbl">One-on-ones booked from events</span><span class="fill"></span></div><div class="row"><span class="lbl">Referrals received</span><span class="fill"></span></div><div class="row"><span class="lbl">What I will change next quarter</span></div><div class="row"><span class="fill"></span></div><div class="row"><span class="fill"></span></div></div><div class="q"><div class="qh">Q3: July to September</div><div class="row"><span class="lbl">Events held</span><span class="fill"></span></div><div class="row"><span class="lbl">One-on-ones booked from events</span><span class="fill"></span></div><div class="row"><span class="lbl">Referrals received</span><span class="fill"></span></div><div class="row"><span class="lbl">What I will change next quarter</span></div><div class="row"><span class="fill"></span></div><div class="row"><span class="fill"></span></div></div><div class="q"><div class="qh">Q4: October to December</div><div class="row"><span class="lbl">Events held</span><span class="fill"></span></div><div class="row"><span class="lbl">One-on-ones booked from events</span><span class="fill"></span></div><div class="row"><span class="lbl">Referrals received</span><span class="fill"></span></div><div class="row"><span class="lbl">What I will change next quarter</span></div><div class="row"><span class="fill"></span></div><div class="row"><span class="fill"></span></div></div></div>
+<div class="rally">
+<h2>The 90-Day Rally</h2>
+<p>Score yourself on the GO! Marketing Test (8 to 10 is Excellent), then pick one or two areas to improve in the next 90 days.</p>
+<div class="row"><span class="lbl">My Marketing Test score (out of 10)</span><span class="fill"></span></div>
+<div class="row"><span class="lbl">The one or two areas I will improve</span><span class="fill"></span></div>
+</div>
+<p class="cap foot">GO! Coaching Foundations (Level 1) | Win 2027 Before It Starts | Presented by Brooks Kelly</p>
+</div>
+</div>
+</body></html>
