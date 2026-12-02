@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Win 2027 Before It Starts</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Geist:wght@400..700&family=Manrope:wght@400..700&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#030102;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+/* GO! Coaching deck. Dark first, Bebas Neue headlines, one hot accent per slide. */
+body {
+  --ground: #181619;
+  --ground-deep: #030102;
+  --surface: #262427;
+  --line: #3a373c;
+  --ink: #ffffff;
+  --ink-muted: #aaadb0;
+  --go-red: #ee4036;
+  --go-red-deep: #a31916;
+  --go-orange: #ea4e00;
+  --go-orange-soft: #f1b99b;
+  font-family: Manrope, Arial, sans-serif;
+  color: #ffffff;
+}
+section {
+  padding: 128px 128px 160px;
+  background: #181619;
+  color: #ffffff;
+  counter-increment: page;
+  display: flex;
+  flex-direction: column;
+}
+section.deep { background: #030102; }
+section.red { background: #a31916; }
+
+/* type scale: 200 / 96 / 44 / 34 / 26 */
+h1 { font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 200px; font-weight: 400; line-height: 0.92; letter-spacing: 0.01em; margin: 0; }
+h2 { font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 96px; font-weight: 400; line-height: 0.96; letter-spacing: 0.01em; margin: 0 0 48px; }
+h3 { font-family: Geist, Arial, sans-serif; font-size: 44px; font-weight: 600; line-height: 1.15; margin: 0 0 16px; }
+.eyebrow { font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 34px; letter-spacing: 0.08em; color: #ee4036; margin: 0 0 16px; }
+.red .eyebrow { color: #f1b99b; }
+.lede { font-size: 44px; line-height: 1.3; font-weight: 500; margin: 0; max-width: 1400px; }
+.body { font-size: 34px; line-height: 1.4; font-weight: 500; margin: 0 0 24px; max-width: 1400px; }
+.muted { color: #aaadb0; }
+.hot { color: #ee4036; }
+.warm { color: #f1b99b; }
+.src { position: absolute; left: 128px; bottom: 64px; width: 1400px; font-size: 26px; color: #aaadb0; margin: 0; }
+.pg { position: absolute; right: 128px; bottom: 64px; width: 200px; text-align: right; font-size: 26px; color: #aaadb0; margin: 0; }
+.spacer { flex: 1; }
+
+/* statement slides */
+.big { font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 200px; line-height: 0.92; letter-spacing: 0.01em; margin: 0; }
+.statement { justify-content: center; }
+
+/* card rows */
+.cards { display: flex; gap: 32px; }
+.card { flex: 1; background: #262427; border: 2px solid #3a373c; border-radius: 12px; padding: 40px; }
+.deep .card { background: #181619; }
+.card .txt { font-size: 30px; line-height: 1.4; color: #aaadb0; margin: 0; }
+.card .num { font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 120px; line-height: 1; color: #ee4036; margin: 0 0 8px; }
+.card .lab { font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 34px; letter-spacing: 0.08em; color: #f1b99b; margin: 0 0 12px; }
+
+.cards.tight { gap: 24px; }
+.cards.tight .card { padding: 28px; }
+.cards.tight h3 { font-size: 36px; }
+.cards.tight .txt { font-size: 28px; }
+
+/* funnel rows */
+.rows { display: flex; flex-direction: column; gap: 20px; }
+.row { display: flex; align-items: center; gap: 40px; background: #262427; border: 2px solid #3a373c; border-radius: 12px; padding: 16px 40px; }
+.row .num { font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 80px; line-height: 1; color: #ee4036; margin: 0; width: 300px; }
+.row .what { font-family: Geist, Arial, sans-serif; font-size: 44px; font-weight: 600; margin: 0; width: 620px; }
+.row .txt { font-size: 30px; line-height: 1.35; color: #aaadb0; margin: 0; flex: 1; }
+
+/* script panels: words to say out loud */
+.script { background: #262427; border: 2px solid #3a373c; border-radius: 12px; padding: 48px 56px; }
+.script .say { font-size: 40px; line-height: 1.4; font-weight: 500; margin: 0 0 24px; }
+.script .who { font-size: 26px; color: #aaadb0; margin: 0; }
+
+/* lists */
+ul { font-size: 34px; line-height: 1.4; font-weight: 500; margin: 0; padding-left: 44px; }
+li { margin: 0 0 16px; }
+
+/* tables */
+table { width: 100%; font-family: Manrope, Arial, sans-serif; font-size: 30px; color: #ffffff; }
+thead tr, tr.head { background: #262427; }
+
+/* part 2 tag */
+.new { display: inline-block; align-self: flex-start; background: #ea4e00; color: #ffffff; font-family: 'Bebas Neue', 'Arial Narrow', sans-serif; font-size: 34px; letter-spacing: 0.08em; padding: 6px 24px; border-radius: 256px; margin: 0 0 24px; }
+
+/* arrival motion: quiet rise, finished look is the plain rule */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+.card, .row { animation: rise 420ms both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden}
+section:not(.on){display:none}
+section>aside{display:none}
+table{border-collapse:collapse}
+th,td{text-align:left;padding:14px 20px;border-bottom:1px solid #3a373c}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38%;overflow:auto;background:#030102;color:#fff;border-top:2px solid #ee4036;font:500 18px/1.5 Manrope,Arial,sans-serif;padding:14px 20px;display:none}
+#bar{position:fixed;right:12px;top:10px;display:flex;gap:8px;opacity:.35}
+#bar:hover{opacity:1}
+#bar button{font:600 14px Manrope,Arial,sans-serif;color:#fff;background:#262427;border:1px solid #3a373c;border-radius:999px;padding:6px 14px;cursor:pointer}
+
+body.pv #bar #nt, body.pv #bar #pv{display:none}
+#pvn{display:none}
+body.pv #pvn{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;width:38%;box-sizing:border-box;background:#030102;color:#fff;border-left:2px solid #ee4036;padding:20px 24px;font:500 20px/1.55 Manrope,Arial,sans-serif}
+#pvt{display:flex;align-items:baseline;gap:16px;margin-bottom:14px}
+#clock{font:400 64px/1 'Bebas Neue','Arial Narrow',sans-serif;color:#ee4036}
+#count{color:#aaadb0;flex:1}
+#pvt button{font:600 14px Manrope,Arial,sans-serif;color:#fff;background:#262427;border:1px solid #3a373c;border-radius:999px;padding:6px 14px;cursor:pointer}
+#pvnotes{flex:1;overflow:auto;white-space:pre-wrap}
+#pvnext{color:#aaadb0;font-size:16px;border-top:1px solid #3a373c;padding-top:10px;margin-top:10px}
+</style></head><body>
+<div id="stage">
+<section id="cover" class="deep" data-transition="fade">
+<svg aria-label="" width="760" height="1080" viewBox="0 0 760 1080" style="position:absolute; left:1160px; top:0; width:760px; height:1080px;">
+<polygon points="120,260 760,180 760,330 120,410" fill="#ee4036"/>
+<polygon points="120,470 760,390 760,540 120,620" fill="#ee4036"/>
+<polygon points="120,680 560,625 560,775 120,830" fill="#a31916"/>
+</svg>
+<img src="logo.svg" alt="GO! Coaching" style="width:336px; height:62px; object-fit:contain;">
+<div class="spacer"></div>
+<p class="eyebrow">Foundations Masterclass</p>
+<h1>Win 2027<br>before it<br>starts</h1>
+<p class="lede muted" style="margin-top:32px;">The Ultimate Marketing Playbook</p>
+<p class="src">Presented by Brooks Kelly</p>
+<aside>(1 min) Welcome, GO! getters. Set the frame: this is a working session, not a lecture. Ask everyone to have their calendar open and something to write on. By the end of the hour they will have the who, what, when and how of their 2027 marketing on one page, plus scripts they can use Monday.</aside>
+</section>
+
+<section id="january" class="red statement" data-transition="fade">
+<p class="eyebrow">The idea behind this hour</p>
+<p class="big">January is for<br>execution,<br>not planning.</p>
+<p class="pg">2</p>
+<aside>(2 min) Most loan officers spend January deciding what to do. By the time the plan is done it is March. Point to the GO! value bomb line: “January listings are not won in January. They are won in the next ten weeks, while every other agent is coasting into the holidays.” The same is true for us. We plan in December so that on the first Monday of January you are already dialing.</aside>
+</section>
+
+<section id="walkaway">
+<p class="eyebrow">What you walk away with</p>
+<h2>Four answers and two tools</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="lab">Who</p><p class="txt">Your target audiences, counted and named</p></div>
+<div class="card" style="--i:1"><p class="lab">What</p><p class="txt">The value you deliver so you are worth remembering</p></div>
+<div class="card" style="--i:2"><p class="lab">When</p><p class="txt">Your week, month and year on one calendar</p></div>
+<div class="card" style="--i:3"><p class="lab">How</p><p class="txt">Events, Lunch and Learns and partnerships that fill it</p></div>
+</div>
+<p class="body" style="margin-top:56px;">Plus your <span class="warm">2027 Marketing Calendar</span> and a <span class="warm">Scripts Sheet</span> to use on Monday.</p>
+<p class="pg">3</p>
+<aside>(1 min) Walk the four boxes quickly. Hold up or share the two handouts. Tell them: we fill in the calendar together as we go, one section at a time. Brooks’s own rule from Coaches Corner: go from educating to guiding, one bite at a time, so that at the end of the hour the business has moved a step forward.</aside>
+</section>
+
+<section id="presuade" class="deep">
+<p class="eyebrow">The GO! marketing model</p>
+<h2>Marketing <span class="hot">pre-suades</span> so sales<br>does not have to persuade</h2>
+<p class="lede">Be seen before, and after, you are known, liked and trusted.</p>
+<div class="spacer"></div>
+<p class="body muted">A cold call to someone who has seen you all year is not a cold call.</p>
+<p class="src">Source: Foundations, Your Modern Marketing Roadmap; L1 Playbook, Marketing Test</p>
+<p class="pg">4</p>
+<aside>(2 min) This is the through-line for everything today. Marketing is the air cover, sales is the ground game. Amir’s live example in Foundations: a brand new agent already knew him on the first call because his content had gone ahead of him. Ask the room: when you call a realtor, have they seen your face in the last 30 days? If not, that is what 2027 fixes.</aside>
+</section>
+
+<section id="who-funnel">
+<p class="eyebrow">Who: the realtor funnel</p>
+<h2>Your audience is a funnel with numbers</h2>
+<div class="rows">
+<div class="row" style="--i:0"><p class="num">1,000</p><p class="what">See you</p><p class="txt">Your content reaches them</p></div>
+<div class="row" style="--i:1"><p class="num">300</p><p class="what">Know and like you</p><p class="txt">Target 300 RLTRs (realtors)</p></div>
+<div class="row" style="--i:2"><p class="num">50</p><p class="what">Know, like and trust you</p><p class="txt">Focus 50: one lead in the last six months</p></div>
+<div class="row" style="--i:3"><p class="num">10</p><p class="what">Love you</p><p class="txt">They send you everyone</p></div>
+</div>
+<p class="src">Source: Foundations, Target 300+ Realtors and Focus 50+ RLTRs</p>
+<p class="pg">5</p>
+<aside>(3 min) RLTR is GO! shorthand for realtor. Read the funnel top to bottom. The definition that matters: trust means they sent you at least one lead in the last six months. Not “we had coffee”. The number one mistake GO! names: never oversell a small audience. Go wide with content, then narrow by relationship. Have them write their honest number next to each row on the calendar handout.</aside>
+</section>
+
+<section id="who-lists">
+<p class="eyebrow">Who: the pipeline of people</p>
+<h2>Five lists run your year</h2>
+<div class="cards tight">
+<div class="card" style="--i:0"><h3>Target 300 RLTRs</h3><p class="txt">Agents who know of you. Touch about every 90 days.</p></div>
+<div class="card" style="--i:1"><h3>Focus 50 RLTRs</h3><p class="txt">Agents who refer you. Graded C, B, A, A+.</p></div>
+<div class="card" style="--i:2"><h3>Focus 50 COIs</h3><p class="txt">Circle of Influence: advisors, attorneys, insurance.</p></div>
+<div class="card" style="--i:3"><h3>Focus 50 VIPs</h3><p class="txt">Family, friends, mentors. They open doors.</p></div>
+<div class="card" style="--i:4"><h3>Focus 50 Clients</h3><p class="txt">Closed twice or referred you. Your raving fans.</p></div>
+</div>
+<p class="body muted" style="margin-top:48px;">You review your pipeline of loans every day. Almost nobody reviews their pipeline of people.</p>
+<p class="src">Source: Foundations, Account Management and Focus 50 lessons</p>
+<p class="pg">6</p>
+<aside>(3 min) These five lists live in the GO! Accountability Workbook. COI means Circle of Influence. A customer closed once; a client closed twice or sent you a referral. Amir’s conservative math on clients: 50 clients each refer one person a year, about a quarter close. That is the cheapest business you will ever get. The lists are never finished, you add and subtract all career.</aside>
+</section>
+
+<section id="who-grades">
+<p class="eyebrow">Who: grade your Focus 50</p>
+<h2>Grade by what they send, not how much you like them</h2>
+<table>
+<tr><th style="width:16%">Grade</th><th style="width:48%">What earns it</th><th>What to expect</th></tr>
+<tr><td>C</td><td>At least one lead in the last six months</td><td>Most of your list</td></tr>
+<tr><td>B</td><td>One to three closed loans together in a year</td><td>Fewer</td></tr>
+<tr><td>A</td><td>Four or more closed loans a year</td><td>A handful</td></tr>
+<tr><td>A+</td><td>Refers you other realtors, family and themselves</td><td>Very few. The highest level of trust.</td></tr>
+</table>
+<p class="body muted" style="margin-top:40px;">Your 2027 marketing has one job per grade: move each person up one row.</p>
+<p class="src">Source: Foundations, Focus 50+ RLTRs</p>
+<p class="pg">7</p>
+<aside>(2 min) Expect more C than B, more B than A, and very few A+. That is normal. Amir’s caution: do not pull an agent’s production numbers first, it can psych you out and team numbers roll up to the team lead. Have them count how many agents they have in each row right now and write it on the handout.</aside>
+</section>
+
+<section id="who-legs">
+<p class="eyebrow">Who: do not stand on one leg</p>
+<h2>Build a chair, not a stool</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="num" style="font-size:96px;">30 to 50%</p><h3>Realtors</h3><p class="txt">The share of business a great loan officer gets from good agents</p></div>
+<div class="card" style="--i:1"><p class="num" style="font-size:96px;">25%+</p><h3>COIs</h3><p class="txt">Of the other half. Start with at least 25 financial advisors.</p></div>
+<div class="card" style="--i:2"><p class="num" style="font-size:96px;">2x a year</p><h3>Clients</h3><p class="txt">Every closed client gets at least two personal touches</p></div>
+</div>
+<p class="body muted" style="margin-top:48px;">More legs means less concentration risk when one agent slows down.</p>
+<p class="src">Source: Foundations, Focus 50 COIs; FA Prospecting; L1 Playbook, Letter of the Week</p>
+<p class="pg">8</p>
+<aside>(2 min) Amir’s chair: past clients and realtors are the two main legs, financial planners and other professionals are the third. His own advisors were about a third of his yearly volume. For a Foundations student the point is simple: pick your top three audiences for 2027 and write them on the handout. Realtors will be one. What are the other two?</aside>
+</section>
+
+<section id="who-action" class="deep statement">
+<p class="eyebrow">Do this before January 1</p>
+<p class="big">Go dark for<br>three hours.<br><span class="hot">Build the lists.</span></p>
+<p class="lede muted" style="margin-top:40px;">Everyone who does it finds they have fewer relationships than they thought. That clarity is the point.</p>
+<p class="pg">9</p>
+<aside>(1 min) This is the first homework. Phone off, email closed, three to four hours, build all five lists in the Accountability Workbook. Ask them to pick the date and time right now and put it in their calendar before we move on. Wait for it. Silence is fine.</aside>
+</section>
+
+<section id="when-week">
+<p class="eyebrow">When: your week</p>
+<h2>One Power Hour a day, one theme a day</h2>
+<div class="cards tight">
+<div class="card" style="--i:0"><p class="lab">Monday</p><h3>Realtor outreach</h3><p class="txt">V2V calls to agents</p></div>
+<div class="card" style="--i:1"><p class="lab">Tuesday</p><h3>Database</h3><p class="txt">Past and current clients</p></div>
+<div class="card" style="--i:2"><p class="lab">Wednesday</p><h3>Pipeline</h3><p class="txt">Follow-ups and pre-approvals</p></div>
+<div class="card" style="--i:3"><p class="lab">Thursday</p><h3>New leads</h3><p class="txt">Prospecting, plus 777 calls</p></div>
+<div class="card" style="--i:4"><p class="lab">Friday</p><h3>Gratitude</h3><p class="txt">Thank-yous, social, reviews</p></div>
+</div>
+<p class="body muted" style="margin-top:48px;">Same time every day. It is an appointment with yourself. Do not cancel on yourself.</p>
+<p class="src">Source: L1 Playbook, Voice-to-Voice Power Hour Theme Guide</p>
+<p class="pg">10</p>
+<aside>(3 min) V2V means voice to voice: a real phone conversation. A Power Hour is a blocked hour of themed calls. 777 means calling everyone who closed in the last 7 days, everyone with a home anniversary in the next 7, and selected birthdays in the next 7. Note for Brooks: the older Foundations videos give Tuesday to Friday slightly different themes (status updates, pre-approvals, 777, freestyle). This slide uses the newer L1 Playbook version. Monday is the same in both. Say which one you want them to follow.</aside>
+</section>
+
+<section id="when-month">
+<p class="eyebrow">When: your month</p>
+<h2>The 3-step monthly marketing plan</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="num">4</p><h3>Monday realtor emails</h3><p class="txt">One every week to your agent list</p></div>
+<div class="card" style="--i:1"><p class="num">2</p><h3>Database emails</h3><p class="txt">Every other week to clients</p></div>
+<div class="card" style="--i:2"><p class="num">3</p><h3>Social posts a week</h3><p class="txt">Educate, empower or entertain</p></div>
+<div class="card" style="--i:3"><p class="num">1</p><h3>Event a week</h3><p class="txt">Host it or attend it. Log it.</p></div>
+</div>
+<p class="body muted" style="margin-top:48px;">“Within 90 days, your network will begin to see you as the local expert.”</p>
+<p class="src">Source: L1 Playbook, 3-Step Monthly Marketing Plan; GO! Glossary, Events</p>
+<p class="pg">11</p>
+<aside>(3 min) Three steps from the playbook plus the weekly event from the glossary. This is the minimum, not the ceiling. You do not have to write the realtor email from scratch: the RLTR Value Bombs drop every Wednesday on a monthly rhythm (week 1 growth, week 2 positioning, week 3 utility, week 4 scripting), which gives you a reason to call on Monday. Have them tick which of the four they already do.</aside>
+</section>
+
+<section id="when-year">
+<p class="eyebrow">When: your year</p>
+<h2>Put the year on one wall, in this order</h2>
+<div class="rows">
+<div class="row" style="--i:0"><p class="num" style="width:120px">1</p><p class="what">Birthdays and anniversaries</p><p class="txt">Yours and your family’s first</p></div>
+<div class="row" style="--i:1"><p class="num" style="width:120px">2</p><p class="what">Holidays and personal travel</p><p class="txt">Protect the time off before work fills it</p></div>
+<div class="row" style="--i:2"><p class="num" style="width:120px">3</p><p class="what">Work travel and conferences</p><p class="txt">Know when you are out of market</p></div>
+<div class="row" style="--i:3"><p class="num" style="width:120px">4</p><p class="what">Events and Lunch and Learns</p><p class="txt">Placed around everything above</p></div>
+</div>
+<p class="src">Source: Coaches Corner, Year Planning</p>
+<p class="pg">12</p>
+<aside>(3 min) A coach’s method from Coaches Corner: one visual calendar for the whole year, filled in this order. Her example: put a Lunch and Learn right before a two-week trip so you do not lose face-to-face momentum while you are gone. This is where we open the 12-month page of the handout. Give them three minutes to mark birthdays, holidays and known travel. Then we add events in the next section.</aside>
+</section>
+
+<section id="when-snr" class="deep">
+<p class="eyebrow">When: the habit that holds it together</p>
+<h2>The Sunday Night Ritual</h2>
+<p class="lede">One hour, every Sunday: review last week, preview this week, prepare.</p>
+<div class="spacer"></div>
+<div class="script"><p class="say">“Go into your Mondays like they are Tuesdays.”</p><p class="who">Then block the calls, batch the names into the block, and burst through the list.</p></div>
+<p class="src">Source: GO! Glossary, SNR and Blocking, Batching and Bursting</p>
+<p class="pg">13</p>
+<aside>(2 min) SNR is the Sunday Night Ritual. Amir’s closing advice on time management: obsess over it, preparation is separation. Block, batch, burst: block the themed hour on the calendar, batch names into it all week as you notice them (a client’s job promotion on social goes into Thursday’s block), then burst through the list without switching tasks. The yearly calendar only works if this weekly hour happens.</aside>
+</section>
+
+<section id="what-rvb">
+<p class="eyebrow">What: value for realtors</p>
+<h2>52 reasons to call, none written from scratch</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="lab">Step 1</p><h3>Open it</h3><p class="txt">Each RLTR Value Bomb comes with a short video and a playbook</p></div>
+<div class="card" style="--i:1"><p class="lab">Step 2</p><h3>Brand it</h3><p class="txt">Add your name and face. Under a minute.</p></div>
+<div class="card" style="--i:2"><p class="lab">Step 3</p><h3>Deliver it</h3><p class="txt">Send to your top 5 to 10 agent partners, then call on it Monday</p></div>
+</div>
+<p class="body muted" style="margin-top:48px;">Keep it simple. Send Saturday or Sunday morning. Walk into Monday’s Power Hour with something to talk about.</p>
+<p class="src">Source: RLTR Value Bombs, Start Here and Realtor Value Bombs</p>
+<p class="pg">14</p>
+<aside>(3 min) A Realtor Value Bomb, RVB, is a quick business-building playbook you hand an agent so you are a partner of value, not another lender asking for deals. One drop a week, one send a week, 52 a year. Amir’s tip: less of the long boring market update, more things an agent can use today. Examples already in the library: The Concession Playbook, The Stalled Listing Rescue Plan, Listing Launch Checklist, How to Answer Buyers’ Top 10 Mortgage Questions.</aside>
+</section>
+
+<section id="what-basic" class="red statement">
+<p class="eyebrow">What agents actually want from you</p>
+<p class="big" style="font-size:150px;">“Explain this stuff like you’re speaking to a 4th grader and you will win all day long.”</p>
+<p class="lede" style="margin-top:40px;">Tommy Choi, top agent, on delivering value to real estate agents</p>
+<p class="pg">15</p>
+<aside>(1 min) His full line: the knowledge gap is wide, explain it like you are speaking to a 4th grader and I guarantee you will win all day long in delivering value to agents. You do not need to be the smartest lender in the room. You need to be the clearest. One idea, one page, one thing they can do this week.</aside>
+</section>
+
+<section id="what-flow">
+<p class="eyebrow">What: value for your database</p>
+<h2>Flow is oxygen to your database</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="lab">Weekly</p><h3>777 calls</h3><p class="txt">Closed in the last 7 days, anniversary or birthday in the next 7</p></div>
+<div class="card" style="--i:1"><p class="lab">Weekly</p><h3>Letter of the Week</h3><p class="txt">Call the clients whose last name starts with this week’s letter</p></div>
+<div class="card" style="--i:2"><p class="lab">Monthly</p><h3>Home value email</h3><p class="txt">An automated equity update keeps you in the inbox</p></div>
+<div class="card" style="--i:3"><p class="lab">Quarterly</p><h3>Letter and a story</h3><p class="txt">A short personal letter and one client win</p></div>
+</div>
+<p class="src">Source: GO! Glossary, Flow; L1 Playbook, Closed Database Flow and Letter of the Week</p>
+<p class="pg">16</p>
+<aside>(3 min) Flow is GO!’s word for forever follow-up. Every touch should make the person think: does this educate, empower or entertain me? Letter of the Week: split the database by last name, one letter a week, reset mid-year so everyone gets at least two personal touches a year. The quarterly letter is the Letter from the Heart, under 100 words, almost no business talk. The story is Evidence of Success: one real client win.</aside>
+</section>
+
+<section id="what-content">
+<p class="eyebrow">What: value in public</p>
+<h2>The daily content rhythm</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="num">1</p><h3>Post a day</h3><p class="txt">Educate, empower or entertain</p></div>
+<div class="card" style="--i:1"><p class="num">10</p><h3>Posts engaged</h3><p class="txt">Like and comment on your prospects’ posts every morning</p></div>
+<div class="card" style="--i:2"><p class="num">3</p><h3>Direct messages</h3><p class="txt">Value first. No ask in the first message.</p></div>
+</div>
+<p class="body muted" style="margin-top:48px;">One coach batches a whole week of content in a 90-minute Friday block.</p>
+<p class="src">Source: GO! Glossary, Content, Social Media Comments and Direct Messages; Coaches Corner</p>
+<p class="pg">17</p>
+<aside>(2 min) This is the “1,000 see you” row of the funnel. The three E’s of content: educate, empower, entertain. First message carries no call to action; the ask comes a few days later. You do not have to invent content: premade scripts drop monthly in the community. Batch it: a coach built a month of social calendar in about 35 minutes and spends about two hours a week total.</aside>
+</section>
+
+<section id="how-events" class="deep">
+<p class="eyebrow">How: events</p>
+<h2>One to many sets up <span class="hot">one to one</span></h2>
+<p class="lede">The most effective sale happens one to one. Events are the funnel that fills those meetings with the right people.</p>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card" style="--i:0"><p class="num">1</p><h3>Event a week</h3><p class="txt">Host or attend. Start by attending weekly and hosting monthly.</p></div>
+<div class="card" style="--i:1"><p class="num">15</p><h3>Face-to-faces a week</h3><p class="txt">A Lunch and Learn counts toward them</p></div>
+</div>
+<p class="src">Source: GO! Glossary, Events and Face-to-Faces</p>
+<p class="pg">18</p>
+<aside>(2 min) In GO!, events are required activity, logged like any other sales input, not optional marketing. Brooks’s own commitment from Coaches Corner: two Lunch and Learns or webinars a month, going one to many instead of one to one. And his tip for hitting 15 face-to-faces: one day a week out of the office, buddy lunches, happy hours with four or five people, Lunch and Learns with half a dozen.</aside>
+</section>
+
+<section id="how-3e">
+<p class="eyebrow">How: fill the room</p>
+<h2>The 3E Invite</h2>
+<div class="cards">
+<div class="card" style="--i:0"><h3>Exciting</h3><p class="txt">Why this will be worth their hour</p></div>
+<div class="card" style="--i:1"><h3>Exclusive</h3><p class="txt">Why they were chosen and seats are limited</p></div>
+<div class="card" style="--i:2"><h3>Enticing</h3><p class="txt">What they walk out with</p></div>
+</div>
+<p class="body" style="margin-top:48px;">Write one sentence for each E before you dial. If you cannot fill in all three, the problem is not your script. It is the event.</p>
+<p class="body muted">Posting creates awareness. The phone fills seats. Most yeses come on the second touch.</p>
+<p class="src">Source: L1 Playbook, 3E Invite</p>
+<p class="pg">19</p>
+<aside>(3 min) Proof from Coaches Corner: a private masterclass, not advertised, personally called. 13 invited, 10 showed, and the other 3 booked one-on-ones. The top show up. Brooks’s invite hooks: “Limited to 20 realtors. First come, first served.” and “Top agents in our market are already registered.” Have them write their three E sentences for one January event on the handout now. Two minutes.</aside>
+</section>
+
+<section id="how-run">
+<p class="eyebrow">How: run the room</p>
+<h2>A workshop, not a webinar</h2>
+<div class="rows">
+<div class="row" style="--i:0"><p class="num" style="width:120px">1</p><p class="what">Pick one urgent topic</p><p class="txt">Specific beats “How to Sell More Homes”</p></div>
+<div class="row" style="--i:1"><p class="num" style="width:120px">2</p><p class="what">Invite personally</p><p class="txt">Scarcity and social proof, by phone</p></div>
+<div class="row" style="--i:2"><p class="num" style="width:120px">3</p><p class="what">Make them do something</p><p class="txt">Live demo, hot seat, a checklist they fill in</p></div>
+<div class="row" style="--i:3"><p class="num" style="width:120px">4</p><p class="what">Follow up the next day</p><p class="txt">The day after decides your return</p></div>
+</div>
+<p class="src">Source: Coaches Corner, How to Fill a Room with Realtors; Shift from Webinar to Workshop</p>
+<p class="pg">20</p>
+<aside>(3 min) This is your own playbook, Brooks. Tell the story behind the shift: we are very advanced compared to our audience, so we hand them a ton of information and they never execute. Go from educating to guiding. Bite sizes, one thing at a time, work through it with them so by the end of the hour their business has taken a step forward. Run 30 to 45 minutes of content. Small is fine: a mastermind of 5 to 10 agents works.</aside>
+</section>
+
+<section id="how-topics">
+<p class="eyebrow">How: what to talk about</p>
+<h2>Event topics that fill seats</h2>
+<ul>
+<li>How to get buyers off the fence in a high-rate market</li>
+<li>Open houses that close deals</li>
+<li>How to get found in AI search</li>
+<li>A social media blueprint for attracting more listings</li>
+<li>The Annual Real Estate Review for an agent’s past clients</li>
+<li>How to answer buyers’ top 10 mortgage questions</li>
+<li>Downsizing seminars for long-time homeowners</li>
+</ul>
+<p class="src">Source: Coaches Corner; RLTR Presentations; RLTR Value Bombs</p>
+<p class="pg">21</p>
+<aside>(2 min) The most common question in the community: I am going to a realtor event, what should I talk about? You do not have to build the deck. The RLTR Presentations library drops a new plug-and-play deck every month, with run notes. The rule from Amir’s notes: you are not there to pitch products and pricing. Add value, create value debt, get paid in referrals. Have them circle two topics for Q1 on the handout.</aside>
+</section>
+
+<section id="how-close" class="deep">
+<p class="eyebrow">How: close the room</p>
+<h2>Never end on a thank-you slide</h2>
+<div class="script">
+<p class="say">“By a show of hands, how many of you got one thing today that will help you make more money?”</p>
+<p class="say">“By a show of hands, have I earned your next buyer referral?”</p>
+<p class="say" style="margin-bottom:0;">“I’m going to call every one of you in the next few days to get to know you better. Do I have permission to call every single one of you?”</p>
+</div>
+<p class="src">Source: RLTR Presentations, The Supercharged Real Estate Agent (Amir Syed)</p>
+<p class="pg">22</p>
+<aside>(3 min) Read it out loud exactly. Amir’s instruction: pause, let the hands go up, raise your own hand. The middle of his script: “I’m not a public speaker. I’m not Tony Robbins. I’m a professional loan officer, and I’m in the business of adding value and asking for reciprocity.” Then ask for the next topic, like Katie Grimes does: “What topics would you like me to speak on in the future?” The full wording is on the Scripts Sheet. Have two volunteers practice it.</aside>
+</section>
+
+<section id="how-followup">
+<p class="eyebrow">How: before and after</p>
+<h2>The day after your event decides your return</h2>
+<table>
+<tr><th style="width:26%">When</th><th>What you do</th></tr>
+<tr><td>10 days before</td><td>Personal plain-text email</td></tr>
+<tr><td>7 and 4 days before</td><td>Text, then a second email</td></tr>
+<tr><td>Day before and morning of</td><td>Reminder texts. Voice memos to everyone who said yes.</td></tr>
+<tr><td>Within 24 hours after</td><td>Send the materials. A personal video text to every attendee.</td></tr>
+<tr><td>That same week</td><td>Book one-on-ones with your top 3 to 5. Add everyone to your weekly email.</td></tr>
+</table>
+<p class="src">Source: Coaches Corner, Hosting Successful Realtor Events; L1 Playbook, Educational Leveraged Events Guide</p>
+<p class="pg">23</p>
+<aside>(2 min) The events guide in one line: the purpose is not more events, it is better events with curated, high-quality attendees, and the day after decides your return on investment. Brooks’s follow-up text: “Let’s grab 15 minutes to go deeper on how you can use this in your business.” Also ask for Google reviews in the room; Brooks does at his Lunch and Learns.</aside>
+</section>
+
+<section id="partners-close">
+<p class="eyebrow">Partnerships: open the relationship</p>
+<h2>Five steps, and discovery is the one people skip</h2>
+<div class="cards tight">
+<div class="card" style="--i:0"><p class="lab">1</p><h3>Contact</h3><p class="txt">Call, event or introduction</p></div>
+<div class="card" style="--i:1"><p class="lab">2</p><h3>Rapport</h3><p class="txt">FORD: family, occupation, recreation, goals</p></div>
+<div class="card" style="--i:2"><p class="lab">3</p><h3>Discovery</h3><p class="txt">Their business and their current lender. Curious, not competitive.</p></div>
+<div class="card" style="--i:3"><p class="lab">4</p><h3>Close</h3><p class="txt">One step today, or book step two</p></div>
+<div class="card" style="--i:4"><p class="lab">5</p><h3>Follow up</h3><p class="txt">Teach them how to refer you</p></div>
+</div>
+<p class="body muted" style="margin-top:48px;">BAMFAM: book a meeting from a meeting. Never hang up without the next date.</p>
+<p class="src">Source: L1 Playbook, Realtor One and Two Step Close; GO! Glossary, BAMFAM</p>
+<p class="pg">24</p>
+<aside>(3 min) This is the One and Two Step Close playbook. One step: close the partnership in the first meeting when they are clearly ready. Two step: book a second meeting for a deeper presentation and to introduce your team. The playbook’s warning: discovery, not rapport, is where most salespeople fall short. Gap questions from Amir: “Are you finding value in these updates? Does your go-to lender perform these updates?” After the meeting, send your “how to refer me” email.</aside>
+</section>
+
+<section id="partners-two" class="deep">
+<p class="eyebrow">Partnerships: grow from the ones you have</p>
+<h2>Every meeting should lead to two more</h2>
+<div class="script">
+<p class="say">“I see you have been at [brokerage] for 10 years. There are some really great agents in that office. I have been seeing some great things from [Agent A] and [Agent B]. Would you mind doing a three-way text introduction so that I can get to know them?”</p>
+<p class="who">Brooks Kelly, Coaches Corner</p>
+</div>
+<p class="body muted" style="margin-top:40px;">The weak ask: “If you run across anyone looking to buy, tell them about me.”</p>
+<p class="src">Source: Coaches Corner, Every Meeting Should Lead to 2 More</p>
+<p class="pg">25</p>
+<aside>(2 min) Your method, Brooks: do the homework before the meeting, pick two specific people by name, and ask for a three-way text introduction. Names beat “anyone”. The same idea is in the Buddy System playbook: go to your top partners, ask “What’s been most valuable about working together?”, then ask for two or three introductions. And have your agent invite their buddy to your next event.</aside>
+</section>
+
+<section id="partners-fa">
+<p class="eyebrow">Partnerships: financial advisors</p>
+<h2>The third leg of the chair</h2>
+<div class="script">
+<p class="say">“About a week after closing, and every year on their annual mortgage review, I always ask my clients if they work with a trusted financial planner. To my surprise, many do not, and they are open to being connected to one. Are you currently taking on new clients?”</p>
+<p class="say" style="margin-bottom:0;">“And do you already have a go-to trusted loan officer you work with?”</p>
+</div>
+<p class="body muted" style="margin-top:40px;">Then: “Let’s make sure we’re a good fit.” Book a 30-minute video call.</p>
+<p class="src">Source: Foundations, FA Prospecting Overview (shortened; full wording on the Scripts Sheet)</p>
+<p class="pg">26</p>
+<aside>(3 min) FA means financial advisor. Three places to find them: your database, your circle of influence, and cold calls. The easy start: ask every client “do you have a financial advisor, and how would you rate them 1 to 10?” A 6 or 7 is your opening. Firms that prospect hard and take newer clients are the best fit; the big wirehouses usually have in-house mortgage. Note this slide shortens the script slightly; read the full version from the Scripts Sheet.</aside>
+</section>
+
+<section id="system-track">
+<p class="eyebrow">The system</p>
+<h2>If you don’t track, you don’t care</h2>
+<table>
+<tr><th style="width:34%">Every day</th><th style="width:33%">Every week</th><th>Every month</th></tr>
+<tr><td>1 content post</td><td>1 event, hosted or attended</td><td>4 Monday realtor emails</td></tr>
+<tr><td>10 posts engaged</td><td>15 face-to-faces</td><td>2 database emails</td></tr>
+<tr><td>3 direct messages</td><td>5 video messages</td><td>2 events you host</td></tr>
+<tr><td>10 voice-to-voice calls</td><td>1 Sunday Night Ritual</td><td>1 review of your lists</td></tr>
+</table>
+<p class="body muted" style="margin-top:40px;">Start with the 52-Week Activity Tracker. If that is not consistent, nothing else works.</p>
+<p class="src">Source: GO! Glossary, Leading KPIs; Accountability Trackers, Start Here</p>
+<p class="pg">27</p>
+<aside>(3 min) These are GO!’s leading indicators: the activity you control. Leads and closings are lagging. The glossary’s promise: record these obsessively for 90 days straight and you will have a new problem, operational bandwidth. If activity is high and leads are low, you are calling the wrong people or saying the wrong things. Two items here are Brooks’s own additions, not glossary numbers: two hosted events a month (his commitment) and a monthly list review.</aside>
+</section>
+
+<section id="system-90">
+<p class="eyebrow">The system: start small</p>
+<h2>Your first 90-Day Rally</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="lab">This week</p><h3>Build the lists</h3><p class="txt">Three hours, dark. Count your funnel honestly.</p></div>
+<div class="card" style="--i:1"><p class="lab">By December 31</p><h3>Fill the calendar</h3><p class="txt">Theme days blocked. Q1 events dated and named.</p></div>
+<div class="card" style="--i:2"><p class="lab">First Monday of January</p><h3>Dial</h3><p class="txt">Invite your Target 300 to event number one</p></div>
+</div>
+<p class="body muted" style="margin-top:48px;">Score yourself on the Marketing Test, pick one or two things to improve, and rally for 90 days.</p>
+<p class="src">Source: L1 Playbook, Marketing Test and 2x5 Business Plan</p>
+<p class="pg">28</p>
+<aside>(2 min) The Marketing Test in the L1 Playbook scores your marketing out of 10 and has you pick one or two areas for a 90-day rally. The 2x5 plan: two big goals for the year, five dated steps each, reviewed weekly. Keep it to three actions today. Ask each person to say their Q1 event topic and date out loud or in the chat.</aside>
+</section>
+
+<section id="commit" class="red statement">
+<p class="eyebrow">Before you leave</p>
+<p class="big" style="font-size:160px;">By a show of hands:<br>who has event one<br>on the calendar?</p>
+<p class="lede" style="margin-top:40px;">I am going to check in with every one of you in January. Do I have your permission?</p>
+<p class="pg">29</p>
+<aside>(2 min) Practice what we just taught: no thank-you slide. Ask for the show of hands, raise your own, then ask permission to follow up. Remind them the two handouts are in the community. Open for questions. If you are using the plug-in section, say: “I have a few new ideas we are testing for 2027. Want to see them?” and continue.</aside>
+</section>
+
+<section id="p2-divider" class="deep statement">
+<p class="new">Part 2: plug-in</p>
+<p class="big">New for 2027</p>
+<p class="lede muted" style="margin-top:40px;">Five ideas that are not GO! curriculum yet. Each one fills a gap in the current material. Use any of them, or none.</p>
+<p class="pg">30</p>
+<aside>Note for Brooks: everything before this slide is built on existing GO! lessons, playbooks and coach posts. Everything after it is new and marked with an orange NEW tag. These slides fill gaps the current material leaves open: there is no month-by-month theme map, no guidance on splitting effort between audiences, no marketing scorecard, and no one-page plan. Keep, change or delete each slide. Hide the whole section if you would rather stay with the core.</aside>
+</section>
+
+<section id="p2-quarters">
+<p class="new">New</p>
+<h2>Give every quarter one job</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="lab">Q1: January to March</p><h3>Launch</h3><p class="txt">Fill spring. First-time buyer and listing-season topics. Two events a month from week one.</p></div>
+<div class="card" style="--i:1"><p class="lab">Q2: April to June</p><h3>Serve</h3><p class="txt">Peak season. Be the fastest communicator. Open-house and offer-strategy topics.</p></div>
+<div class="card" style="--i:2"><p class="lab">Q3: July to September</p><h3>Deepen</h3><p class="txt">Equity check-ins with past clients. Advisor partnerships. Gratitude calls.</p></div>
+<div class="card" style="--i:3"><p class="lab">Q4: October to December</p><h3>Build next year</h3><p class="txt">Year-end closing push, then build the Q1 listing pipeline while others coast.</p></div>
+</div>
+<p class="src">New idea. Q3 and Q4 echo existing RLTR Value Bombs.</p>
+<p class="pg">31</p>
+<aside>(2 min, optional) GO! has weekly theme days and a monthly rhythm but no map for the year. This gives each quarter a single job so a student always knows what the marketing is for right now. The season logic is the normal US housing calendar. The 12-month page of the calendar handout carries a suggested theme and event topic for each month under this structure.</aside>
+</section>
+
+<section id="p2-split">
+<p class="new">New</p>
+<h2>Decide where your hours go</h2>
+<table>
+<tr><th style="width:30%">Audience</th><th style="width:22%">Share of marketing time</th><th>Where it shows up in your week</th></tr>
+<tr><td>Realtors</td><td>About half</td><td>Monday Power Hour, weekly value bomb, events</td></tr>
+<tr><td>Clients and database</td><td>About a quarter</td><td>Tuesday and Thursday calls, database emails</td></tr>
+<tr><td>Advisors and other COIs</td><td>About an eighth</td><td>Two advisor calls a week, one lunch a month</td></tr>
+<tr><td>Public content</td><td>About an eighth</td><td>Daily post, comments and messages</td></tr>
+</table>
+<p class="body muted" style="margin-top:40px;">A starting point, not a rule. Adjust it to your own three audiences.</p>
+<p class="src">New idea. A suggested starting point, not GO! data.</p>
+<p class="pg">32</p>
+<aside>(2 min, optional) The current lessons teach the lists but not how to divide effort between them. These shares are a suggestion to react to, not a measured benchmark, so say that plainly. The useful exercise is having each student write their own split and then check it against their calendar: if realtors are half the plan but only Monday morning on the calendar, the calendar is wrong.</aside>
+</section>
+
+<section id="p2-events">
+<p class="new">New</p>
+<h2>Name all 24 events in December</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="lab">One for agents</p><h3>Teach their business</h3><p class="txt">A monthly workshop or mastermind on a topic that helps agents win listings and buyers</p></div>
+<div class="card" style="--i:1"><p class="lab">One for everyone else</p><h3>Rotate the room</h3><p class="txt">Buyers one month, past clients the next, advisors the next</p></div>
+</div>
+<p class="body" style="margin-top:48px;">Two a month, all year. Then every Monday call has an invitation in it.</p>
+<p class="body muted">Check any co-sponsored event with your compliance team before sharing costs.</p>
+<p class="src">New idea, built on Brooks’s two-events-a-month commitment and Amir’s “value invite” on Monday calls.</p>
+<p class="pg">33</p>
+<aside>(2 min, optional) Two events a month is already Brooks’s commitment. The new part is naming all 24 up front and alternating audiences, so the realtor leg is not the only one being fed. The calendar handout has a suggested topic per month. The compliance line matters: the GO! material has almost nothing on sharing event costs with title or insurance partners, so the safe instruction is to ask compliance first.</aside>
+</section>
+
+<section id="p2-scorecard">
+<p class="new">New</p>
+<h2>Score every event the same way</h2>
+<div class="rows">
+<div class="row" style="--i:0"><p class="num" style="width:120px">1</p><p class="what">Invited</p><p class="txt">How many people you personally asked</p></div>
+<div class="row" style="--i:1"><p class="num" style="width:120px">2</p><p class="what">Showed</p><p class="txt">How many were in the room</p></div>
+<div class="row" style="--i:2"><p class="num" style="width:120px">3</p><p class="what">One-on-ones booked</p><p class="txt">Within seven days of the event</p></div>
+<div class="row" style="--i:3"><p class="num" style="width:120px">4</p><p class="what">Referrals received</p><p class="txt">Within 90 days, from people who attended</p></div>
+</div>
+<p class="src">New idea. GO! trackers measure activity and relationships; this adds a simple per-event scorecard.</p>
+<p class="pg">34</p>
+<aside>(2 min, optional) The existing trackers tell you whether you held the event. They do not tell you whether it worked. Four numbers, written down the same way every time, let a student compare January’s event with June’s and drop the formats that do not turn into one-on-ones. It also gives the coaching calls something concrete to review. The quarterly review box on the last page of the calendar handout uses these four numbers.</aside>
+</section>
+
+<section id="p2-onepage" class="deep">
+<p class="new">New</p>
+<h2>Your 2027 marketing on one page</h2>
+<div class="cards">
+<div class="card" style="--i:0"><p class="lab">Who</p><p class="txt">My three audiences and my honest funnel numbers</p></div>
+<div class="card" style="--i:1"><p class="lab">What</p><p class="txt">The one piece of value each audience gets from me every week</p></div>
+<div class="card" style="--i:2"><p class="lab">When</p><p class="txt">My theme days, my monthly sends, my Sunday hour</p></div>
+<div class="card" style="--i:3"><p class="lab">How</p><p class="txt">My two events a month and who I am inviting</p></div>
+</div>
+<p class="body" style="margin-top:48px;">If it does not fit on one page, it will not survive February.</p>
+<p class="src">New idea. Page 1 of the calendar handout is this page, ready to fill in.</p>
+<p class="pg">35</p>
+<aside>(1 min, optional) This closes the loop on the four answers promised at the start. Page 1 of the calendar handout is this exact layout with blanks. Suggest they tape it next to their monitor and bring it to their next coaching call.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="bar"><button id="prev" aria-label="Previous slide">Back</button><button id="next" aria-label="Next slide">Next</button><button id="nt" aria-label="Show or hide speaker notes">Notes</button><button id="pv" aria-label="Open presenter view in a new window">Presenter view</button></div>
+<div id="pvn"><div id="pvt"><span id="clock">0:00</span><span id="count"></span><button id="rst">Reset timer</button></div><div id="pvnotes"></div><div id="pvnext"></div></div>
+<script>
+var S=[].slice.call(document.querySelectorAll('#stage>section')),i=0,st=document.getElementById('stage'),nb=document.getElementById('notes'),showN=false;
+var PV=/[?&]presenter/.test(location.search),ch=null,t0=null;
+try{ch=new BroadcastChannel('win2027-deck')}catch(e){}
+if(PV)document.body.classList.add('pv');
+function $(id){return document.getElementById(id)}
+function fit(){var w=window.innerWidth*(PV?0.62:1),h=window.innerHeight*(showN&&!PV?0.62:1),k=Math.min(w/1920,h/1080);st.style.transform='scale('+k+') translate(-50%,-50%)';st.style.left=(w/2)+'px';st.style.top=(h/2)+'px';}
+function title(s){var h=s.querySelector('h1,h2,.big');return h?h.textContent.replace(/\s+/g,' ').trim():''}
+function go(n,quiet){n=Math.max(0,Math.min(S.length-1,n));var moved=n!==i;i=n;S.forEach(function(s,j){s.classList.toggle('on',j===i)});var a=S[i].querySelector('aside'),txt=a?a.textContent:'';nb.textContent=txt;
+ if(PV){$('pvnotes').textContent=txt;$('count').textContent='Slide '+(i+1)+' of '+S.length;$('pvnext').textContent=i+1<S.length?'Next: '+title(S[i+1]):'Last slide';if(moved&&t0===null)t0=Date.now();}
+ try{history.replaceState(null,'',location.search+'#slide-'+(i+1))}catch(e){}
+ if(ch&&!quiet)ch.postMessage({i:i});}
+function notes(){showN=!showN;nb.style.display=showN?'block':'none';fit();}
+if(ch)ch.onmessage=function(e){var m=e.data||{};if(m.ask)ch.postMessage({i:i});else if(typeof m.i==='number'&&m.i!==i)go(m.i,true);};
+document.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(i+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1)}else if((e.key==='n'||e.key==='N')&&!PV)notes();else if(e.key==='p'||e.key==='P')openPV();else if(e.key==='f'||e.key==='F'){if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){})}});
+function openPV(){if(!PV)window.open(location.pathname+'?presenter=1#slide-'+(i+1),'win2027presenter','width=1280,height=760')}
+$('prev').onclick=function(){go(i-1)};$('next').onclick=function(){go(i+1)};$('nt').onclick=notes;$('pv').onclick=openPV;$('rst').onclick=function(){t0=Date.now()};
+st.addEventListener('click',function(e){go(i+(e.clientX<window.innerWidth*(PV?0.62:1)/3?-1:1))});
+window.addEventListener('resize',fit);
+setInterval(function(){if(PV&&t0!==null){var s=Math.floor((Date.now()-t0)/1000);$('clock').textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2)}},500);
+var m=/slide-(\d+)/.exec(location.hash);fit();go(m?m[1]-1:0,true);if(ch)ch.postMessage({ask:1});
+</script></body></html>
