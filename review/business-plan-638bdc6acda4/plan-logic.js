@@ -1,0 +1,267 @@
+/* Business plan test page: the math and the quiz scoring. No screen code, so node can test it.
+   ponytail: 50 working weeks, 5 day weeks and 4 week months are fixed numbers here.
+   The real tool should use the calendar. */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.BP = factory();
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var WEEKS = 50;
+  var DAYS = 5;
+  var CALLS_PER_CLOSING = 25; // Brooks's 25-5-1: 25 great calls, 5 referred leads, 1 closing
+  var LEADS_PER_CLOSING = 5;
+  var BETTER = 1.125; // "convert better" lever: 12.5% better than the loan officer's own rate
+
+  var ACTS = [
+    { key: "v2v", label: "Voice to Voice" },
+    { key: "f2f", label: "Face to Face" },
+    { key: "bb", label: "Break Breads" },
+    { key: "social", label: "Social Posts" },
+    { key: "events", label: "Events attended" }
+  ];
+  var STYLE_KEYS = ["D", "C", "S", "T"]; // Driver, Connector, Steady, Detail
+
+  function num(v) {
+    var n = parseFloat(String(v == null ? "" : v).replace(/[$,\s]/g, ""));
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+
+  // Accepts 350000, "350,000", "$350k", "16.8 million", "16.8m".
+  function money(v) {
+    var s = String(v == null ? "" : v).toLowerCase().replace(/[$,\s]/g, "");
+    var m = s.match(/^(\d*\.?\d+)(k|mm|million|mil|m)?$/);
+    if (!m) return 0;
+    var n = parseFloat(m[1]);
+    if (m[2] === "k") n *= 1e3;
+    else if (m[2]) n *= 1e6;
+    return isFinite(n) ? n : 0;
+  }
+
+  function up(x) {
+    return Math.ceil(x - 1e-9) || 0; // "|| 0" turns the -0 that ceil gives for zero into a plain 0
+  }
+
+  function growthLabel(pct) {
+    if (pct == null) return "";
+    if (pct <= 0) return "At or below 2026";
+    if (pct <= 20) return "Realistic";
+    if (pct <= 50) return "A stretch";
+    return "Past a stretch";
+  }
+
+  function buildPlan(a) {
+    a = a || {};
+    var goal = money(a.incomeGoal);
+    var avgLoan = money(a.avgLoan);
+    var bps = num(a.bps);
+    var perLoan = (avgLoan * bps) / 10000;
+    var loans = perLoan > 0 && goal > 0 ? up(goal / perLoan) : 0;
+    var units26 = num(a.units2026);
+    var vol26 = money(a.volume2026);
+    var income26 = (vol26 * bps) / 10000;
+    var growthPct = income26 > 0 && goal > 0 ? Math.round(((goal - income26) / income26) * 100) : null;
+    var perWeek = loans / WEEKS;
+    var callsWeek = up(perWeek * CALLS_PER_CLOSING);
+    var leadsWeek = up(perWeek * LEADS_PER_CLOSING);
+
+    var own = null;
+    var leads = num(a.fLeads);
+    var funded = num(a.fFunded) || units26;
+    if (leads > 0 && funded > 0 && funded <= leads && loans > 0) {
+      var rate = funded / leads;
+      var leadsNeeded = up(loans / rate);
+      var betterRate = Math.min(1, rate * BETTER); // a conversion rate cannot pass 100%
+      var betterLoans = Math.floor(leadsNeeded * betterRate + 1e-9);
+      own = {
+        leads: leads,
+        funded: funded,
+        ratePct: Math.round(rate * 100),
+        leadsNeeded: leadsNeeded,
+        betterPct: Math.round(betterRate * 1000) / 10, // one decimal, so 22.5% is not shown as 23%
+        betterLoans: betterLoans,
+        extraLoans: betterLoans - loans,
+        extraIncome: (betterLoans - loans) * perLoan
+      };
+    }
+
+    var rows = ACTS.map(function (act) {
+      var week = num(a["commit_" + act.key]);
+      return {
+        key: act.key,
+        label: act.label,
+        honest: a["honest_" + act.key] == null ? "" : String(a["honest_" + act.key]),
+        week: week,
+        day: up(week / DAYS),
+        month: Math.round((week * WEEKS) / 12),
+        year: week * WEEKS
+      };
+    });
+
+    return {
+      goal: goal,
+      avgLoan: avgLoan,
+      bps: bps,
+      perLoan: perLoan,
+      loans: loans,
+      volume: loans * avgLoan,
+      units26: units26,
+      vol26: vol26,
+      income26: income26,
+      growthPct: growthPct,
+      growthLabel: growthLabel(growthPct),
+      perWeek: Math.round(perWeek * 10) / 10,
+      callsWeek: callsWeek,
+      callsDay: up(callsWeek / DAYS),
+      leadsWeek: leadsWeek,
+      callsYear: loans * CALLS_PER_CLOSING,
+      leadsYear: loans * LEADS_PER_CLOSING,
+      own: own,
+      rows: rows,
+      v2vGap: rows[0].week - callsWeek
+    };
+  }
+
+  // answers: array of "D" | "C" | "S" | "T". Ties go to the earlier style in STYLE_KEYS.
+  function scoreStyle(answers) {
+    var counts = { D: 0, C: 0, S: 0, T: 0 };
+    var total = 0;
+    (answers || []).forEach(function (k) {
+      if (counts[k] != null) {
+        counts[k]++;
+        total++;
+      }
+    });
+    var order = STYLE_KEYS.slice().sort(function (x, y) {
+      return counts[y] - counts[x] || STYLE_KEYS.indexOf(x) - STYLE_KEYS.indexOf(y);
+    });
+    var pct = {};
+    STYLE_KEYS.forEach(function (k) {
+      pct[k] = total ? Math.round((counts[k] / total) * 100) : 0;
+    });
+    return {
+      counts: counts,
+      pct: pct,
+      total: total,
+      primary: total ? order[0] : null,
+      secondary: total && counts[order[1]] > 0 ? order[1] : null
+    };
+  }
+
+  function status(actual, target) {
+    if (!(target > 0)) return "";
+    if (actual * 10 >= target * 9) return "On pace";
+    if (actual * 10 >= target * 7) return "Drifting";
+    return "Off pace";
+  }
+
+  // Five made-up earlier weeks, so the test can show a week 6 scorecard.
+  function demoHistory(plan) {
+    var mult = {
+      v2v: [0.88, 0.8, 0.92, 0.84, 1.06],
+      f2f: [1, 0.8, 1, 0.8, 0.8],
+      bb: [0.5, 1, 0.5, 0.5, 1],
+      social: [1, 0.67, 1, 1, 1],
+      events: [1, 0, 1, 1, 1]
+    };
+    var leadMult = [0.83, 0.67, 1, 0.83, 1];
+    var pullMult = [0.33, 0.5, 0.33, 0.33, 0.67];
+    var weeks = [];
+    for (var i = 0; i < 5; i++) {
+      var w = {};
+      plan.rows.forEach(function (r) {
+        w[r.key] = Math.round(r.week * mult[r.key][i]);
+      });
+      w.leads = Math.round(plan.leadsWeek * leadMult[i]);
+      w.pulls = Math.round(plan.leadsWeek * pullMult[i]);
+      // whole loans, spread so the running total follows the yearly pace (a small goal still funds some weeks)
+      w.funded = Math.floor((plan.loans * (i + 1)) / WEEKS + 1e-9) - Math.floor((plan.loans * i) / WEEKS + 1e-9);
+      weeks.push(w);
+    }
+    return weeks;
+  }
+
+  function buildScorecard(plan, entry, history) {
+    history = history || [];
+    entry = entry || {};
+    var weekNum = history.length + 1;
+    var monthWeeks = ((weekNum - 1) % 4) + 1;
+    var all = history.concat([entry]);
+
+    function sum(key, list) {
+      return list.reduce(function (t, w) {
+        return t + num(w[key]);
+      }, 0);
+    }
+    function line(key, label, target) {
+      var ytd = sum(key, all);
+      return {
+        key: key,
+        label: label,
+        target: target,
+        week: num(entry[key]),
+        month: sum(key, all.slice(-monthWeeks)),
+        monthTarget: target * monthWeeks,
+        ytd: ytd,
+        ytdTarget: target * weekNum,
+        status: status(ytd, target * weekNum)
+      };
+    }
+
+    var rows = plan.rows.map(function (r) {
+      return line(r.key, r.label, r.week);
+    });
+    rows.push(line("leads", "Referred leads", plan.leadsWeek));
+
+    var scored = rows.filter(function (r) {
+      return r.target > 0;
+    });
+    var hits = scored.filter(function (r) {
+      return r.week >= r.target;
+    }).length;
+    var watch = null;
+    scored.forEach(function (r) {
+      if (!watch || r.ytd * watch.ytdTarget < watch.ytd * r.ytdTarget) watch = r;
+    });
+
+    var fundedYtd = sum("funded", all);
+    // Loans come in whole numbers, so funded is judged against the same rounded pace the scorecard shows.
+    var pace = Math.round((plan.loans * weekNum) / WEEKS);
+    var fundedStatus = status(fundedYtd, pace);
+    var calls = rows[0].ytd;
+
+    return {
+      weekNum: weekNum,
+      rows: rows,
+      hits: hits,
+      hitsOf: scored.length,
+      watch: watch,
+      pulls: { week: num(entry.pulls), month: sum("pulls", all.slice(-monthWeeks)), ytd: sum("pulls", all) },
+      funded: {
+        week: num(entry.funded),
+        month: sum("funded", all.slice(-monthWeeks)),
+        ytd: fundedYtd,
+        pace: pace,
+        status: fundedStatus
+      },
+      check: {
+        calls: calls,
+        expectedLeads: Math.round((calls * LEADS_PER_CLOSING) / CALLS_PER_CLOSING),
+        leads: rows[rows.length - 1].ytd
+      }
+    };
+  }
+
+  return {
+    WEEKS: WEEKS,
+    ACTS: ACTS,
+    STYLE_KEYS: STYLE_KEYS,
+    num: num,
+    money: money,
+    buildPlan: buildPlan,
+    scoreStyle: scoreStyle,
+    status: status,
+    demoHistory: demoHistory,
+    buildScorecard: buildScorecard
+  };
+});
