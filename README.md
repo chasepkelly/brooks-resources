@@ -56,6 +56,25 @@ The durable future-arrival Central default and bounded native enrollment batch
 were verified live at 4:33pm Central. Existing recorded time zones and opt-outs
 remain preserved. The delivery counts above remain a dated 4:30pm snapshot.
 
+## Unlisted business plan test page (December 24, 2026)
+
+`review/business-plan-638bdc6acda4/index.html` is a standalone test of the loan
+officer 2027 business plan tool, published so Brooks can try it before anything
+real is built. It has six question steps, a one page plan (income math, the
+25-5-1 weekly numbers, weekly commitments, non negotiables, top 3, a 12 question
+sales personality read and what gets in the way), a Friday check-in, and the
+scorecard reply with on pace, drifting and off pace. `plan-logic.js` beside it
+holds the math and the quiz scoring. Check it with
+`node tests/business-plan-logic.cjs`.
+
+It is a static page. It makes no API calls, sends no email and stores nothing
+on any server. Answers stay in the visitor's own browser (localStorage key
+`bp2027-test-v1`). Sam Carter and Pat Morgan are made-up people. It is public to
+anyone with the URL; noindex is not access control. The real tool (private
+links, emails to the loan officer, the manager and Brooks, saved weekly numbers)
+is not built and does not belong on this site. Publish through PR/main and
+verify the Pages commit and HTTPS bytes. Remove the folder when the test is over.
+
 ## Deal engagement measurements
 
 The resource library and eight workbooks now include the shared first-party
