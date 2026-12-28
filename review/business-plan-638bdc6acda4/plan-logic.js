@@ -168,7 +168,9 @@
       total: total,
       primary: total ? order[0] : null,
       secondary: total && counts[order[1]] > 0 ? order[1] : null,
-      mixed: total > 0 && counts[order[0]] - counts[order[1]] <= 1
+      mixed: total > 0 && counts[order[0]] - counts[order[1]] <= 1,
+      // no style stands out: every count is within one answer of every other
+      flat: total > 0 && counts[order[0]] - counts[order[3]] <= 1
     };
   }
 
@@ -317,13 +319,25 @@
     return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
   }
 
+  function utf8Len(ch) {
+    var c = ch.codePointAt(0);
+    return c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+  }
+
+  // Lines are at most 75 UTF-8 bytes and are cut between whole characters. A continuation line starts with one space.
   function icsFold(line) {
-    var out = [];
-    while (line.length > 73) {
-      out.push(line.slice(0, 73));
-      line = " " + line.slice(73);
-    }
-    out.push(line);
+    var out = [], cur = "", bytes = 0;
+    Array.from(line).forEach(function (ch) {
+      var n = utf8Len(ch);
+      if (bytes + n > 75) {
+        out.push(cur);
+        cur = " ";
+        bytes = 1;
+      }
+      cur += ch;
+      bytes += n;
+    });
+    out.push(cur);
     return out.join("\r\n");
   }
 

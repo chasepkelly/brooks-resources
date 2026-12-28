@@ -7,11 +7,11 @@
 
   // Where most of a loan officer's loans come from. It sets the wording of the questions and the plan.
   var SOURCES = {
-    realtors: { choice: "Realtors", partners: "Realtors", leads: "referred leads", names: "The first 10 realtors you will call", ab: true },
-    builders: { choice: "Builders", partners: "Builders", leads: "referred leads", names: "The first 10 builders or site agents you will call", ab: true },
-    past: { choice: "Past clients and people I know", partners: "Past clients", leads: "leads", names: "The first 10 past clients or people you know you will call", ab: false },
-    online: { choice: "Online or bought leads", partners: "Leads", leads: "leads", names: "The first 10 leads or partners you will call", ab: false },
-    partners: { choice: "Other partners (financial planners, CPAs, attorneys)", partners: "Partners", leads: "referred leads", names: "The first 10 partners you will call", ab: true }
+    realtors: { choice: "Realtors", partners: "Realtors", leads: "referred leads", names: "The first 10 realtors you will call", who: "realtors", ab: true },
+    builders: { choice: "Builders", partners: "Builders", leads: "referred leads", names: "The first 10 builders or site agents you will call", who: "builders", ab: true },
+    past: { choice: "Past clients and people I know", partners: "Past clients", leads: "leads", names: "The first 10 past clients or people you know you will call", who: "past clients", ab: false },
+    online: { choice: "Online or bought leads", partners: "Leads", leads: "leads", names: "The first 10 leads or partners you will call", who: "online leads", ab: false },
+    partners: { choice: "Other partners (financial planners, CPAs, attorneys)", partners: "Partners", leads: "referred leads", names: "The first 10 partners you will call", who: "partners", ab: true }
   };
   var SOURCE_KEYS = ["realtors", "builders", "past", "online", "partners"];
 
@@ -21,13 +21,13 @@
   var STYLE_Q = [
     ["When a deal gets stuck, I first:", ["push for a decision", "pick up the phone and talk it through", "stay calm and work the steps", "dig into the file to find the cause"]],
     ["A great day is:", ["closing something", "meeting new people", "taking care of my regulars", "getting everything in order"]],
-    ["Realtors would say I am:", ["direct", "fun", "dependable", "thorough"]],
+    ["The people who send me business would say I am:", ["direct", "fun", "dependable", "thorough"]],
     ["Prospecting calls:", ["I just make them", "I enjoy them once I start", "I would rather call people I know", "I want a plan and a script first"]],
     ["Under pressure I get:", ["impatient", "talkative", "quiet", "critical"]],
     ["What drives me most:", ["winning", "recognition", "stability and being appreciated", "getting it right"]],
     ["When I miss my numbers for the week, I:", ["push harder the next week", "talk it out with someone", "keep it to myself", "go back over what went wrong"]],
     ["My calendar is:", ["packed, and I move fast", "loose, I go where the day takes me", "about the same every week", "planned down to the hour"]],
-    ["Meeting a new realtor, I:", ["get to the point and ask for the business", "find what we have in common", "listen more than I talk", "walk them through how I work"]],
+    ["Meeting someone new who could send me business, I:", ["get to the point and ask for the business", "find what we have in common", "listen more than I talk", "walk them through how I work"]],
     ["The part of the job I put off:", ["paperwork and details", "follow-up after the first conversation", "calling people I do not know", "asking for the business before I feel ready"]],
     ["When someone tells me no, I:", ["move on to the next one", "take it personally, then bounce back", "avoid asking that person again", "want to know exactly why"]],
     ["I do my best work when:", ["there is a scoreboard and a deadline", "I am around people", "I have a routine and a steady team", "I have time to prepare"]]
@@ -53,7 +53,7 @@
       coach: "Prefers private check-ins, and often. Likes a routine and small weekly steps. Wants notice before the plan changes.",
       second: "Can stay with familiar people instead of calling new ones." },
     T: { name: "Detail", line: "You get it right.",
-      strong: "Knows the guidelines cold. Clean files. Realtors trust your answers.",
+      strong: "Knows the guidelines cold. Clean files. The people who send you business trust your answers.",
       watch: "Prepares when it is time to call. Waits for the perfect plan or script before starting.",
       move: "Calls start at a set time, ready or not. Do the prep the night before.",
       coach: "Wants the plan, the script and the reason behind it. Works best with an agreed start time, so preparing does not push back the calls.",
@@ -61,7 +61,7 @@
   };
   // "Under pressure" is built from the person's own answers to questions 5 and 7, so it never says something they did not pick.
   var PRESSURE = {
-    D: "You said you get impatient under pressure. Watch for it with realtors and with your processor.",
+    D: "You said you get impatient under pressure. Watch for it with the people who send you business and with your processor.",
     C: "You said you get talkative under pressure. Make sure the talking is with new people, not only the ones who already like you.",
     S: "You said you get quiet under pressure. Tell your manager early, so help shows up before the week is gone.",
     T: "You said you get critical under pressure. Point it at the plan, not at yourself or your team."
@@ -86,7 +86,7 @@
   ];
 
   var SAM = {
-    name: "Sam Carter", email: "sam.carter@example.com", managerName: "Pat Morgan", managerEmail: "pat.morgan@example.com", optIn: true,
+    name: "Sam Carter", managerName: "Pat Morgan", managerEmail: "pat.morgan@example.com", optIn: true,
     source: "realtors", tenure: "full",
     units2026: "48", volume2026: "16.8 million", units2025: "41", volume2025: "13.9 million",
     fLeads: "240", fApps: "120", fPre: "84", fFunded: "48", aRealtors: "4", bRealtors: "9", pastClients: "14",

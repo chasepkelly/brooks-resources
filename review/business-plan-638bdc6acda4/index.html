@@ -6,114 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="Test version of the loan officer 2027 business plan tool.">
 <title>2027 Business Plan (test version)</title>
-<style>
-@font-face{font-family:DM;src:url('/fthb/dm-sans-400.ttf') format('truetype');font-weight:400;font-display:swap}
-@font-face{font-family:DM;src:url('/fthb/dm-sans-600.ttf') format('truetype');font-weight:600;font-display:swap}
-@font-face{font-family:DM;src:url('/fthb/dm-sans-700.ttf') format('truetype');font-weight:700;font-display:swap}
-:root{--navy:#00113f;--blue:#005cca;--bright:#0075ff;--line:#d5dbe6;--soft:#f3f6fb;--ink:#111827;--mute:#4b5670;--ok:#0a7a3d;--warn:#8a5200;--bad:#b3261e}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.55 DM,Arial,sans-serif}
-h1,h2,h3,p,ul,ol{margin-top:0}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.1;color:var(--navy);letter-spacing:-.02em;margin-bottom:14px}
-h2{font-size:21px;line-height:1.25;color:var(--navy);margin:0 0 12px}
-h3{font-size:16px;color:var(--navy);margin:0 0 6px}
-a{color:var(--blue)}
-.top{border-bottom:1px solid var(--line);background:#fff}
-.bar{max-width:860px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-weight:700;color:var(--navy);letter-spacing:.06em;text-transform:uppercase;font-size:14px}
-.pill{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#fff4d6;color:#6b4300;border:1px solid #e6c876;padding:4px 10px;border-radius:99px;white-space:nowrap}
-main{max-width:860px;margin:auto;padding:28px 20px 80px}
-.lead{font-size:19px;color:#1f2937;max-width:680px}
-.note{background:var(--soft);border-left:4px solid var(--bright);padding:14px 16px;margin:18px 0;border-radius:0 6px 6px 0}
-.note ul{margin:6px 0 0;padding-left:20px}
-[hidden]{display:none!important}
-.help{color:var(--mute);font-size:15px;margin:2px 0 8px}
-.eyebrow{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
-button{font:inherit;cursor:pointer;touch-action:manipulation}
-.btn{min-height:48px;padding:11px 20px;border-radius:6px;border:2px solid var(--navy);background:#fff;color:var(--navy);font-weight:700}
-.btn.primary{background:var(--navy);color:#fff}
-.btn.primary:hover{background:#0a2470}
-a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.btn.on{background:var(--navy);color:#fff}
-.linkbtn{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font-weight:600;min-height:44px;text-align:left}
-:focus-visible{outline:3px solid var(--bright);outline-offset:2px}
-.prog{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:6px 0 22px}
-.prog i{display:block;height:100%;background:var(--bright)}
-.f{margin:0 0 20px}
-.f label,.g legend,.q legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
-.opt{font-weight:400;color:var(--mute);font-size:14px}
-input[type=text],input[type=email],input[type=number],input[type=date],input[type=time],textarea{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1.5px solid #9aa5b8;border-radius:6px;background:#fff;color:var(--ink);height:48px}
-textarea{height:auto;min-height:84px;resize:vertical}
-fieldset{border:0;padding:0;margin:0 0 22px;min-width:0}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;align-items:end}
-.row .f{margin:0}
-.row .f label{font-weight:400;font-size:15px;color:#1f2937}
-.g.wide .row{grid-template-columns:1fr}
-@media(min-width:700px){.g.wide .row{grid-template-columns:1fr 210px}.g.wide .row .f:first-child{grid-column:1/-1}}
-.check,.choice{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1.5px solid var(--line);border-radius:8px;margin:0 0 8px;cursor:pointer;min-height:48px}
-.check input,.choice input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--navy)}
-.choice:has(input:checked),.check:has(input:checked){border-color:var(--navy);background:var(--soft)}
-.bad>label,.bad>legend,.bad.check{color:var(--bad)}
-.bad input,.bad textarea,.bad.check,.q.bad .choice,.q.bad .daychip{border-color:var(--bad)}
-.errs{background:#fdecea;border:1.5px solid var(--bad);color:#7a1610;padding:12px 16px;border-radius:6px;margin:0 0 14px}
-.errs ul{margin:6px 0 0;padding-left:20px}
-.echo{margin:4px 0 0}.echo:empty{margin:0}
-.more{margin:0 0 22px}.more .morebody{padding-top:14px}.more fieldset:last-child,.more .f:last-child{margin-bottom:0}
-.bfix{margin:-2px 0 12px 14px}
-.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 14px}
-.daychip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;min-height:56px;font-size:15px}
-.daychip input{width:22px;height:22px;margin:0;accent-color:var(--navy)}
-.daychip:has(input:checked){border-color:var(--navy);background:var(--soft)}
-.switch{display:flex;gap:8px;margin:16px 0 4px}.switch .btn{flex:1;padding:11px 8px}
-.send{border:1.5px solid var(--navy);border-radius:10px;padding:16px 18px 6px;margin:18px 0}.send h2{margin-bottom:8px}.send ol{padding-left:22px;margin:0}.send li{margin-bottom:16px}.send li .help{margin:8px 0 0}
-.math{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 22px}
-.doc{border:1px solid var(--line);border-radius:10px;padding:26px 26px 12px;margin:18px 0}
-.dochead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:3px solid var(--navy);padding-bottom:12px;margin-bottom:20px}
-.dochead h1{margin:0}
-.meta{color:var(--mute);font-size:15px;text-align:right}
-.sec{margin:0 0 24px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 12px}
-.tile{background:var(--soft);border-radius:8px;padding:12px 14px}
-.tile b{display:block;font-size:26px;line-height:1.15;color:var(--navy)}
-.tile span{font-size:14px;color:var(--mute)}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
-th:first-child,td:first-child{text-align:left}
-th{font-size:13px;color:var(--mute);font-weight:700;border-bottom:2px solid var(--navy)}
-tr.out td{color:var(--mute)}
-tr.sub td{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding-top:14px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 24px}
-.two ul,.sec ol{padding-left:20px;margin-bottom:8px}
-.two li,.sec ol li{margin-bottom:5px}
-.kv{margin:0 0 10px}
-.kv b{color:var(--navy)}
-.kv,.sec li,.sec p,.dochead h1,.meta,.mailbody,.coach,details,.errs{overflow-wrap:anywhere}
-.two>div,.dochead>div{min-width:0}
-.bars{margin:10px 0 16px}
-.barrow{display:grid;grid-template-columns:92px 1fr 62px;gap:10px;align-items:center;margin:6px 0;font-size:15px}
-.track{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
-.track i{display:block;height:100%;background:var(--navy);border-radius:99px}
-.coach{background:#fff8e6;border:1px solid #e6c876;border-radius:8px;padding:12px 16px;margin:14px 0}.coach h3{margin-bottom:4px}
-details{border-top:1px solid var(--line);padding:12px 0}
-summary{cursor:pointer;font-weight:700;color:var(--navy)}
-.st{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;border:1px solid}
-.st.ok{color:var(--ok);border-color:var(--ok);background:#eaf6ef}
-.st.warn{color:var(--warn);border-color:var(--warn);background:#fff4d6}
-.st.bad{color:var(--bad);border-color:var(--bad);background:#fdecea}
-.mail{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0}
-.mailhead{background:var(--soft);padding:12px 18px;font-size:15px;border-bottom:1px solid var(--line)}
-.mailhead b{color:var(--navy)}
-.mailbody{padding:18px}
-.fake{display:inline-block;background:var(--navy);color:#fff;font-weight:700;padding:9px 18px;border-radius:6px;margin:6px 0}
-.wk{display:grid;grid-template-columns:1fr 110px;gap:8px 14px;align-items:center;margin:0 0 10px}
-.wk label{font-weight:600}
-.wk small{display:block;font-weight:400;color:var(--mute);font-size:14px}
-.scroll{overflow-x:auto}
-@media(max-width:520px){main{padding:20px 14px 70px}.doc{padding:18px 14px 6px}table{font-size:13.5px}th,td{padding:7px 4px}.meta{text-align:left}.btn{width:100%}.tile b{font-size:23px}.switch{flex-direction:column}}
-@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.noprint,.top,.btns{display:none!important}body{font-size:10px;line-height:1.35}main{max-width:none;padding:0}.doc{border:0;padding:0;margin:0}.dochead{padding-bottom:5px;margin-bottom:8px}h1{font-size:22px}.sec{margin-bottom:7px;break-inside:avoid}h2{font-size:13px;margin-bottom:3px}h3{font-size:11px;margin-bottom:1px}p{margin-bottom:4px}.lead{font-size:12px}.tiles{gap:6px;margin-bottom:5px;grid-template-columns:repeat(3,1fr)}.tile{padding:4px 8px}.tile b{font-size:15px}.tile span{font-size:9.5px}table{font-size:10px}th{font-size:9px}th,td{padding:1.5px 6px}tr.sub td{padding-top:4px;font-size:9px}.two{gap:3px 20px}.two li,.sec ol li{margin-bottom:0}.two ul,.sec ol{margin-bottom:2px}.kv{margin-bottom:2px}.help{font-size:9.5px;margin-bottom:2px}.barrow{font-size:10px;margin:2px 0}.coach{padding:6px 10px;margin:8px 0}.names{column-count:2}.person{break-before:page}details{display:none}@page{margin:10mm}}
-</style>
+<link rel="stylesheet" href="plan.css?v=2">
 </head>
 <body>
 <header class="top noprint"><div class="bar"><div class="brand">2027 Business Plan</div><span class="pill">Test version</span></div></header>
@@ -130,11 +23,17 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
   var GREAT_CALL = "What counts as a great call: " + C.GREAT_CALL_TAIL;
   var REVIEW = /(?:^|[?&])review=1(?:&|$)/.test(location.search); // the fill shortcut is for reviewers only
   var app = document.getElementById("app");
-  function fresh() { return { a: {}, step: 0, started: false, done: false, sample: false, entry: {}, sent: false, demo: true }; }
-  var S = fresh(), canSave = true;
+  var BACKUP = KEY + "-backup", BROOKS_EMAIL = "brooks@planethomelending.com"; // Brooks's address is already public on this site
+  function fresh() { return { a: {}, step: 0, started: false, done: false, sample: false, entry: {}, sent: false, demo: false }; }
+  // Saved answers are never thrown away. If they cannot be read or shown, a copy is kept under BACKUP first.
+  function backupRaw(raw) { try { if (raw) localStorage.setItem(BACKUP, raw); } catch (e) {} }
+  var S = fresh(), canSave = true, shown = null;
   try {
-    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (saved && typeof saved === "object" && saved.a) S = Object.assign(S, saved);
+    var raw = localStorage.getItem(KEY);
+    try {
+      var saved = JSON.parse(raw || "null");
+      if (saved && typeof saved === "object" && saved.a) S = Object.assign(S, saved);
+    } catch (e) { backupRaw(raw); }
   } catch (e) {}
   // Private browsing can refuse to save. Find out up front so the page can say so instead of promising it.
   try { localStorage.setItem(KEY + "-check", "1"); localStorage.removeItem(KEY + "-check"); } catch (e) { canSave = false; }
@@ -169,7 +68,9 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     return '<span class="st ' + cls + '">' + status + "</span>";
   }
   function A() { return S.sample ? SAM : S.a; }
-  function usingSam() { return S.sample || !S.done; }
+  // The plan is built from this person's own answers once every step is complete. Until then the preview screens use Sam Carter's.
+  function planReady() { return S.sample || firstIncomplete() < 0; }
+  function usingSam() { return S.sample || firstIncomplete() >= 0; }
   function srcOf(a) { return SOURCES[a && a.source] || SOURCES.realtors; } // the Sam example is realtors, so that is the default
   function echoText(v) {
     var n = Math.round(BP.money(v));
@@ -196,7 +97,6 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
   function aboutItems() {
     return [
       F("name", "Your name", { ac: "name" }),
-      F("email", "Your email", { type: "email", ac: "email" }),
       F("managerName", "Who is your direct manager?"),
       F("managerEmail", "What is their email?", { type: "email", short: "Your manager's email" }),
       F("source", "Where do most of your loans come from?", { type: "radio", short: "Where most of your loans come from",
@@ -209,7 +109,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
   function lookBackItems() {
     var s = srcOf(S.a), out = [];
     out.push(G("Units and volume funded in 2026", [
-      F("units2026", "Units", { type: "num", short: "Units funded in 2026" }),
+      F("units2026", "Units", { type: "num", echoPad: true, short: "Units funded in 2026" }),
       F("volume2026", "Volume", { type: "money", zeroOk: true, ph: "16800000", short: "Volume funded in 2026" })
     ]));
     if (s.ab) {
@@ -221,7 +121,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     out.push(G("An honest average week in 2026", acts("honest_", "Honest week"), { help: "What you really did, not what you meant to do. Your best guess is fine." }));
     out.push(More("A few more, if you have a minute (optional)", [
       G("And in 2025", [
-        F("units2025", "Units", { type: "num", req: false }),
+        F("units2025", "Units", { type: "num", req: false, echoPad: true }),
         F("volume2025", "Volume", { type: "money", zeroOk: true, req: false, ph: "13900000", short: "Volume funded in 2025" })
       ]),
       G("Your 2026 funnel, if you have it", [
@@ -229,13 +129,13 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
         F("fApps", "Applications", { type: "num", req: false }),
         F("fPre", "Pre-approvals", { type: "num", req: false }),
         F("fFunded", "Funded loans", { type: "num", req: false })
-      ], { help: "Most people do not track this yet. Leave it blank and your plan uses 25-5-1. Your Friday check-ins will build your own numbers from here." }),
+      ], { help: "Most people do not track this yet. Leave it blank and your plan uses 25-5-1." }),
       F("pastClients", "How many past clients came back or referred someone?", { type: "num", req: false, short: "Past clients who came back or referred" }),
       F("hours", "Hours a week actually spent on revenue generating activity", { type: "num", req: false, short: "Hours a week on revenue generating activity" }),
       F("leadSources", "Which lead sources worked best for you this year?", { type: "area", req: false, short: "Lead sources that worked best" }),
       F("likedMost", "What did you like most about your business this year?", { type: "area", req: false, short: "What you liked most" }),
       F("likedLeast", "What did you like least?", { type: "area", req: false, short: "What you liked least" }),
-      F("whyShort", "If you didn't get the results you were looking for this year, what is the reason?", { type: "area", req: false, help: "Stick to what was in your control.", short: "The reason you fell short" }),
+      F("whyShort", "If you didn't get the results you were looking for this year, what is the reason?", { type: "area", req: false, help: "Stick to what was in your control.", short: "What held you back" }),
       F("differently", "What will you do differently in 2027?", { type: "area", req: false, short: "What you will do differently" })
     ]));
     return out;
@@ -259,7 +159,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
       G("For each activity, the weekly number you will commit to", acts("commit_", "Weekly commitment"), { help: "Type your numbers before you see what your goal needs. Voice to Voice means great calls. Be honest about what you will really do." }),
       F("teamCalls", "Great calls your team makes for you each week", { type: "num", req: false, help: "Only if an assistant or partner makes calls for you. They count toward your goal." }),
       { live: "needs" },
-      F("names", srcOf(S.a).names, { type: "area", help: "One per line. Ten is the target, three is the least. A number is a wish. Ten names is a list to call on Monday.", short: "Your first names to call" }),
+      F("names", srcOf(S.a).names, { type: "area", help: "One per line. Ten is the target, three is the least. A number is a wish. Ten names is a list to call on Monday. Only the first 10 names are used.", short: "Your first names to call" }),
       { calls: true },
       F("dailyNN", "Your daily non negotiables", { type: "area", help: "What will you do every working day, no matter what? Up to 3, one per line." }),
       F("weeklyNN", "Your weekly non negotiables", { type: "area", help: "What will happen every week, no matter what? Up to 3, one per line." }),
@@ -331,9 +231,10 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
       : f.type === "money" ? 'type="text" inputmode="decimal" data-money="1"'
       : f.type === "email" ? 'type="email" autocapitalize="off" spellcheck="false"'
       : f.type === "date" ? 'type="date" min="2026-12-01" max="2028-12-31"' : 'type="text"';
-    return '<div class="f">' + lab + "<input " + attrs + ' id="' + id + '" data-k="' + f.k + '" value="' + esc(v) + '"' +
+    return '<div class="f">' + lab + "<input " + attrs + ' enterkeyhint="next" id="' + id + '" data-k="' + f.k + '" value="' + esc(v) + '"' +
       (f.ph ? ' placeholder="' + esc(f.ph) + '"' : "") + (f.ac ? ' autocomplete="' + f.ac + '"' : "") + ">" +
-      (f.type === "money" ? '<p class="help echo" id="echo_' + f.k + '" aria-live="polite">' + esc(echoText(v)) + "</p>" : "") + "</div>";
+      (f.type === "money" ? '<p class="help echo" id="echo_' + f.k + '" aria-live="polite">' + esc(echoText(v)) + "</p>" : "") +
+      (f.echoPad ? '<p class="help echo" aria-hidden="true"></p>' : "") + "</div>"; // echoPad keeps a box level with a neighbour that has an echo line
   }
   function itemHtml(it, inMore) {
     if (it.live) return '<div class="math" data-live="' + it.live + '">' + LIVE[it.live]() + "</div>";
@@ -365,7 +266,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
       var on = chosen.indexOf(b.k) >= 0;
       return '<label class="choice"><input type="checkbox" data-b="' + b.k + '"' + (on ? " checked" : "") + "><span>" + esc(b.text) + "</span></label>" +
         '<div class="f bfix" data-bfix="' + b.k + '"' + (on ? "" : " hidden") + '><label for="f_bfix_' + b.k + '">When this happens, I will:</label>' +
-        '<input type="text" id="f_bfix_' + b.k + '" data-k="bfix_' + b.k + '" value="' + esc(S.a["bfix_" + b.k]) + '" placeholder="' + esc(b.fix) + '"></div>';
+        '<textarea id="f_bfix_' + b.k + '" data-k="bfix_' + b.k + '" rows="2" placeholder="' + esc(b.fix) + '">' + esc(S.a["bfix_" + b.k]) + "</textarea></div>";
     }).join("") + '<p class="help" id="bmsg" role="status"></p></fieldset>' +
       fieldHtml(F("blockerOwn", "In your own words: what gets in the way?", { type: "area", req: false }));
   }
@@ -374,9 +275,9 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     var b = S.a.blocks[i], id = "f_bk" + i;
     return '<fieldset class="q" id="bk' + i + '"><legend>Block ' + (i + 1) + ' days</legend><div class="days">' + DAYCHIPS.map(function (d) {
       return '<label class="daychip"><input type="checkbox" data-bk="' + i + '" data-bd="' + d[0] + '"' + (b.days.indexOf(d[0]) >= 0 ? " checked" : "") + "><span>" + d[1] + "</span></label>";
-    }).join("") + '</div><div class="row"><div class="f"><label for="' + id + '_start">Start</label><input type="time" id="' + id + '_start" data-bk="' + i + '" data-bf="start" value="' + esc(b.start) + '"></div>' +
-      '<div class="f"><label for="' + id + '_end">End</label><input type="time" id="' + id + '_end" data-bk="' + i + '" data-bf="end" value="' + esc(b.end) + '"></div></div>' +
-      '<div class="f" style="margin-top:14px"><label for="' + id + '_who">Who you will call</label><input type="text" id="' + id + '_who" data-bk="' + i + '" data-bf="who" placeholder="realtors" value="' + esc(b.who) + '"></div></fieldset>';
+    }).join("") + '</div><div class="row"><div class="f"><label for="' + id + '_start">Start</label><input type="time" enterkeyhint="next" id="' + id + '_start" data-bk="' + i + '" data-bf="start" value="' + esc(b.start) + '"></div>' +
+      '<div class="f"><label for="' + id + '_end">End</label><input type="time" enterkeyhint="next" id="' + id + '_end" data-bk="' + i + '" data-bf="end" value="' + esc(b.end) + '"></div></div>' +
+      '<div class="f" style="margin-top:14px"><label for="' + id + '_who">Who you will call</label><input type="text" enterkeyhint="next" id="' + id + '_who" data-bk="' + i + '" data-bf="who" placeholder="' + esc(srcOf(S.a).who) + '" value="' + esc(b.who) + '"></div></fieldset>';
   }
   function callsHtml() {
     normBlocks();
@@ -404,7 +305,9 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
       var own = p.leadsBasis === "own" ? "Your own numbers: " + p.own.ratePct + "% of your leads funded in 2026, so this uses your rate instead of 5 leads per closing. " : "";
       var gap = p.v2vGap >= 0
         ? "You committed to " + fmt(p.callsCommitted) + (p.teamCalls > 0 ? " (" + fmt(p.rows[0].week) + " yours, " + fmt(p.teamCalls) + " your team's)" : "") + ". That covers it."
-        : "You committed to " + fmt(p.callsCommitted) + ". That is " + fmt(-p.v2vGap) + " short every week. Raise the number, or lower the goal.";
+        : p.isNew
+          ? "You committed to " + fmt(p.callsCommitted) + ". The full goal needs " + p.callsWeek + " great calls a week. Build toward it over your first 90 days."
+          : "You committed to " + fmt(p.callsCommitted) + ". That is " + fmt(-p.v2vGap) + " short every week. Raise the number, or lower the goal.";
       return own + rule + " For your " + pl(p.loans, "loan") + ", that is <strong>" + p.callsWeek + " great calls a week</strong> (" + p.callsDay + " a day) and " + p.leadsWeek + " " + L + " a week. " + gap;
     }
   };
@@ -426,9 +329,11 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     var s = String(v).trim(), m = f.type === "money" ? BP.money(v) : 0;
     var isZero = /^\$?\s*0+(\.0+)?$/.test(s);
     var leadsTyped = filled(S.a.fLeads);
+    var eg = f.ph || "350000"; // money boxes use the phone's number pad, so every example is digits only
     if (f.type === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) return "that does not look like an email address";
-    if (f.type === "money" && !(m > 0) && !(f.zeroOk && isZero)) return "type a number, like 350,000 or 16.8 million";
-    if (f.type === "money" && m > 0 && m < 1000) return "that looks too small. Type the full dollar amount, like 350,000 or 16.8 million";
+    if (f.type === "money" && !(m > 0) && !(f.zeroOk && isZero)) return "type a number, like " + eg;
+    if (f.k === "avgLoan" && m > 0 && m < 20000) return "That looks low for an average loan. Type the full amount, like 350000.";
+    if (f.type === "money" && m > 0 && m < 1000) return "that looks too small. Type the full dollar amount, like " + eg;
     if (f.type === "money" && m > 1e9) return "that looks too big. Check the number";
     if (f.type === "num" && Number(v) < 0) return "cannot be negative";
     if (f.type === "date" && !(s >= "2026-12-01" && s <= "2028-12-31")) return "pick a date from December 2026 through 2028";
@@ -438,8 +343,8 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     if (f.req && f.k !== "names" && (f.type === "text" || f.type === "area") && s.length < (f.k === "name" ? 2 : 3)) return "write a few words";
     return "";
   }
-  function missing() {
-    var st = STEPS[S.step], out = [];
+  function missing(si) {
+    var st = STEPS[si == null ? S.step : si], out = [];
     function chk(f) {
       var v = S.a[f.k];
       if (f.type === "check" ? !v : !filled(v)) { if (f.req) out.push(f); return; }
@@ -463,14 +368,16 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     }
     return out;
   }
-  function showMissing(list) {
+  // quiet is for the re-check while someone types: update the box and the marks, but do not jump the page around.
+  function showMissing(list, quiet) {
     app.querySelectorAll(".bad").forEach(function (el) { el.classList.remove("bad"); });
     var box = document.getElementById("errs");
     box.hidden = !list.length;
     if (!list.length) return;
-    box.innerHTML = "<strong>" + (list.length === 1 ? "One thing left on this page:" : list.length + " things left on this page:") + "</strong><ul>" +
+    var html = "<strong>" + (list.length === 1 ? "One thing left on this page:" : list.length + " things left on this page:") + "</strong><ul>" +
       list.slice(0, 8).map(function (f) { return "<li>" + esc(f.short || f.label) + (f.why ? ": " + esc(f.why) : "") + "</li>"; }).join("") +
       (list.length > 8 ? "<li>and " + (list.length - 8) + " more</li>" : "") + "</ul>";
+    if (box.innerHTML !== html) box.innerHTML = html; // an unchanged box is left alone so a screen reader does not repeat it
     list.forEach(function (f) {
       var el = document.getElementById(f.anchor || "f_" + f.k);
       if (!el) return;
@@ -478,6 +385,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
       if (d) d.open = true; // an error inside a folded section opens it
       (el.closest(".f, .q, .check") || el).classList.add("bad");
     });
+    if (quiet) return;
     var el1 = document.getElementById(list[0].anchor || "f_" + list[0].k);
     if (el1) { el1.scrollIntoView({ block: "center" }); if (el1.focus) el1.focus({ preventScroll: true }); }
   }
@@ -485,13 +393,13 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
   // ---------- views ----------
   function introView() {
     app.innerHTML = '<div class="eyebrow">For loan officers who opt in</div><h1>Build your 2027 business plan</h1>' +
-      '<p class="lead">About 15 minutes. You answer the questions. The tool does the math and hands you a one page plan and the weekly numbers it takes to hit your goal.</p>' +
-      '<div class="note"><strong>Who sees what</strong><ul><li>Your plan: you, your manager and Brooks.</li><li>Your income goal and commission: only you. They are left off the copy your manager and Brooks get.</li>' +
-      "<li>Your sales personality: you see everything that is written about you. Nothing is hidden from you.</li><li>What it is for: coaching and development. It is never used for pay or discipline.</li></ul></div>" +
-      '<div class="note"><strong>This is a test version.</strong> Nothing you type is sent anywhere. It stays in this browser until you save your plan and email it yourself. Start and finish on the same phone or computer.' +
-      (canSave ? "" : " This browser is not keeping answers (private browsing), so finish in one sitting and keep this tab open.") + "</div>" +
+      '<p class="lead">About 15 to 20 minutes. You answer the questions. The tool does the math and hands you a simple plan you can save and print, with the weekly numbers it takes to hit your goal.</p>' +
       '<div class="btns"><button class="btn primary" data-act="start">Start my plan</button><button class="btn" data-act="example">See a finished example first</button></div>' +
-      '<p class="help">The example is Sam Carter, a made-up loan officer.</p>';
+      '<p class="help">The example is Sam Carter, a made-up loan officer.</p>' +
+      '<div class="note"><strong>Who sees what</strong><ul><li>Your plan: you, your manager and Brooks.</li><li>Your income goal and commission: only you. They are left off the copy your manager and Brooks get.</li>' +
+      "<li>Your sales personality: you see everything that is written about you. Nothing is hidden from you.</li><li>What it is for: coaching and development.</li></ul></div>" +
+      '<div class="note"><strong>This is a test version.</strong> Nothing you type is sent anywhere. It stays in this browser until you save your plan and email it yourself. Start and finish on the same phone or computer.' +
+      (canSave ? "" : " This browser is not keeping answers (private browsing), so finish in one sitting and keep this tab open.") + "</div>";
   }
   function stepNo() {
     var list = stepList(), pos = list.indexOf(S.step);
@@ -526,12 +434,35 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
       .map(function (x) { return fmt(BP.num(x[0])) + " " + x[1]; });
     return parts.length ? parts.join(", ") + "." : "";
   }
+  // One reading of the quiz for every place that shows it. kind: none (no answers), flat (no lean), mixed, or one.
+  function styleInfo(a) {
+    var st = BP.scoreStyle(a.style), P = STYLES[st.primary] || null, P2 = st.secondary ? STYLES[st.secondary] : null;
+    var kind = !st.total ? "none" : st.flat ? "flat" : st.mixed && P2 ? "mixed" : "one";
+    return { st: st, P: P, P2: P2, kind: kind, dim: kind === "none" || kind === "flat" };
+  }
+  function styleHead(si, html) {
+    var b = html ? ["<b>", "</b>"] : ["", ""], P = si.P, P2 = si.P2;
+    if (si.kind === "none") return b[0] + "No quiz answers yet." + b[1];
+    if (si.kind === "flat") return b[0] + "No strong lean." + b[1] + " Your answers were spread across all four styles.";
+    if (si.kind === "mixed") return b[0] + "A mix of " + P.name + " and " + P2.name + "." + b[1] + " " + P.line + " " + P2.line;
+    return b[0] + P.name + " first" + (P2 ? ", " + P2.name + " second" : "") + "." + b[1] + " " + P.line + (P2 ? " Second side: " + P2.line.replace(/^You /, "you ") : "");
+  }
+  function coachText(si, name) {
+    if (si.dim) return (si.kind === "flat" ? "No single style stood out." : "No quiz answers yet.") + " Ask " + name + " how they like to be coached.";
+    return si.P.coach + (si.P2 ? " Second side: " + si.P2.name + ". " + si.P2.second : "");
+  }
+  function oneLine(t) { return String(t == null ? "" : t).replace(/\s*\n+\s*/g, " ").trim(); }
+  // "Top priority" in plain words. A part that was left blank is left out, never printed as an empty "Done when:".
+  function prText(a, i) {
+    var what = a["p" + i + "_what"];
+    return !what ? "" : sentence(what) + (a["p" + i + "_done"] ? " Done when: " + sentence(a["p" + i + "_done"]) : "") + (a["p" + i + "_by"] ? " By " + niceDate(a["p" + i + "_by"]) + "." : "");
+  }
+
   // One function builds both copies. The shared copy leaves out the income goal and everything that gives it away.
   function planHtml(a, shared) {
     // n and mgr are made safe once here, then used as page markup below.
     var p = BP.buildPlan(a), n = esc(first(a.name)), mgr = esc(first(a.managerName)), s = srcOf(a), L = s.leads;
-    var st = BP.scoreStyle(a.style), P = STYLES[st.primary] || STYLES.C, P2 = st.secondary ? STYLES[st.secondary] : null;
-    var mixed = st.mixed && P2, v = p.rows[0], f2f = p.rows[1];
+    var si = styleInfo(a), st = si.st, P = si.P, v = p.rows[0], f2f = p.rows[1];
     function li(arr) { return arr.length ? "<ul>" + arr.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : '<p class="help">Not answered.</p>'; }
     function kv(label, value) { return value ? '<p class="kv"><b>' + label + ":</b> " + esc(value) + "</p>" : ""; }
     function prLine(i) {
@@ -561,13 +492,15 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
       '<div class="tile"><b>' + fmt(p.perWeek) + "</b><span>closings a week (" + p.loans + " a year)</span></div></div>" +
       "<p>" + (p.v2vGap >= 0
         ? n + " committed to " + committed + ". That covers the " + p.callsWeek + " the goal needs."
-        : n + " committed to " + committed + ". The goal needs " + p.callsWeek + ". That is " + fmt(-p.v2vGap) + " short every week.") +
+        : p.isNew
+          ? n + " committed to " + committed + ". The full goal needs " + p.callsWeek + " great calls a week. Build toward it over the first 90 days."
+          : n + " committed to " + committed + ". The goal needs " + p.callsWeek + ". That is " + fmt(-p.v2vGap) + " short every week.") +
       " 25-5-1 does not set a number for Face to Face. " + n + " committed to " + fmt(f2f.week) + " a week.</p>" +
       (funnel ? "<p><b>" + n + "'s 2026 funnel:</b> " + funnel + "</p>" : "") +
       (own
         ? "<p><b>" + n + "'s own numbers:</b> " + fmt(own.funded) + " funded from " + fmt(own.leads) + " leads in 2026 (" + own.ratePct + "%). This plan uses that rate instead of 5 " + L + " per closing, so " + pl(p.loans, "loan") + " takes " + fmt(own.leadsNeeded) + " " + L + ".</p>" +
           (own.extraLoans > 0 ? "<p><b>Convert better:</b> at " + own.betterPct + "%, the same " + fmt(own.leadsNeeded) + " " + L + " is " + pl(own.betterLoans, "loan") + ". That is " + pl(own.extraLoans, "more loan") + (shared ? "" : " and about " + usd(own.extraIncome) + " more income") + " with no extra leads.</p>" : "")
-        : p.isNew ? "" : '<p class="help">No 2026 leads and funded numbers to work from, so this plan runs on 25-5-1. In the real tool the Friday check-ins build ' + n + "'s own numbers.</p>") + "</section>";
+        : p.isNew ? "" : '<p class="help">No 2026 leads and funded numbers to work from, so this plan runs on 25-5-1.</p>') + "</section>";
 
     var f90 = p.first90, r90 = f90.rows;
     var first90 = !p.isNew ? "" : '<section class="sec"><h2>My first 90 days</h2><p>' + f90.weeks + " weeks at my commitments: " + fmt(f90.calls) + " great calls, " + fmt(r90[1].week) + " Face to Face, " + fmt(r90[2].week) +
@@ -590,45 +523,44 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     var top3 = "<section class=\"sec\"><h2>" + (answered.length === 1 ? "My top priority" : "My top 3 for a successful year") + "</h2>" + (pr ? "<ol>" + pr + "</ol>" : '<p class="help">Not answered.</p>') + "</section>";
 
     var rest = '<section class="sec">' + kv("My perfect work week", a.perfectWeek) + kv("Biggest opportunity", a.opportunity) + kv("I will stop", a.stopDoing) +
-      (p.isNew ? "" : kv("Why I fell short in 2026", a.whyShort) + kv("What I will do differently", a.differently)) + kv("Support I need", a.support) +
+      (p.isNew ? "" : kv("What held me back in 2026", a.whyShort) + kv("What I will do differently", a.differently)) + kv("Support I need", a.support) +
       (s.ab && !p.isNew && (filled(a.aRealtors) || filled(a.bRealtors)) ? '<p class="kv"><b>' + s.partners + ":</b> " + esc(a.aRealtors || 0) + " A and " + esc(a.bRealtors || 0) + " B today.</p>" : "") + "</section>";
 
     var chosen = BLOCKERS.filter(function (b) { return (a.blockers || []).indexOf(b.k) >= 0; });
-    var person = '<section class="sec person"><h2>My sales personality</h2><p class="lead">' +
-      (mixed ? "<b>A mix of " + P.name + " and " + P2.name + ".</b> " + P.line + " " + P2.line
-        : "<b>" + P.name + " first" + (P2 ? ", " + P2.name + " second" : "") + ".</b> " + P.line + (P2 ? " Second side: " + P2.line.replace(/^You /, "you ") : "")) + "</p>" +
-      '<div class="bars">' + BP.STYLE_KEYS.map(function (k) {
+    var pr = pressureText(a);
+    var person = '<section class="sec person"><h2>My sales personality</h2><p class="lead">' + styleHead(si, true) + "</p>" +
+      (si.kind === "none" ? "" : '<div class="bars">' + BP.STYLE_KEYS.map(function (k) {
         return '<div class="barrow"><span>' + STYLES[k].name + '</span><div class="track"><i style="width:' + st.pct[k] + '%"></i></div><span>' + st.counts[k] + " of " + st.total + "</span></div>";
-      }).join("") + "</div>" +
-      '<p class="help">Based on ' + st.total + " quick answers. It describes habits, not who you are.</p>" +
-      '<div class="two"><div><h3>Where you are strong</h3><p>' + P.strong + "</p></div><div><h3>Where it slips</h3><p>" + P.watch + "</p></div>" +
-      "<div><h3>Under pressure</h3><p>" + pressureText(a) + "</p></div><div><h3>Your one move</h3><p>" + P.move + "</p></div></div>" +
+      }).join("") + "</div>" + '<p class="help">Based on ' + st.total + " quick answers. It describes habits, not who you are.</p>") +
+      '<div class="two">' + (si.dim ? "" : "<div><h3>Where you are strong</h3><p>" + P.strong + "</p></div><div><h3>Where it slips</h3><p>" + P.watch + "</p></div>") +
+      (pr ? "<div><h3>Under pressure</h3><p>" + pr + "</p></div>" : "") + (si.dim ? "" : "<div><h3>Your one move</h3><p>" + P.move + "</p></div>") + "</div>" +
       "<h3>What gets in your way</h3>" + (chosen.length ? "<ul>" + chosen.map(function (b) {
         return "<li><b>" + b.text + ".</b>" + (a["bfix_" + b.k] ? " When this happens, I will: " + esc(a["bfix_" + b.k]) : "") + "</li>";
       }).join("") + "</ul>" : "") +
       (a.blockerOwn ? "<p>In " + n + "'s words: \u201C" + esc(a.blockerOwn) + "\u201D</p>" : "") +
-      '<div class="coach"><h3>How to work with me</h3><p>This is the same note your manager and Brooks see. It is for coaching and development only.</p><p style="margin:0">' +
-      P.coach + (P2 ? " Second side: " + P2.name + ". " + P2.second : "") + "</p></div></section>";
+      '<div class="coach"><h3>How to work with me</h3><p>' + (shared ? n + " sees this same note." : "This is the same note your manager and Brooks see.") +
+      ' It is for coaching and development only.</p><p style="margin:0">' + coachText(si, n) + "</p></div></section>";
 
-    var more = '<details class="noprint"><summary>The rest of my answers</summary><div style="padding-top:10px">' +
+    var more = p.isNew ? "" : '<details class="noprint"><summary>The rest of my answers</summary><div style="padding-top:10px">' +
       kv("Past clients who came back or referred", a.pastClients) + kv("Hours a week on revenue generating activity", a.hours) + kv("Lead sources that worked best", a.leadSources) +
       kv("Liked most", a.likedMost) + kv("Liked least", a.likedLeast) + "</div></details>";
 
     var head = shared ? "Copy for " + mgr + " and Brooks. Income goal and commission are left off." : "My copy. Only I see my income goal and commission.";
-    return '<div class="doc"><div class="dochead"><div><div class="eyebrow">2027 Business Plan</div><h1>' + esc(a.name) + '</h1></div><div class="meta">Manager: ' + esc(a.managerName) +
+    return '<div class="doc">' + (shared ? "" : '<div class="pbanner">PRIVATE. My own copy, with my income goal. The copy for my manager and Brooks is the other one.</div>') + '<div class="dochead"><div><div class="eyebrow">2027 Business Plan</div><h1>' + esc(a.name) + '</h1></div><div class="meta">Manager: ' + esc(a.managerName) +
       "<br>" + head + "</div></div>" + monday + goal + takes + first90 + table + nn + top3 + rest + person + more + "</div>";
   }
-  // The copy as plain text follows the same rules as "My copy".
+  // The text copy follows the rules of the copy for the manager and Brooks: no income goal, growth, pay per loan or extra income.
+  // That keeps it safe to paste into an email.
   function planText(a) {
-    var p = BP.buildPlan(a), L = srcOf(a).leads, st = BP.scoreStyle(a.style), P = STYLES[st.primary] || STYLES.C, P2 = st.secondary ? STYLES[st.secondary] : null;
-    var mixed = st.mixed && P2, v = p.rows[0], blk = BP.blocksText(a.blocks), names = BP.nameList(a.names).map(stripMark).filter(Boolean);
-    var s = srcOf(a), out = ["2027 BUSINESS PLAN: " + a.name, "Manager: " + a.managerName, "", "MY MONDAY",
+    var p = BP.buildPlan(a), L = srcOf(a).leads, v = p.rows[0], blk = BP.blocksText(a.blocks), names = BP.nameList(a.names).map(stripMark).filter(Boolean);
+    var si = styleInfo(a), pr = pressureText(a), top = prText(a, 1);
+    var out = ["2027 BUSINESS PLAN: " + a.name, "Manager: " + a.managerName, "", "MY MONDAY",
       "Great calls: " + v.day + " a day (" + fmt(v.week) + " a week)" + (p.teamCalls > 0 ? ", plus my team's " + fmt(p.teamCalls) + " a week" : "")];
     if (blk.length) { out.push("Call blocks:"); blk.forEach(function (l) { out.push("- " + l); }); }
     if (a.trigger) out.push("Trigger: " + sentence(a.trigger));
     if (names.length) { out.push("First calls:"); names.forEach(function (x, i) { out.push((i + 1) + ". " + x); }); }
-    if (a.p1_what) out.push("Top priority: " + sentence(a.p1_what) + (a.p1_done ? " Done when: " + sentence(a.p1_done) : "") + (a.p1_by ? " By " + niceDate(a.p1_by) + "." : ""));
-    out.push("", "THE GOAL", "Income goal " + usd(p.goal) + (p.growthPct > 0 ? " (" + p.growthPct + "% over 2026, " + p.growthLabel.toLowerCase() + ")" : ""), pl(p.loans, "funded loan") + ", " + vol(p.volume) + " in volume", "",
+    if (top) out.push("Top priority: " + top);
+    out.push("", "THE GOAL", pl(p.loans, "funded loan") + ", " + vol(p.volume) + " in volume", "",
       "WHAT IT TAKES (25-5-1)", GREAT_CALL, p.callsWeek + " great calls a week (" + p.callsDay + " a day), " + p.leadsWeek + " " + L + " a week, " + fmt(p.perWeek) + " closings a week");
     if (p.leadsBasis === "own") out.push("This uses my own 2026 rate (" + p.own.ratePct + "%) instead of 5 " + L + " per closing.");
     if (p.isNew) out.push("", "MY FIRST 90 DAYS", p.first90.weeks + " weeks at my commitments: " + fmt(p.first90.calls) + " great calls, about " + fmt(p.first90.leads) + " " + L + ". Judge the first two months on activity, not on funded loans.");
@@ -639,27 +571,31 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     out.push("", "WEEKLY NON NEGOTIABLES"); lines(a.weeklyNN).forEach(function (l) { out.push("- " + l); });
     var ans = [1, 2, 3].filter(function (i) { return a["p" + i + "_what"]; });
     out.push("", ans.length === 1 ? "TOP PRIORITY" : "TOP 3");
-    ans.forEach(function (i) { out.push(i + ". " + sentence(a["p" + i + "_what"]) + " Done when: " + sentence(a["p" + i + "_done"]) + " By " + niceDate(a["p" + i + "_by"]) + "."); });
-    out.push("", "SUPPORT I NEED", a.support || "", "", "SALES PERSONALITY", mixed ? "A mix of " + P.name + " and " + P2.name + ". " + P.line + " " + P2.line : P.name + " first" + (P2 ? ", " + P2.name + " second" : "") + ". " + P.line,
-      "Under pressure: " + pressureText(a), "What gets in my way:");
-    BLOCKERS.filter(function (b) { return (a.blockers || []).indexOf(b.k) >= 0; }).forEach(function (b) { out.push("- " + b.text + ". When this happens, I will: " + (a["bfix_" + b.k] || "")); });
+    ans.forEach(function (i) { out.push(i + ". " + prText(a, i)); });
+    out.push("", "SUPPORT I NEED", a.support || "", "", "SALES PERSONALITY", styleHead(si, false));
+    if (pr) out.push("Under pressure: " + pr);
+    out.push("What gets in my way:");
+    BLOCKERS.filter(function (b) { return (a.blockers || []).indexOf(b.k) >= 0; }).forEach(function (b) {
+      out.push("- " + b.text + "." + (a["bfix_" + b.k] ? " When this happens, I will: " + oneLine(a["bfix_" + b.k]) : ""));
+    });
     if (a.blockerOwn) out.push("In my words: " + a.blockerOwn);
-    out.push("", "HOW TO WORK WITH ME", P.coach + (P2 ? " Second side: " + P2.name + ". " + P2.second : ""));
+    out.push("", "HOW TO WORK WITH ME", coachText(si, first(a.name)));
     return out.join("\n");
   }
   function planView() {
-    var a = A(), mgrMail = esc("mailto:" + encodeURIComponent(a.managerEmail || "").replace(/%40/g, "@") + "?subject=" + encodeURIComponent("My 2027 business plan") +
+    var a = A(), addr = function (x) { return encodeURIComponent(x).replace(/%40/g, "@"); };
+    var mgrMail = esc("mailto:" + addr(a.managerEmail || "") + "?subject=" + encodeURIComponent("My 2027 business plan") + "&cc=" + addr(BROOKS_EMAIL) +
       "&body=" + encodeURIComponent(first(a.managerName) + ",\n\nMy 2027 business plan is attached.\n\n" + (a.name || "")));
     app.innerHTML = (S.sample
-      ? '<div class="note noprint"><strong>This is the finished example.</strong> Sam Carter is a made-up loan officer. <button class="linkbtn" data-act="own">Build my own plan</button></div>'
-      : '<div class="note noprint"><strong>Here is your plan.</strong> In this test nothing is sent for you. Save it and email it to your manager and Brooks with the steps below.</div>') +
+      ? '<div class="note noprint"><strong>This is the finished example.</strong> Sam Carter is a made-up loan officer. <button class="linkbtn" data-act="own">Build my own plan</button> <button class="linkbtn" data-act="toSend">Go to the send steps</button></div>'
+      : '<div class="note noprint"><strong>Here is your plan.</strong> In this test nothing is sent for you. Save it and email it to your manager and Brooks with the steps below. <button class="linkbtn" data-act="toSend">Go to the send steps</button></div>') +
       '<div class="switch noprint" role="group" aria-label="Which copy to show"><button class="btn on" data-act="showMine" data-copy="mine" aria-pressed="true">My copy</button>' +
       '<button class="btn" data-act="showShared" data-copy="shared" aria-pressed="false">Copy for my manager and Brooks</button></div>' +
       '<div id="copyMine">' + planHtml(a, false) + '</div><div id="copyShared" hidden>' + planHtml(a, true) + "</div>" +
-      '<div class="send noprint"><h2>Send it</h2><ol><li><button class="btn primary" data-act="saveShared">Save the copy for my manager and Brooks as a PDF</button></li>' +
-      '<li><a class="btn" id="mailLink" href="' + mgrMail + '">Start the email to my manager</a><p class="help">Attach the PDF you just saved, and add Brooks on the copy line.</p></li>' +
+      '<div class="send noprint" id="sendBox" tabindex="-1"><h2>Send it</h2><ol><li><button class="btn primary" data-act="saveShared">Save the copy for my manager and Brooks as a PDF</button></li>' +
+      '<li><a class="btn" id="mailLink" href="' + mgrMail + '">Start the email to my manager</a><p class="help">Attach the PDF you just saved. Brooks is already on the copy line.</p></li>' +
       '<li><button class="btn" data-act="ics">Add my call blocks to my calendar</button></li></ol></div>' +
-      '<div class="btns"><button class="btn" data-act="saveMine">Save my own copy as a PDF</button><button class="btn" data-act="copy">Copy my plan as text</button>' +
+      '<div class="btns"><button class="btn" data-act="saveMine">Save my own copy as a PDF</button><button class="btn" data-act="copy">Copy the plan as text</button>' +
       (S.sample ? "" : '<button class="btn" data-act="edit">Change my answers</button>') + "</div>" +
       '<p class="help noprint" id="copied" role="status"></p>' +
       '<p class="help noprint"><button class="linkbtn" data-act="toCheckin">Preview the Friday check-in (coming later)</button></p>' +
@@ -683,7 +619,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     }
     function tx(key, label) { return '<div class="f"><label for="e_' + key + '">' + label + '</label><textarea rows="2" id="e_' + key + '" data-e="' + key + '">' + esc(e[key]) + "</textarea></div>"; }
     app.innerHTML = '<div class="eyebrow">Preview. Coming with the full tool</div><h1>The Friday check-in</h1>' +
-      (!S.sample && !S.done ? '<div class="note">You have not built a plan in this browser yet, so this check-in uses Sam Carter\'s commitments. <button class="linkbtn" data-act="start">Build my plan first</button></div>' : "") +
+      (!S.sample && usingSam() ? '<div class="note">You have not built a plan in this browser yet, so this check-in uses Sam Carter\'s commitments. <button class="linkbtn" data-act="start">Build my plan first</button></div>' : "") +
       '<p>In the real tool this email arrives every Friday at noon. In this test nothing is sent.</p><div class="mail"><div class="mailhead"><b>From:</b> Brooks Kelly<br><b>Subject:</b> ' + esc(n) + ", your week " + weekNum() + ' check-in (2 minutes)</div><div class="mailbody"><p>' + esc(n) + ",</p><p>Time to log your week. Eight numbers and three short answers.</p><p><span class=\"fake\">Log my week</span></p><p style=\"margin:0\">No login. The link is yours alone.</p></div></div>" +
       "<p>The button opens this:</p><h2>My week</h2>" +
       p.rows.map(function (r) { return wk(r.key, r.label, "You committed to " + fmt(r.week)); }).join("") +
@@ -720,34 +656,65 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
       '<div class="btns"><button class="btn primary" data-act="toPlan">Back to the plan</button><button class="btn" data-act="editWeek">Change my week</button></div>';
   }
 
+  // The first step (its number in STEPS) that still has something missing, or -1 when every step is complete.
+  function firstIncomplete() {
+    var l = stepList();
+    for (var i = 0; i < l.length; i++) if (missing(l[i]).length) return l[i];
+    return -1;
+  }
+  function fixUrl(hash) { try { history.replaceState(history.state, "", hash); } catch (e) {} shown = hash; }
+
   // Each question step has its own address (#q1, #q2, ...), numbered by position in this person's own step list.
+  // The plan opens only for the Sam example or when every step is complete, so a hand typed address cannot build a blank plan.
   function route() {
     var h = location.hash, m = /^#q(\d+)$/.exec(h);
+    shown = h;
     if (h === "#checkin") checkinView();
     else if (h === "#scorecard") (S.sent ? scoreView : checkinView)();
     else if (m) {
       leaveSample(); S.started = true;
-      var list = stepList();
-      S.step = list[Math.min(Math.max(+m[1], 1), list.length) - 1];
+      var list = stepList(), want = list[Math.min(Math.max(+m[1], 1), list.length) - 1], bad = firstIncomplete();
+      if (bad >= 0 && list.indexOf(bad) < list.indexOf(want)) { want = bad; fixUrl("#q" + (list.indexOf(bad) + 1)); }
+      S.step = want;
       save(); formView();
     }
-    else if (h === "#plan" && (S.sample || S.done)) planView();
-    else if (S.done && !S.sample && h === "") planView(); // a returning person lands on their plan
+    else if (h === "#plan" && S.sample) planView();
+    else if (h === "#plan" || (h === "" && S.done && !S.sample)) {
+      var open = firstIncomplete();
+      if (open < 0) planView();
+      else if (h === "") introView();
+      else { S.started = true; S.step = open; fixUrl("#q" + (stepList().indexOf(open) + 1)); save(); formView(); }
+    }
     else introView();
     window.scrollTo(0, 0);
   }
-  // Draw the new screen right away. The browser reports the address change a moment later; skip that one echo.
-  var skipHash = false;
+  // Shown instead of the page when drawing it fails. Saved answers are never touched here: a copy goes to BACKUP first.
+  function crash() {
+    try { backupRaw(localStorage.getItem(KEY)); } catch (e) {}
+    app.innerHTML = '<div class="errs" role="alert"><p>Something went wrong showing this page. Your answers are still saved in this browser. Reload to try again.</p>' +
+      '<p style="margin:0"><button class="btn" data-act="wipe">Start over with a blank plan</button></p></div>';
+  }
+  function safeRoute() { try { route(); } catch (e) { crash(); } }
   // Leaving the Sam Carter example: drop his sample week so it cannot show up in a person's own check-in.
-  function leaveSample() { if (S.sample) { S.sample = false; S.entry = {}; S.sent = false; } }
-  function go(hash) { save(); if (location.hash !== hash) { skipHash = true; location.hash = hash; } route(); }
+  function leaveSample() { if (S.sample) { S.sample = false; S.entry = {}; S.sent = false; S.demo = false; } }
+  // Every screen is its own history entry, and the entry remembers the address just before it (state.from).
+  // That lets the page's own Back button step back through history instead of piling up new entries.
+  function go(hash, replace) {
+    save();
+    if (location.hash !== hash) {
+      var st = { from: replace ? (history.state && history.state.from) : location.hash };
+      history[replace ? "replaceState" : "pushState"](st, "", hash || location.pathname + location.search);
+    }
+    safeRoute();
+  }
   function goStep(i) { S.step = i; go("#q" + (stepList().indexOf(i) + 1)); }
 
   // ---------- events ----------
   function onInput(ev) {
     var t = ev.target, d = t.dataset;
-    // Boxes and radio buttons fire both "input" and "change". Handle them once, on "change".
-    if ((t.type === "checkbox" || t.type === "radio") !== (ev.type === "change")) return;
+    // Boxes and radio buttons fire both "input" and "change". Handle them once, on "change". Everything else is handled on both,
+    // because some phones fire only "change" for a time box. Writing the same value twice does no harm.
+    if ((t.type === "checkbox" || t.type === "radio") && ev.type === "input") return;
     if (d.k) {
       S.a[d.k] = t.type === "checkbox" ? t.checked : t.value;
       if (d.money) { var echo = document.getElementById("echo_" + d.k); if (echo) echo.textContent = echoText(t.value); }
@@ -774,15 +741,24 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     else return;
     save();
     app.querySelectorAll("[data-live]").forEach(function (el) { el.innerHTML = LIVE[el.getAttribute("data-live")](); });
+    // Once the red box is showing, keep it true: fewer things left as they are fixed, gone when none are.
+    var eb = document.getElementById("errs");
+    if (eb && !eb.hidden && app.querySelector('[data-act="next"]')) showMissing(missing(), true);
   }
   app.addEventListener("input", onInput);
   app.addEventListener("change", onInput);
-  // Enter in a one line box acts like Next. Text areas keep Enter for a new line.
+  // Enter in a one line box moves to the next box on the page. Only when there is none does it act like Next.
+  // Text areas keep Enter for a new line.
   app.addEventListener("keydown", function (ev) {
     var t = ev.target, nb = app.querySelector('[data-act="next"]');
     if (ev.key !== "Enter" || ev.isComposing || !nb || t.tagName !== "INPUT" || /^(checkbox|radio|button|submit)$/.test(t.type)) return;
     ev.preventDefault();
-    nb.click();
+    var all = Array.prototype.slice.call(app.querySelectorAll("input,select,textarea"));
+    var nx = all.slice(all.indexOf(t) + 1).filter(function (el) {
+      var d = el.closest("details");
+      return !el.disabled && el.type !== "hidden" && el.getClientRects().length > 0 && !(d && !d.open);
+    })[0];
+    if (nx) nx.focus(); else nb.click();
   });
 
   function download(name, type, text) {
@@ -792,7 +768,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
   }
   var ACT = {
     start: function () { leaveSample(); S.started = true; goStep(S.step); },
-    example: function () { S.sample = true; go("#plan"); },
+    example: function () { S.sample = true; S.demo = true; go("#plan"); }, // Sam's example shows the week 6 scorecard
     own: function () { leaveSample(); S.started = true; goStep(S.step); },
     fill: function () {
       if (!REVIEW) return;
@@ -805,18 +781,26 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
       });
       save(); formView();
     },
-    back: function () { var l = stepList(), i = l.indexOf(S.step); if (i > 0) goStep(l[i - 1]); },
+    back: function () {
+      var l = stepList(), i = l.indexOf(S.step), target = "#q" + i; // the step before this one is number i
+      if (i <= 0) return;
+      if (history.state && history.state.from === target) history.back(); // the phone's Back button then agrees with this one
+      else { S.step = l[i - 1]; go(target, true); }
+    },
     next: function () {
       var list = missing();
       showMissing(list);
       if (list.length) return;
       var l = stepList(), i = l.indexOf(S.step);
-      if (i < l.length - 1) goStep(l[i + 1]);
-      else { S.done = true; go("#plan"); }
+      if (i < l.length - 1) { goStep(l[i + 1]); return; }
+      var bad = firstIncomplete(); // the Build button follows the same rule as the address: every step must be complete
+      if (bad >= 0) { S.step = bad; go("#q" + (stepList().indexOf(bad) + 1)); showMissing(missing()); return; }
+      S.done = true; go("#plan");
     },
-    edit: function () { S.done = false; goStep(0); },
+    edit: function () { goStep(0); },
+    wipe: function () { try { localStorage.removeItem(KEY); } catch (e) {} S = fresh(); normBlocks(); go(""); },
     reset: function (b) {
-      if (b.dataset.sure) { S = fresh(); normBlocks(); go(""); }
+      if (b.dataset.sure) { try { localStorage.removeItem(BACKUP); } catch (e) {} S = fresh(); normBlocks(); go(""); }
       else { b.dataset.sure = "1"; b.textContent = "Click again to clear everything"; }
     },
     showMine: function () { showCopy("mine"); },
@@ -831,7 +815,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
     },
     copy: function () {
       var text = planText(A()), msg = document.getElementById("copied");
-      function ok() { msg.textContent = "Copied. Paste it into an email or a note."; }
+      function ok() { msg.textContent = "Copied. This text leaves off your income goal, so it is safe to paste into an email."; }
       function fallback() {
         var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
         try { document.execCommand("copy"); ok(); } catch (e) { msg.textContent = "Could not copy on this browser. Use Save my own copy as a PDF."; }
@@ -839,6 +823,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
       }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
     },
+    toSend: function () { var el = document.getElementById("sendBox"); if (el) { el.scrollIntoView({ block: "start" }); el.focus({ preventScroll: true }); } },
     toCheckin: function () { go("#checkin"); },
     toPlan: function () { go("#plan"); },
     sampleWeek: function () { S.entry = Object.assign({}, SAM_WEEK); save(); checkinView(); },
@@ -854,11 +839,14 @@ summary{cursor:pointer;font-weight:700;color:var(--navy)}
   };
   app.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-act]");
-    if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b);
+    if (!b || !ACT[b.dataset.act]) return;
+    try { ACT[b.dataset.act](b); } catch (e) { crash(); }
   });
-  window.addEventListener("hashchange", function () { if (skipHash) skipHash = false; else route(); });
-  // If saved answers are damaged in a way the checks above missed, start clean instead of showing a blank page.
-  try { route(); } catch (e) { S = fresh(); normBlocks(); save(); route(); }
+  // Back, Forward and a hand edited address all come through here. The same change can fire both events, so skip a repeat.
+  function onNav() { if (location.hash !== shown) safeRoute(); }
+  window.addEventListener("popstate", onNav);
+  window.addEventListener("hashchange", onNav);
+  safeRoute();
 })();
 </script>
 </body>

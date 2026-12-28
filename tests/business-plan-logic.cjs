@@ -243,7 +243,8 @@ test("a mix of two styles is flagged when the top two are within one answer", ()
   assert.equal(BP.scoreStyle(["C", "C", "C", "D", "D", "D", "S", "S", "T", "T", "T", "T"]).mixed, true); // 4, 3
   assert.equal(BP.scoreStyle(["C", "C", "D", "D", "S", "S", "T", "T", "C", "D", "S", "T"]).mixed, true); // 3, 3
   assert.equal(BP.scoreStyle(["C", "C", "C", "C", "D", "D", "S", "S", "T", "T", "T", "T"]).mixed, true); // 4, 4
-  assert.equal(BP.scoreStyle(SAM.style).mixed, false); // 6, 4
+  assert.equal(BP.scoreStyle(BPC.SAM.style).mixed, false); // the real sample answers: 6 Connector, 4 Driver, so a clear winner is not a mix
+  assert.deepEqual(BP.scoreStyle(BPC.SAM.style).counts, { D: 4, C: 6, S: 1, T: 1 });
   assert.equal(BP.scoreStyle([]).mixed, false);
 });
 
@@ -316,6 +317,7 @@ test("the Sam Carter example is complete and matches the launch questions", () =
   assert.equal(BP.nameList(S.names).length, 10);
   assert.equal(BP.blocksText(S.blocks).length, 2);
   assert.ok(S.trigger && S.bfix_empty && S.bfix_files);
+  assert.ok(!("email" in S), "the email question is gone");
   assert.ok(!("addRealtors" in S) && !("callBlocks" in S));
   assert.equal(BP.buildPlan(S).loans, 58);
   assert.equal(BP.buildPlan(S).v2vGap, 21);
@@ -323,7 +325,76 @@ test("the Sam Carter example is complete and matches the launch questions", () =
   BPC.BLOCKERS.forEach((b) => assert.ok(b.fix.length > 0));
   const everyText = JSON.stringify(BPC);
   assert.ok(!/[\u2013\u2014]/.test(everyText), "no em or en dash");
-  Object.values(BPC.SOURCES).forEach((src) => assert.ok(src.partners && src.leads && src.names && src.choice));
+  Object.values(BPC.SOURCES).forEach((src) => assert.ok(src.partners && src.leads && src.names && src.choice && src.who));
+  const nonRealtor = JSON.stringify([BPC.STYLE_Q, BPC.PRESSURE, BPC.MISSED, BPC.STYLES, BPC.BLOCKERS]);
+  assert.ok(!/realtor/i.test(nonRealtor), "quiz and style wording does not assume realtors");
+});
+
+// ---------- correction round ----------
+test("calls per week round up, never down", () => {
+  const p = BP.buildPlan({ ...SAM, fLeads: 241, fFunded: 48 }); // 20% rate, 58 loans -> 292 leads -> 1460 calls -> 29.2 a week
+  assert.equal(p.callsYear / BP.WEEKS, 29.2);
+  assert.equal(p.callsWeek, 30);
+  assert.equal(BP.buildPlan({ ...SAM, incomeGoal: 206500, fLeads: "", fFunded: "" }).callsWeek, 30); // 59 loans -> 29.5 a week
+});
+
+test("BYDAY is in week order whatever order the days were picked", () => {
+  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["fr", "mo"] }]).includes("BYDAY=MO,FR;"));
+  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["th", "tu", "we"] }]).includes("BYDAY=TU,WE,TH;"));
+});
+
+test("the default start date is Monday 2027-01-04", () => {
+  assert.equal(new Date(Date.UTC(2027, 0, 4)).getUTCDay(), 1);
+  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["mo"] }]).includes("DTSTART:20270104T083000"));
+});
+
+test("a long calendar line folds with a leading space and unfolds back to the original", () => {
+  const who = "Dana Whitfield, Marcus Lee and Priya Raman from the north side builders ".repeat(5).trim();
+  const ics = BP.blocksIcs([{ ...TUTH, who }]);
+  const lines = ics.split("\r\n");
+  const at = lines.findIndex((l) => l.startsWith("SUMMARY:"));
+  assert.ok(lines[at + 1].startsWith(" "), "the continuation starts with one space");
+  assert.ok(!lines[at + 1].startsWith("  "), "and only one");
+  const unfolded = ics.replace(/\r\n /g, "");
+  assert.ok(unfolded.includes("SUMMARY:Call block: " + who.replace(/,/g, "\\,") + "\r\n"), "unfolding gives back the whole line");
+});
+
+test("a line is folded at 75 UTF-8 bytes, never inside an accented letter or an emoji", () => {
+  const who = "\u00E9".repeat(90) + "\u{1F600}".repeat(30) + "caf\u00E9";
+  const ics = BP.blocksIcs([{ ...TUTH, who }]);
+  const lines = ics.split("\r\n");
+  lines.forEach((l) => {
+    assert.ok(Buffer.byteLength(l, "utf8") <= 75, "line is " + Buffer.byteLength(l, "utf8") + " bytes");
+    assert.equal(Buffer.from(l, "utf8").toString("utf8"), l, "no broken character");
+  });
+  assert.ok(lines.some((l) => l.startsWith(" ")));
+  assert.ok(ics.replace(/\r\n /g, "").includes("SUMMARY:Call block: " + who + "\r\n"));
+});
+
+test("blockValid rejects a day that is not Monday to Friday", () => {
+  assert.equal(BP.blockValid({ ...TUTH, days: ["sa"] }), false);
+  assert.equal(BP.blockValid({ ...TUTH, days: ["xx", "yy"] }), false);
+  assert.equal(BP.blockValid({ ...TUTH, days: ["xx", "tu"] }), true); // one good day is enough
+  assert.equal(BP.blockValid(TUTH), true);
+});
+
+test("a tie in the quiz goes to the earlier style: Driver, Connector, Steady, Detail", () => {
+  assert.equal(BP.scoreStyle(["T", "S"]).primary, "S");
+  assert.equal(BP.scoreStyle(["T", "S"]).secondary, "T");
+  assert.equal(BP.scoreStyle(["T", "D"]).primary, "D");
+  assert.equal(BP.scoreStyle(["S", "C", "T", "D"]).primary, "D");
+  assert.equal(BP.scoreStyle(["S", "C", "T", "D"]).secondary, "C");
+});
+
+test("flat style: every count within one answer, and not when one style leads or nothing was answered", () => {
+  const flat = BP.scoreStyle(["D", "C", "S", "T", "D", "C", "S", "T", "D", "C", "S", "T"]);
+  assert.equal(flat.flat, true);
+  assert.equal(flat.mixed, true);
+  assert.equal(BP.scoreStyle(["D", "C", "S", "T", "D", "C", "S", "T", "D", "C", "S"]).flat, true); // 3, 3, 3, 2
+  assert.equal(BP.scoreStyle(["D", "D", "D", "D", "C", "C", "C", "S", "S", "S", "T", "T"]).flat, false); // 4, 3, 3, 2
+  assert.equal(BP.scoreStyle(BPC.SAM.style).flat, false);
+  assert.equal(BP.scoreStyle([]).flat, false);
+  assert.equal(BP.scoreStyle([]).primary, null);
 });
 
 console.log(tests + " tests passed");
