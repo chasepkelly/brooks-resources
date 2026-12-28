@@ -9,8 +9,11 @@
 
   var WEEKS = 50;
   var DAYS = 5;
-  var CALLS_PER_CLOSING = 25; // Brooks's 25-5-1: 25 great calls, 5 referred leads, 1 closing
+  var CALLS_PER_CLOSING = 25; // Brooks's 25-5-1: 25 great calls bring 5 leads, 5 leads bring 1 closing
   var LEADS_PER_CLOSING = 5;
+  var CALLS_PER_LEAD = 5;
+  var DAY_KEYS = ["mo", "tu", "we", "th", "fr"];
+  var DAY_NAMES = { mo: "Monday", tu: "Tuesday", we: "Wednesday", th: "Thursday", fr: "Friday" };
   var BETTER = 1.125; // "convert better" lever: 12.5% better than the loan officer's own rate
 
   var ACTS = [
@@ -52,23 +55,22 @@
 
   function buildPlan(a) {
     a = a || {};
+    var isNew = a.tenure === "new"; // new loan officers skip the 2026 questions, so 2026 numbers are zero
     var goal = money(a.incomeGoal);
     var avgLoan = money(a.avgLoan);
     var bps = num(a.bps);
     var perLoan = (avgLoan * bps) / 10000;
     var loans = perLoan > 0 && goal > 0 ? up(goal / perLoan) : 0;
-    var units26 = num(a.units2026);
-    var vol26 = money(a.volume2026);
+    var units26 = isNew ? 0 : num(a.units2026);
+    var vol26 = isNew ? 0 : money(a.volume2026);
     var income26 = (vol26 * bps) / 10000;
     var growthPct = income26 > 0 && goal > 0 ? Math.round(((goal - income26) / income26) * 100) : null;
     var perWeek = loans / WEEKS;
-    var callsWeek = up(perWeek * CALLS_PER_CLOSING);
-    var leadsWeek = up(perWeek * LEADS_PER_CLOSING);
 
     var own = null;
     var leads = num(a.fLeads);
     var funded = num(a.fFunded) || units26;
-    if (leads > 0 && funded > 0 && funded <= leads && loans > 0) {
+    if (!isNew && leads > 0 && funded > 0 && funded <= leads && loans > 0) {
       var rate = funded / leads;
       var leadsNeeded = up(loans / rate);
       var betterRate = Math.min(1, rate * BETTER); // a conversion rate cannot pass 100%
@@ -85,6 +87,13 @@
       };
     }
 
+    // One lead target: the person's own rate when they have one, else 5 leads per closing. Calls follow from leads.
+    var leadsYear = own ? own.leadsNeeded : loans * LEADS_PER_CLOSING;
+    var leadsBasis = own ? "own" : "2551";
+    var callsYear = leadsYear * CALLS_PER_LEAD;
+    var callsWeek = up(callsYear / WEEKS);
+    var leadsWeek = up(leadsYear / WEEKS);
+
     var rows = ACTS.map(function (act) {
       var week = num(a["commit_" + act.key]);
       return {
@@ -97,8 +106,11 @@
         year: week * WEEKS
       };
     });
+    var teamCalls = num(a.teamCalls);
+    var callsCommitted = rows[0].week + teamCalls;
 
     return {
+      isNew: isNew,
       goal: goal,
       avgLoan: avgLoan,
       bps: bps,
@@ -114,11 +126,22 @@
       callsWeek: callsWeek,
       callsDay: up(callsWeek / DAYS),
       leadsWeek: leadsWeek,
-      callsYear: loans * CALLS_PER_CLOSING,
-      leadsYear: loans * LEADS_PER_CLOSING,
+      callsYear: callsYear,
+      leadsYear: leadsYear,
+      leadsBasis: leadsBasis,
       own: own,
       rows: rows,
-      v2vGap: rows[0].week - callsWeek
+      teamCalls: teamCalls,
+      callsCommitted: callsCommitted,
+      v2vGap: callsCommitted - callsWeek,
+      first90: {
+        weeks: 13,
+        calls: callsCommitted * 13,
+        rows: rows.map(function (r) {
+          return { key: r.key, label: r.label, week: r.week * 13 };
+        }),
+        leads: Math.round((callsCommitted * 13) / CALLS_PER_LEAD)
+      }
     };
   }
 
@@ -144,7 +167,8 @@
       pct: pct,
       total: total,
       primary: total ? order[0] : null,
-      secondary: total && counts[order[1]] > 0 ? order[1] : null
+      secondary: total && counts[order[1]] > 0 ? order[1] : null,
+      mixed: total > 0 && counts[order[0]] - counts[order[1]] <= 1
     };
   }
 
@@ -252,6 +276,98 @@
     };
   }
 
+  // ---------- call blocks and the first 10 names ----------
+  // A block is { days: ["tu","th"], start: "08:30", end: "10:30", who: "realtors" }. Times are 24 hour "HH:MM".
+  function blockValid(b) {
+    if (!b || typeof b !== "object") return false;
+    var days = (Array.isArray(b.days) ? b.days : []).filter(function (d) {
+      return DAY_KEYS.indexOf(d) >= 0;
+    });
+    var re = /^([01]\d|2[0-3]):[0-5]\d$/;
+    return days.length > 0 && re.test(b.start || "") && re.test(b.end || "") && b.end > b.start && String(b.who || "").trim().length >= 2;
+  }
+
+  function clock(t) {
+    var h = +t.slice(0, 2), m = t.slice(3, 5);
+    return { text: ((h + 11) % 12 + 1) + ":" + m, ampm: h < 12 ? "AM" : "PM" };
+  }
+
+  function blockDays(b) {
+    var names = DAY_KEYS.filter(function (d) {
+      return b.days.indexOf(d) >= 0;
+    }).map(function (d) {
+      return DAY_NAMES[d];
+    });
+    return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
+  }
+
+  // "Tuesday and Thursday 8:30 to 10:30 AM for realtors"
+  function blockText(b) {
+    if (!blockValid(b)) return "";
+    var s = clock(b.start), e = clock(b.end);
+    var span = s.ampm === e.ampm ? s.text + " to " + e.text + " " + e.ampm : s.text + " " + s.ampm + " to " + e.text + " " + e.ampm;
+    return blockDays(b) + " " + span + " for " + String(b.who).trim();
+  }
+
+  function blocksText(blocks) {
+    return (Array.isArray(blocks) ? blocks : []).map(blockText).filter(Boolean);
+  }
+
+  function icsEscape(s) {
+    return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
+  }
+
+  function icsFold(line) {
+    var out = [];
+    while (line.length > 73) {
+      out.push(line.slice(0, 73));
+      line = " " + line.slice(73);
+    }
+    out.push(line);
+    return out.join("\r\n");
+  }
+
+  // One weekly repeating event per valid block, in floating local time (no time zone), through the end of 2027.
+  function blocksIcs(blocks, startIso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startIso || "") || /^(2027)-(01)-(04)$/.exec("2027-01-04");
+    var start = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    var dow = new Date(start).getUTCDay(); // 0 is Sunday
+    var now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+    var out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Business Plan 2027//Call blocks//EN", "CALSCALE:GREGORIAN"];
+    (Array.isArray(blocks) ? blocks : []).filter(blockValid).forEach(function (b, i) {
+      var days = DAY_KEYS.filter(function (d) {
+        return b.days.indexOf(d) >= 0;
+      });
+      var offset = Math.min.apply(null, days.map(function (d) {
+        return (DAY_KEYS.indexOf(d) + 1 - dow + 7) % 7;
+      }));
+      var date = new Date(start + offset * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+      var who = String(b.who).trim();
+      out.push(
+        "BEGIN:VEVENT",
+        "UID:call-block-" + (i + 1) + "-" + date + "-" + b.start.replace(":", "") + "@business-plan-2027",
+        "DTSTAMP:" + now,
+        "DTSTART:" + date + "T" + b.start.replace(":", "") + "00",
+        "DTEND:" + date + "T" + b.end.replace(":", "") + "00",
+        "RRULE:FREQ=WEEKLY;BYDAY=" + days.map(function (d) { return d.toUpperCase(); }).join(",") + ";UNTIL=20271231T235959",
+        "SUMMARY:" + icsEscape("Call block: " + who),
+        "END:VEVENT"
+      );
+    });
+    out.push("END:VCALENDAR");
+    return out.map(icsFold).join("\r\n") + "\r\n";
+  }
+
+  function nameList(text) {
+    return String(text == null ? "" : text)
+      .split(/\r?\n/)
+      .map(function (l) {
+        return l.trim();
+      })
+      .filter(Boolean)
+      .slice(0, 10);
+  }
+
   return {
     WEEKS: WEEKS,
     ACTS: ACTS,
@@ -262,6 +378,11 @@
     scoreStyle: scoreStyle,
     status: status,
     demoHistory: demoHistory,
-    buildScorecard: buildScorecard
+    buildScorecard: buildScorecard,
+    blockValid: blockValid,
+    blockText: blockText,
+    blocksText: blocksText,
+    blocksIcs: blocksIcs,
+    nameList: nameList
   };
 });

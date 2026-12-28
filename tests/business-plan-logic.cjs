@@ -1,6 +1,7 @@
 // Run: node tests/business-plan-logic.cjs
 const assert = require("node:assert/strict");
 const BP = require("../review/business-plan-638bdc6acda4/plan-logic.js");
+const BPC = require("../review/business-plan-638bdc6acda4/plan-content.js");
 
 let tests = 0;
 function test(name, fn) {
@@ -185,6 +186,144 @@ test("made-up earlier weeks still fund loans for a small goal", () => {
   assert.deepEqual(funded, [0, 0, 1, 0, 1]); // 2 in five weeks, which is the pace for 20 a year
   const sc = BP.buildScorecard(small, { funded: 0 }, BP.demoHistory(small));
   assert.deepEqual([sc.funded.ytd, sc.funded.pace, sc.funded.status], [2, 2, "On pace"]);
+});
+
+// ---------- launch version: one lead target, team calls, new loan officers, call blocks ----------
+const OWN = { incomeGoal: 185500, avgLoan: 350000, bps: 100, fLeads: 600, fFunded: 54 };
+const NO_FUNNEL = { ...SAM, fLeads: "", fFunded: "" };
+
+test("one lead target: the person's own rate when they have one", () => {
+  const p = BP.buildPlan(OWN);
+  assert.equal(p.loans, 53);
+  assert.equal(p.own.leadsNeeded, 589);
+  assert.equal(p.leadsYear, 589);
+  assert.equal(p.leadsBasis, "own");
+  assert.equal(p.callsYear, 2945);
+  assert.equal(p.callsWeek, 59);
+  assert.equal(p.leadsWeek, 12);
+  assert.equal(p.callsDay, 12);
+});
+
+test("one lead target: 25-5-1 when there is no usable funnel, same numbers as before", () => {
+  const p = BP.buildPlan(NO_FUNNEL);
+  assert.equal(p.leadsBasis, "2551");
+  assert.deepEqual([p.leadsYear, p.callsYear, p.callsWeek, p.callsDay, p.leadsWeek], [290, 1450, 29, 6, 6]);
+  assert.equal(BP.buildPlan({ ...SAM, fLeads: 10, fFunded: 48 }).leadsBasis, "2551"); // impossible funnel is ignored
+});
+
+test("team calls count toward the commitment and the gap", () => {
+  assert.equal(BP.buildPlan(SAM).teamCalls, 0);
+  const none = BP.buildPlan({ ...SAM, commit_v2v: 20 });
+  assert.deepEqual([none.callsCommitted, none.v2vGap], [20, -9]);
+  const team = BP.buildPlan({ ...SAM, commit_v2v: 20, teamCalls: "10" });
+  assert.deepEqual([team.teamCalls, team.callsCommitted, team.v2vGap], [10, 30, 1]);
+  assert.equal(team.rows[0].week, 20); // the team's calls do not change the person's own row
+});
+
+test("a new loan officer has no 2026 numbers and no own rate", () => {
+  const p = BP.buildPlan({ ...SAM, tenure: "new" });
+  assert.equal(p.isNew, true);
+  assert.deepEqual([p.units26, p.vol26, p.income26, p.growthPct, p.own, p.growthLabel], [0, 0, 0, null, null, ""]);
+  assert.equal(p.leadsBasis, "2551");
+  assert.equal(p.loans, 58);
+  assert.equal(BP.buildPlan(SAM).isNew, false);
+  assert.equal(BP.buildPlan({ ...SAM, tenure: "full" }).units26, 48);
+});
+
+test("first 90 days are 13 weeks of the commitments", () => {
+  const f = BP.buildPlan({ ...SAM, teamCalls: 5 }).first90;
+  assert.equal(f.weeks, 13);
+  assert.equal(f.calls, 715); // (50 + 5) x 13
+  assert.equal(f.leads, 143); // 715 calls at 5 per lead
+  assert.deepEqual(f.rows.map((r) => [r.key, r.week]), [["v2v", 650], ["f2f", 65], ["bb", 26], ["social", 39], ["events", 13]]);
+  assert.equal(BP.buildPlan({}).first90.calls, 0);
+});
+
+test("a mix of two styles is flagged when the top two are within one answer", () => {
+  assert.equal(BP.scoreStyle(["C", "C", "C", "D", "D", "D", "S", "S", "T", "T", "T", "T"]).mixed, true); // 4, 3
+  assert.equal(BP.scoreStyle(["C", "C", "D", "D", "S", "S", "T", "T", "C", "D", "S", "T"]).mixed, true); // 3, 3
+  assert.equal(BP.scoreStyle(["C", "C", "C", "C", "D", "D", "S", "S", "T", "T", "T", "T"]).mixed, true); // 4, 4
+  assert.equal(BP.scoreStyle(SAM.style).mixed, false); // 6, 4
+  assert.equal(BP.scoreStyle([]).mixed, false);
+});
+
+const TUTH = { days: ["tu", "th"], start: "08:30", end: "10:30", who: "realtors" };
+const WED = { days: ["we"], start: "08:30", end: "10:00", who: "past clients" };
+
+test("a call block reads as a sentence on a 12 hour clock", () => {
+  assert.equal(BP.blockText(TUTH), "Tuesday and Thursday 8:30 to 10:30 AM for realtors");
+  assert.equal(BP.blockText(WED), "Wednesday 8:30 to 10:00 AM for past clients");
+  assert.equal(BP.blockText({ days: ["fr", "mo", "we"], start: "11:00", end: "13:15", who: "builders" }), "Monday, Wednesday and Friday 11:00 AM to 1:15 PM for builders");
+  assert.equal(BP.blockText({ days: ["mo"], start: "13:00", end: "15:00", who: "past clients" }), "Monday 1:00 to 3:00 PM for past clients");
+  assert.equal(BP.blockText({ days: ["mo"], start: "00:30", end: "12:00", who: "night owls" }), "Monday 12:30 AM to 12:00 PM for night owls");
+  assert.equal(BP.blockText({ ...TUTH, end: "08:30" }), ""); // end must be after start
+  assert.equal(BP.blockText({ ...TUTH, who: "r" }), "");
+  assert.equal(BP.blockText({ ...TUTH, days: [] }), "");
+  assert.equal(BP.blockText({ ...TUTH, start: "" }), "");
+});
+
+test("blocksText keeps only complete blocks", () => {
+  assert.deepEqual(BP.blocksText([TUTH, { days: [], start: "", end: "", who: "" }]), ["Tuesday and Thursday 8:30 to 10:30 AM for realtors"]);
+  assert.deepEqual(BP.blocksText(undefined), []);
+});
+
+test("blocksIcs writes one repeating event per complete block", () => {
+  const ics = BP.blocksIcs([TUTH, WED, { days: [], start: "", end: "", who: "" }], "2027-01-04");
+  assert.ok(ics.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n"));
+  assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
+  assert.ok(!/[^\r]\n/.test(ics), "every line ends with CRLF");
+  assert.equal(ics.split("BEGIN:VEVENT").length - 1, 2);
+  assert.ok(ics.includes("PRODID:"));
+  assert.ok(ics.includes("DTSTART:20270105T083000\r\n")); // first Tuesday on or after Monday 2027-01-04
+  assert.ok(ics.includes("DTEND:20270105T103000\r\n"));
+  assert.ok(ics.includes("RRULE:FREQ=WEEKLY;BYDAY=TU,TH;UNTIL=20271231T235959\r\n"));
+  assert.ok(ics.includes("DTSTART:20270106T083000\r\n")); // Wednesday block
+  assert.ok(ics.includes("RRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=20271231T235959\r\n"));
+  assert.ok(ics.includes("SUMMARY:Call block: realtors\r\n"));
+  assert.ok(!/DTSTART[^\r]*Z/.test(ics), "floating local time, no time zone");
+  const uids = ics.match(/UID:[^\r]+/g);
+  assert.equal(new Set(uids).size, 2);
+  assert.equal(ics.match(/DTSTAMP:\d{8}T\d{6}Z/g).length, 2);
+});
+
+test("blocksIcs starts on the first chosen weekday on or after the start date", () => {
+  assert.ok(BP.blocksIcs([TUTH]).includes("DTSTART:20270105T083000")); // default start is 2027-01-04
+  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["mo"] }], "2027-01-04").includes("DTSTART:20270104T083000")); // same day counts
+  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["mo"] }], "2027-01-05").includes("DTSTART:20270111T083000"));
+  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["fr", "tu"] }], "2027-01-08").includes("DTSTART:20270108T083000")); // Friday, nearest
+  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["mo", "fr"] }], "2027-01-06").includes("BYDAY=MO,FR"));
+  assert.equal(BP.blocksIcs([]).split("BEGIN:VEVENT").length - 1, 0);
+});
+
+test("blocksIcs escapes commas, semicolons, backslashes and newlines in the summary", () => {
+  const ics = BP.blocksIcs([{ ...TUTH, who: "Smith, Jones; a\\b\nnext" }]);
+  assert.ok(ics.includes("SUMMARY:Call block: Smith\\, Jones\\; a\\\\b\\nnext\r\n"));
+  assert.ok(!/SUMMARY:[^\r]*\n[^\r]/.test(ics));
+  const long = BP.blocksIcs([{ ...TUTH, who: "x".repeat(200) }]);
+  assert.ok(long.split("\r\n").every((l) => l.length <= 75), "long lines are folded");
+});
+
+test("nameList takes the first 10 non-empty lines", () => {
+  assert.deepEqual(BP.nameList("  Dana \n\n Marcus\r\nPriya  \n"), ["Dana", "Marcus", "Priya"]);
+  assert.equal(BP.nameList(Array.from({ length: 14 }, (_, i) => "n" + i).join("\n")).length, 10);
+  assert.deepEqual(BP.nameList(undefined), []);
+});
+
+test("the Sam Carter example is complete and matches the launch questions", () => {
+  const S = BPC.SAM;
+  assert.equal(BPC.SOURCES[S.source].ab, true);
+  assert.equal(S.tenure, "full");
+  assert.equal(BP.nameList(S.names).length, 10);
+  assert.equal(BP.blocksText(S.blocks).length, 2);
+  assert.ok(S.trigger && S.bfix_empty && S.bfix_files);
+  assert.ok(!("addRealtors" in S) && !("callBlocks" in S));
+  assert.equal(BP.buildPlan(S).loans, 58);
+  assert.equal(BP.buildPlan(S).v2vGap, 21);
+  Object.values(BPC.STYLES).forEach((st) => assert.ok(/^[A-Z].*\.$/.test(st.second), "second side is a full sentence"));
+  BPC.BLOCKERS.forEach((b) => assert.ok(b.fix.length > 0));
+  const everyText = JSON.stringify(BPC);
+  assert.ok(!/[\u2013\u2014]/.test(everyText), "no em or en dash");
+  Object.values(BPC.SOURCES).forEach((src) => assert.ok(src.partners && src.leads && src.names && src.choice));
 });
 
 console.log(tests + " tests passed");
