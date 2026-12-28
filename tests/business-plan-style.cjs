@@ -113,9 +113,11 @@ test("the under pressure and miss questions are kept, and each has all four answ
   KEYS.forEach((k) => {
     const pa = ans("C", { [p.i]: k, [m.i]: k });
     const r = read(pa);
-    assert.ok(r.pressure.startsWith("When the pressure is on, you said you "), k);
+    assert.ok(r.pressure.startsWith("When the pressure is on, you said: \u201CI "), k);
+    assert.ok(r.pressure.includes(".\u201D "), k);
+    assert.ok(!/said you /.test(r.pressure + r.missed), "no broken first person grammar");
     assert.ok(r.pressure.includes(BPSC.STYLES[k].pressure), k);
-    assert.ok(r.missed.startsWith("When you miss your numbers, you said you "), k);
+    assert.ok(r.missed.startsWith("When you miss your numbers for a week, you said: \u201CI ") && r.missed.endsWith(".\u201D"), k);
   });
   assert.equal(read([]).pressure, "");
   assert.equal(read([]).missed, "");
@@ -410,7 +412,7 @@ test("rule e, stretch check: 20 realistic, 21 to 50 a stretch, over 50 a big str
   assert.ok(big.includes("about 51% above 2026. That is a big stretch."));
   assert.ok(big.endsWith("for you to believe it?"));
   assert.ok(!e("150,000").text.includes("?"));
-  assert.ok(e("150,000").text.includes("It takes 50 funded loans this year, about 1 a week, and about"));
+  assert.ok(e("150,000").text.includes("It takes 50 funded loans this year, which is 1 closing a week, and about"));
   assert.ok(/short of that/.test(run(with_({ volume2026: "10 million", incomeGoal: "300,000", avgLoan: "300,000", commit_v2v: "10", honest_v2v: "" })).find((x) => x.k === "stretch").text));
   assert.equal(run(with_({ tenure: "new", volume2026: "", units2026: "", incomeGoal: "150,000" })).find((x) => x.k === "stretch"), undefined);
   assert.equal(run(with_({ incomeGoal: "" })).find((x) => x.k === "stretch"), undefined);
@@ -473,6 +475,13 @@ test("a new loan officer (no look back answers) still gets a quiet, correct list
   assert.deepEqual(keys(run(a)), ["blocker"]);
 });
 
+test("a new loan officer's leftover 2026 answers never show up in the read", () => {
+  const a = with_({ tenure: "new" }); // Sam's honest week, funnel and words are still in the object
+  assert.deepEqual(keys(run(a)), ["blocker"]);
+  assert.deepEqual(keys(BPS.insights(a, { isNew: true, callsWeek: 20, loans: 50, perWeek: 1, growthPct: 30, v2vGap: 0 })), ["blocker", "stretch"]);
+  assert.deepEqual(keys(BPS.insights(with_({ tenure: "full" }), { isNew: true })), ["blocker"]);
+});
+
 test("insights never mutate the answers or the plan", () => {
   const a = with_({});
   const copy = JSON.stringify(a);
@@ -483,12 +492,87 @@ test("insights never mutate the answers or the plan", () => {
   assert.equal(JSON.stringify(plan), planCopy);
 });
 
+test("copy fixes: Connector fire drill answer, Detail lender answer, Steady bullet do not assume realtors", () => {
+  assert.ok(BPS.QUESTIONS[15].answers.some((x) => x.s === "C" && x.t === "get the people involved on the phone and sort it out"));
+  assert.ok(BPS.QUESTIONS[6].answers.some((x) => x.s === "T" && x.t === "ask what matters most to them, then show how I compare"));
+  assert.equal(BPS.STYLES.S.great[2], "Partners and clients trust you to do what you said.");
+  assert.ok(!/realtor/i.test(JSON.stringify([BPSC.QUESTIONS, BPSC.STYLES, BPSC.PAIRS, BPSC.FLAT, BPSC.STICK_ANY])), "style wording does not assume realtors");
+  KEYS.forEach((k) => assert.ok(!/said you /.test(read(ans(k)).pressure)));
+});
+
+test("insights fed the REAL buildPlan output for the example loan officer (BPC.SAM), not a hand built plan", () => {
+  const BPC = require("../review/business-plan-638bdc6acda4/plan-content.js");
+  const plan = BP.buildPlan(BPC.SAM);
+  ["callsWeek", "loans", "perWeek", "growthPct", "v2vGap"].forEach((f) => assert.equal(typeof plan[f], "number", f + " is a field of the real plan"));
+  assert.equal(BPC.SAM.style.length, 20);
+  const items = BPS.insights(BPC.SAM, plan);
+  assert.ok(items.length >= 3 && items.length <= 5);
+  const stretch = items.find((x) => x.k === "stretch");
+  assert.equal(stretch.text, "Your income goal is about " + plan.growthPct + "% above 2026. That is a realistic step. It takes " + plan.loans + " funded loans this year, which is " +
+    plan.perWeek + " closings a week, and about " + plan.callsWeek + " great calls a week.");
+  assert.ok(stretch.text.includes("which is 1.2 closings a week"), stretch.text);
+  assert.equal(BPS.read(BPC.SAM.style).kind, "blend");
+  strings(items).forEach((x) => assert.ok(!BAD.test(x) && !DASH.test(x), x));
+  // a plan with a short week reads as short, from the real field
+  const short = with_({ commit_v2v: "10", honest_v2v: "", volume2026: "10 million", incomeGoal: "300,000", avgLoan: "300,000" });
+  assert.ok(BPS.insights(short, BP.buildPlan(short)).find((x) => x.k === "stretch").text.includes("short of that"));
+  assert.equal(BPS.insights(BPC.SAM, undefined).find((x) => x.k === "stretch"), undefined, "no plan, no plan numbers");
+});
+
+test("a saved state from the 12 question quiz is cleared, a current one is kept and tidied", () => {
+  const old12 = "CDCCCCDSDCDT".split("");
+  assert.deepEqual(BPS.cleanStyle(old12, undefined), []);
+  assert.deepEqual(BPS.cleanStyle(old12, 1), []);
+  assert.deepEqual(BPS.cleanStyle(SAM_STYLE, 2), SAM_STYLE);
+  assert.deepEqual(BPS.cleanStyle(SAM_STYLE, 3), []);
+  assert.deepEqual(BPS.cleanStyle("not a list", 2), []);
+  assert.deepEqual(BPS.cleanStyle(["C", "x", null, "D"], 2).slice(0, 4), ["C", "", "", "D"]);
+  assert.equal(BPS.cleanStyle(["C"], 2).length, 20);
+  assert.equal(BPS.VERSION, 2);
+});
+
+// ---------- the screen markup ----------
+const BPSV = require("../review/business-plan-638bdc6acda4/plan-style-view.js");
+test("quiz markup: 20 fieldsets under 6 area headings in stored order, a live count, answers checked", () => {
+  const html = BPSV.quizHtml(["C", "D"]);
+  assert.equal((html.match(/<fieldset class="q"/g) || []).length, 20);
+  assert.equal((html.match(/<h2 class="area">/g) || []).length, 6);
+  assert.equal((html.match(/type="radio"/g) || []).length, 80);
+  assert.ok(html.includes(">2 of 20 answered<"));
+  assert.equal((html.match(/ checked>/g) || []).length, 2);
+  assert.ok(html.indexOf("How I prospect") < html.indexOf("How I like to be coached and recognized"));
+  assert.ok(html.indexOf('id="q0"') < html.indexOf('id="q19"'));
+  assert.deepEqual(BPSV.left(["C", "D"]).slice(0, 3), [2, 3, 4]);
+  assert.equal(BPSV.countText(SAM_STYLE), "20 of 20 answered");
+  assert.equal(BPSV.countText([]), "0 of 20 answered");
+});
+
+test("personality markup: order of the blocks, and every piece of the visitor's own words is escaped", () => {
+  const evil = '<img src=x onerror=alert(1)> "quoted" & more';
+  const a = with_({ whyShort: evil, trigger: "<b>x</b>" });
+  const html = BPSV.personHtml(a, BP.buildPlan(a));
+  assert.ok(!/<img|<b>x/.test(html), "no element from the visitor's text");
+  assert.ok(html.includes("&lt;img src=x onerror=alert(1)&gt; &quot;quoted&quot; &amp; more") || html.includes("&lt;img src=x onerror=alert(1)&gt;"), "shown as text");
+  const order = ["A mix of Connector and Driver.", "Based on 20 quick answers", "Connector</span>", "The Driver side gives your warmth a point", "What I am great at", "What trips me up", "How I sell", "When the pipeline gets thin",
+    "One move for this week", "Where I lean a different way", "Under pressure and when I miss", "What my answers say together", "This is a read from your own answers", "How to work with me", "How to praise", "How to push", "What to check each week"];
+  let at = -1;
+  order.forEach((t) => { const k = html.indexOf(t); assert.ok(k > at, "order: " + t); at = k; });
+  assert.ok(html.includes("8 of 20 (40%)") && html.includes("9 of 20 (45%)"), "numbers are written next to each bar");
+  assert.ok(html.includes("Your manager and Brooks see this same note. It is for coaching and development only."));
+  assert.ok(!BAD.test(html.replace(/onerror/g, "")));
+  const flat = BPSV.personHtml(with_({ style: ans("D", { 0: "C", 1: "C", 2: "C", 3: "C", 4: "C", 5: "S", 6: "S", 7: "S", 8: "S", 9: "S", 10: "T", 11: "T", 12: "T", 13: "T", 14: "T", 15: "T" }) }), BP.buildPlan(SAM));
+  assert.ok(flat.includes("No strong lean.") && flat.includes("A question to think about:") && !flat.includes("What I am great at") && flat.includes("How to work with me"));
+  const none = BPSV.personHtml(with_({ style: [] }), BP.buildPlan(SAM));
+  assert.ok(none.includes("No quiz answers yet.") && !none.includes("How to work with me"));
+  assert.equal(BPSV.personHtml(undefined, undefined).includes("No quiz answers yet."), true);
+});
+
 // ---------- plain text copy ----------
 test("lines: every section of the read for the plain text copy, ending with the note", () => {
   const out = BPS.lines(SAM, BP.buildPlan(SAM));
   const text = out.join("\n");
   ["SALES PERSONALITY", "A mix of Connector and Driver.", "What I am great at:", "What trips me up:", "How I sell:", "When the pipeline gets thin:", "One move for this week:",
-    "Under pressure: When the pressure is on, you said you move fast and want answers now.", "When you miss your numbers, you said you push harder the next week.",
+    "Under pressure: When the pressure is on, you said: \u201CI move fast and want answers now.\u201D", "When you miss your numbers for a week, you said: \u201CI push harder the next week.\u201D",
     "Overall you lean Connector, but when it comes to follow up you lean Detail.", "WHAT MY ANSWERS SAY TOGETHER", "HOW TO WORK WITH ME", "Praise:", "Push:", "Check each week:"].forEach((t) => assert.ok(text.includes(t), t));
   assert.equal(out.filter((l) => l === BPS.INSIGHTS_NOTE).length, 1);
   assert.ok(out.indexOf(BPS.INSIGHTS_NOTE) < out.indexOf("HOW TO WORK WITH ME"));

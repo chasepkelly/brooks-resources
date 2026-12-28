@@ -23,7 +23,6 @@
     { key: "social", label: "Social Posts" },
     { key: "events", label: "Events attended" }
   ];
-  var STYLE_KEYS = ["D", "C", "S", "T"]; // Driver, Connector, Steady, Detail
 
   function num(v) {
     var n = parseFloat(String(v == null ? "" : v).replace(/[$,\s]/g, ""));
@@ -143,35 +142,6 @@
         }),
         leads: Math.round((callsCommitted * 13) / CALLS_PER_LEAD)
       }
-    };
-  }
-
-  // answers: array of "D" | "C" | "S" | "T". Ties go to the earlier style in STYLE_KEYS.
-  function scoreStyle(answers) {
-    var counts = { D: 0, C: 0, S: 0, T: 0 };
-    var total = 0;
-    (answers || []).forEach(function (k) {
-      if (counts[k] != null) {
-        counts[k]++;
-        total++;
-      }
-    });
-    var order = STYLE_KEYS.slice().sort(function (x, y) {
-      return counts[y] - counts[x] || STYLE_KEYS.indexOf(x) - STYLE_KEYS.indexOf(y);
-    });
-    var pct = {};
-    STYLE_KEYS.forEach(function (k) {
-      pct[k] = total ? Math.round((counts[k] / total) * 100) : 0;
-    });
-    return {
-      counts: counts,
-      pct: pct,
-      total: total,
-      primary: total ? order[0] : null,
-      secondary: total && counts[order[1]] > 0 ? order[1] : null,
-      mixed: total > 0 && counts[order[0]] - counts[order[1]] <= 1,
-      // no style stands out: every count is within one answer of every other
-      flat: total > 0 && counts[order[0]] - counts[order[3]] <= 1
     };
   }
 
@@ -428,11 +398,9 @@
   return {
     WEEKS: WEEKS,
     ACTS: ACTS,
-    STYLE_KEYS: STYLE_KEYS,
     num: num,
     money: money,
     buildPlan: buildPlan,
-    scoreStyle: scoreStyle,
     status: status,
     demoHistory: demoHistory,
     buildScorecard: buildScorecard,

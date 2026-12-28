@@ -99,15 +99,6 @@ test("blank answers give zeros, never NaN", () => {
   assert.ok(Object.values(p).every((v) => typeof v !== "number" || Number.isFinite(v)));
 });
 
-test("quiz scoring picks first and second style", () => {
-  const s = BP.scoreStyle(["C", "D", "C", "C", "C", "C", "D", "S", "D", "C", "D", "T"]);
-  assert.equal(s.primary, "C");
-  assert.equal(s.secondary, "D");
-  assert.deepEqual(s.pct, { D: 33, C: 50, S: 8, T: 8 });
-  assert.equal(BP.scoreStyle(["S", "S"]).secondary, null);
-  assert.equal(BP.scoreStyle([]).primary, null);
-});
-
 test("pace status: 90% on pace, 70% drifting, below that off pace", () => {
   assert.equal(BP.status(27, 30), "On pace");
   assert.equal(BP.status(5, 6), "Drifting");
@@ -237,15 +228,6 @@ test("first 90 days are 13 weeks of the commitments", () => {
   assert.equal(f.leads, 143); // 715 calls at 5 per lead
   assert.deepEqual(f.rows.map((r) => [r.key, r.week]), [["v2v", 650], ["f2f", 65], ["bb", 26], ["social", 39], ["events", 13]]);
   assert.equal(BP.buildPlan({}).first90.calls, 0);
-});
-
-test("a mix of two styles is flagged when the top two are within one answer", () => {
-  assert.equal(BP.scoreStyle(["C", "C", "C", "D", "D", "D", "S", "S", "T", "T", "T", "T"]).mixed, true); // 4, 3
-  assert.equal(BP.scoreStyle(["C", "C", "D", "D", "S", "S", "T", "T", "C", "D", "S", "T"]).mixed, true); // 3, 3
-  assert.equal(BP.scoreStyle(["C", "C", "C", "C", "D", "D", "S", "S", "T", "T", "T", "T"]).mixed, true); // 4, 4
-  assert.equal(BP.scoreStyle(BPC.SAM.style).mixed, false); // the real sample answers: 6 Connector, 4 Driver, so a clear winner is not a mix
-  assert.deepEqual(BP.scoreStyle(BPC.SAM.style).counts, { D: 4, C: 6, S: 1, T: 1 });
-  assert.equal(BP.scoreStyle([]).mixed, false);
 });
 
 // One row per weekday. A row: { day, on, start, end, theme, other }.
@@ -398,13 +380,12 @@ test("the Sam Carter example is complete and matches the launch questions", () =
   assert.ok(!("addRealtors" in S) && !("callBlocks" in S));
   assert.equal(BP.buildPlan(S).loans, 58);
   assert.equal(BP.buildPlan(S).v2vGap, 21);
-  Object.values(BPC.STYLES).forEach((st) => assert.ok(/^[A-Z].*\.$/.test(st.second), "second side is a full sentence"));
   BPC.BLOCKERS.forEach((b) => assert.ok(b.fix.length > 0));
   const everyText = JSON.stringify(BPC);
   assert.ok(!/[\u2013\u2014]/.test(everyText), "no em or en dash");
   Object.values(BPC.SOURCES).forEach((src) => assert.ok(src.partners && src.leads && src.choice && src.who && !("names" in src)));
-  const nonRealtor = JSON.stringify([BPC.STYLE_Q, BPC.PRESSURE, BPC.MISSED, BPC.STYLES, BPC.BLOCKERS]);
-  assert.ok(!/realtor/i.test(nonRealtor), "quiz and style wording does not assume realtors");
+  const nonRealtor = JSON.stringify([BPC.BLOCKERS]);
+  assert.ok(!/realtor/i.test(nonRealtor), "blocker wording does not assume realtors");
 });
 
 // ---------- correction round ----------
@@ -449,25 +430,6 @@ test("blockValid wants a day that is on, with sane times and a theme", () => {
   assert.equal(BP.blockValid(row("mo", { theme: "" })), false);
   assert.equal(BP.blockValid(row("mo", { start: "9:00" })), false);
   assert.equal(BP.blockValid(null), false);
-});
-
-test("a tie in the quiz goes to the earlier style: Driver, Connector, Steady, Detail", () => {
-  assert.equal(BP.scoreStyle(["T", "S"]).primary, "S");
-  assert.equal(BP.scoreStyle(["T", "S"]).secondary, "T");
-  assert.equal(BP.scoreStyle(["T", "D"]).primary, "D");
-  assert.equal(BP.scoreStyle(["S", "C", "T", "D"]).primary, "D");
-  assert.equal(BP.scoreStyle(["S", "C", "T", "D"]).secondary, "C");
-});
-
-test("flat style: every count within one answer, and not when one style leads or nothing was answered", () => {
-  const flat = BP.scoreStyle(["D", "C", "S", "T", "D", "C", "S", "T", "D", "C", "S", "T"]);
-  assert.equal(flat.flat, true);
-  assert.equal(flat.mixed, true);
-  assert.equal(BP.scoreStyle(["D", "C", "S", "T", "D", "C", "S", "T", "D", "C", "S"]).flat, true); // 3, 3, 3, 2
-  assert.equal(BP.scoreStyle(["D", "D", "D", "D", "C", "C", "C", "S", "S", "S", "T", "T"]).flat, false); // 4, 3, 3, 2
-  assert.equal(BP.scoreStyle(BPC.SAM.style).flat, false);
-  assert.equal(BP.scoreStyle([]).flat, false);
-  assert.equal(BP.scoreStyle([]).primary, null);
 });
 
 // ---------- look back page: every number accepts 0, and guesses never break the math ----------

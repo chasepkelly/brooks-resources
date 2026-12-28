@@ -14,25 +14,28 @@
 <noscript><p style="padding:24px">This page needs JavaScript turned on.</p></noscript>
 <script src="plan-logic.js?v=3"></script>
 <script src="plan-content.js?v=3"></script>
+<script src="plan-style-content.js?v=3"></script>
+<script src="plan-style.js?v=3"></script>
+<script src="plan-style-view.js?v=3"></script>
 <script>
 (function () {
   "use strict";
   var KEY = "bp2027-test-v2";
-  var C = BPC, SOURCES = C.SOURCES, STYLE_Q = C.STYLE_Q, STYLES = C.STYLES, PRESSURE = C.PRESSURE, MISSED = C.MISSED;
+  var C = BPC, SOURCES = C.SOURCES;
   var BLOCKERS = C.BLOCKERS, SAM = C.SAM, SAM_WEEK = C.SAM_WEEK;
   var GREAT_CALL = "What counts as a great call: " + C.GREAT_CALL_TAIL;
   var REVIEW = /(?:^|[?&])review=1(?:&|$)/.test(location.search); // the fill shortcut is for reviewers only
   var app = document.getElementById("app");
   var BACKUP = KEY + "-backup", BROOKS_EMAIL = "brooks@planethomelending.com"; // Brooks's address is already public on this site
-  function fresh() { return { a: {}, step: 0, started: false, done: false, sample: false, entry: {}, sent: false, demo: false }; }
+  function fresh() { return { a: {}, styleV: BPS.VERSION, step: 0, started: false, done: false, sample: false, entry: {}, sent: false, demo: false }; }
   // Saved answers are never thrown away. If they cannot be read or shown, a copy is kept under BACKUP first.
   function backupRaw(raw) { try { if (raw) localStorage.setItem(BACKUP, raw); } catch (e) {} }
-  var S = fresh(), canSave = true, shown = null;
+  var S = fresh(), canSave = true, shown = null, raw = null, styleFrom = BPS.VERSION; // styleFrom is the quiz version of the saved answers; a new browser has nothing to clear
   try {
-    var raw = localStorage.getItem(KEY);
+    raw = localStorage.getItem(KEY);
     try {
       var saved = JSON.parse(raw || "null");
-      if (saved && typeof saved === "object" && saved.a) S = Object.assign(S, saved);
+      if (saved && typeof saved === "object" && saved.a) { styleFrom = saved.styleV; S = Object.assign(S, saved); }
     } catch (e) { backupRaw(raw); }
   } catch (e) {}
   // Private browsing can refuse to save. Find out up front so the page can say so instead of promising it.
@@ -175,7 +178,7 @@
     { id: "back", title: "Looking back at 2026", items: lookBackItems },
     { id: "want", title: "What you want in 2027", intro: "Your manager and Brooks see your income goal and commission on your plan.", items: wantItems },
     { id: "do", title: "What you are willing to do", items: doItems },
-    { id: "style", title: "How you sell", style: true, intro: "Twelve quick ones. No right answers. Pick the one most like you on a normal day, not the one you wish were true." },
+    { id: "style", title: "How you sell", style: true, intro: "Twenty quick ones. No right answers. Pick the one most like you on a normal day, not the one you wish were true." },
     { id: "gets", title: "What gets in your way", block: true, intro: "Last page. Be honest here. This is the part your manager can help with." }
   ];
   function itemsOf(st) { return st.items ? st.items() : []; }
@@ -188,12 +191,13 @@
   S.step = Math.min(Math.max(0, S.step | 0), STEPS.length - 1);
   if (!S.a || typeof S.a !== "object") S.a = {};
   if (!S.entry || typeof S.entry !== "object") S.entry = {};
-  if (!Array.isArray(S.a.style)) S.a.style = [];
+  // Answers from the 12 question quiz mean nothing now: keep a copy, clear them, and the person lands on the quiz step with everything else kept.
+  if (styleFrom !== BPS.VERSION && Array.isArray(S.a.style) && S.a.style.length) backupRaw(raw);
+  S.a.style = BPS.cleanStyle(S.a.style, styleFrom);
+  S.styleV = BPS.VERSION;
   if (!Array.isArray(S.a.blockers)) S.a.blockers = [];
   function normBlocks() { S.a.blocks = BP.normBlocks(S.a.blocks); }
   normBlocks();
-
-  function pressureText(a) { var st = a.style || []; return [PRESSURE[st[4]], MISSED[st[6]]].filter(Boolean).join(" "); }
 
   // ---------- form ----------
   function fieldsOf(items) {
@@ -241,16 +245,7 @@
       (it.help ? '<p class="help">' + esc(it.help) + "</p>" : "") + '<div class="row">' +
       it.fields.map(function (f) { return fieldHtml(inMore ? Object.assign({ inOpt: true }, f) : f); }).join("") + "</div></fieldset>";
   }
-  function styleHtml() {
-    var ans = S.a.style || [];
-    return STYLE_Q.map(function (q, i) {
-      var opts = BP.STYLE_KEYS.map(function (k, j) { return { k: k, text: q[1][j] }; });
-      opts = opts.slice(i % 4).concat(opts.slice(0, i % 4));
-      return '<fieldset class="q" id="q' + i + '"><legend>' + (i + 1) + ". " + esc(q[0]) + "</legend>" + opts.map(function (o) {
-        return '<label class="choice"><input type="radio" name="s' + i + '" data-s="' + i + '" value="' + o.k + '"' + (ans[i] === o.k ? " checked" : "") + "><span>" + esc(o.text) + "</span></label>";
-      }).join("") + "</fieldset>";
-    }).join("");
-  }
+  function styleHtml() { return BPSV.quizHtml(S.a.style); }
   function blockerHtml() {
     var chosen = S.a.blockers || [];
     return '<fieldset class="q" id="qb"><legend>What keeps you from doing the things you know you need to do? Pick up to 3.</legend>' + BLOCKERS.map(function (b) {
@@ -333,7 +328,10 @@
         else if (it.k) chk(it);
       });
     })(itemsOf(st));
-    if (st.style) STYLE_Q.forEach(function (q, i) { if (!(S.a.style || [])[i]) out.push({ label: "Question " + (i + 1), anchor: "q" + i }); });
+    if (st.style) {
+      var lf = BPSV.left(S.a.style);
+      if (lf.length) out.push({ label: pl(lf.length, "question") + " left to answer, starting with question " + (lf[0] + 1), anchor: "q" + lf[0] });
+    }
     if (st.block) {
       if (!(S.a.blockers || []).length) out.push({ label: "Pick at least one thing that gets in your way", anchor: "qb" });
       BLOCKERS.filter(function (b) { return (S.a.blockers || []).indexOf(b.k) >= 0; }).forEach(function (b) {
@@ -408,23 +406,6 @@
       .map(function (x) { return fmt(BP.num(x[0])) + " " + x[1]; });
     return parts.length ? parts.join(", ") + "." : "";
   }
-  // One reading of the quiz for every place that shows it. kind: none (no answers), flat (no lean), mixed, or one.
-  function styleInfo(a) {
-    var st = BP.scoreStyle(a.style), P = STYLES[st.primary] || null, P2 = st.secondary ? STYLES[st.secondary] : null;
-    var kind = !st.total ? "none" : st.flat ? "flat" : st.mixed && P2 ? "mixed" : "one";
-    return { st: st, P: P, P2: P2, kind: kind, dim: kind === "none" || kind === "flat" };
-  }
-  function styleHead(si, html) {
-    var b = html ? ["<b>", "</b>"] : ["", ""], P = si.P, P2 = si.P2;
-    if (si.kind === "none") return b[0] + "No quiz answers yet." + b[1];
-    if (si.kind === "flat") return b[0] + "No strong lean." + b[1] + " Your answers were spread across all four styles.";
-    if (si.kind === "mixed") return b[0] + "A mix of " + P.name + " and " + P2.name + "." + b[1] + " " + P.line + " " + P2.line;
-    return b[0] + P.name + " first" + (P2 ? ", " + P2.name + " second" : "") + "." + b[1] + " " + P.line + (P2 ? " Second side: " + P2.line.replace(/^You /, "you ") : "");
-  }
-  function coachText(si, name) {
-    if (si.dim) return (si.kind === "flat" ? "No single style stood out." : "No quiz answers yet.") + " Ask " + name + " how they like to be coached.";
-    return si.P.coach + (si.P2 ? " Second side: " + si.P2.name + ". " + si.P2.second : "");
-  }
   function oneLine(t) { return String(t == null ? "" : t).replace(/\s*\n+\s*/g, " ").trim(); }
   // "Top priority" in plain words. A part that was left blank is left out, never printed as an empty "Done when:".
   function prText(a, i) {
@@ -436,7 +417,7 @@
   function planHtml(a) {
     // n is made safe once here, then used as page markup below.
     var p = BP.buildPlan(a), n = esc(first(a.name)), s = srcOf(a), L = s.leads;
-    var si = styleInfo(a), st = si.st, P = si.P, v = p.rows[0], f2f = p.rows[1];
+    var v = p.rows[0], f2f = p.rows[1];
     function li(arr) { return arr.length ? "<ul>" + arr.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : '<p class="help">Not answered.</p>'; }
     function kv(label, value) { return value ? '<p class="kv"><b>' + label + ":</b> " + esc(value) + "</p>" : ""; }
     function prLine(i) {
@@ -500,31 +481,23 @@
       (s.ab && !p.isNew && (filled(a.aRealtors) || filled(a.bRealtors)) ? '<p class="kv"><b>' + s.partners + ":</b> " + esc(a.aRealtors || 0) + " A and " + esc(a.bRealtors || 0) + " B today.</p>" : "") + "</section>";
 
     var chosen = BLOCKERS.filter(function (b) { return (a.blockers || []).indexOf(b.k) >= 0; });
-    var pr = pressureText(a);
-    var person = '<section class="sec person"><h2>My sales personality</h2><p class="lead">' + styleHead(si, true) + "</p>" +
-      (si.kind === "none" ? "" : '<div class="bars">' + BP.STYLE_KEYS.map(function (k) {
-        return '<div class="barrow"><span>' + STYLES[k].name + '</span><div class="track"><i style="width:' + st.pct[k] + '%"></i></div><span>' + st.counts[k] + " of " + st.total + "</span></div>";
-      }).join("") + "</div>" + '<p class="help">Based on ' + st.total + " quick answers. It describes habits, not who you are.</p>") +
-      '<div class="two">' + (si.dim ? "" : "<div><h3>Where you are strong</h3><p>" + P.strong + "</p></div><div><h3>Where it slips</h3><p>" + P.watch + "</p></div>") +
-      (pr ? "<div><h3>Under pressure</h3><p>" + pr + "</p></div>" : "") + (si.dim ? "" : "<div><h3>Your one move</h3><p>" + P.move + "</p></div>") + "</div>" +
-      "<h3>What gets in your way</h3>" + (chosen.length ? "<ul>" + chosen.map(function (b) {
-        return "<li><b>" + b.text + ".</b>" + (a["bfix_" + b.k] ? " When this happens, I will: " + esc(a["bfix_" + b.k]) : "") + "</li>";
-      }).join("") + "</ul>" : "") +
-      (a.blockerOwn ? "<p>In " + n + "'s words: \u201C" + esc(a.blockerOwn) + "\u201D</p>" : "") +
-      '<div class="coach"><h3>How to work with me</h3><p>' + "Your manager and Brooks see this same note." +
-      ' It is for coaching and development only.</p><p style="margin:0">' + coachText(si, n) + "</p></div></section>";
+    var gets = '<section class="sec"><h2>What gets in my way</h2>' + (chosen.length ? "<ul>" + chosen.map(function (b) {
+      return "<li><b>" + b.text + ".</b>" + (a["bfix_" + b.k] ? " When this happens, I will: " + esc(a["bfix_" + b.k]) : "") + "</li>";
+    }).join("") + "</ul>" : '<p class="help">Not answered.</p>') +
+      (a.blockerOwn ? "<p>In " + n + "'s words: \u201C" + esc(a.blockerOwn) + "\u201D</p>" : "") + "</section>";
+    var person = BPSV.personHtml(a, p);
 
     var more = p.isNew ? "" : '<details class="noprint"><summary>The rest of my answers</summary><div style="padding-top:10px">' +
       kv("Past clients who came back or referred", a.pastClients) + kv("Hours a week on revenue generating activity", a.hours) + kv("Lead sources that worked best", a.leadSources) +
       kv("Liked most", a.likedMost) + kv("Liked least", a.likedLeast) + "</div></details>";
 
     return '<div class="doc"><div class="dochead"><div><div class="eyebrow">2027 Business Plan</div><h1>' + esc(a.name) + '</h1><p class="who">' + esc(a.workEmail) + '</p></div><div class="meta">Manager: ' + esc(a.managerName) +
-      "</div></div>" + monday + goal + takes + first90 + table + nn + top3 + rest + person + more + "</div>";
+      "</div></div>" + monday + goal + takes + first90 + table + nn + top3 + rest + gets + person + more + "</div>";
   }
   // The text copy holds the same plan as the page, income goal included, ready to paste into an email.
   function planText(a) {
     var p = BP.buildPlan(a), L = srcOf(a).leads, v = p.rows[0], blk = BP.blocksText(a.blocks);
-    var si = styleInfo(a), pr = pressureText(a), top = prText(a, 1);
+    var top = prText(a, 1);
     var out = ["2027 BUSINESS PLAN: " + a.name, "Work email: " + a.workEmail, "Manager: " + a.managerName, "", "MY MONDAY",
       "Great calls: " + v.day + " a day (" + fmt(v.week) + " a week)" + (p.teamCalls > 0 ? ", plus my team's " + fmt(p.teamCalls) + " a week" : "")];
     if (blk.length) { out.push("Call blocks:"); blk.forEach(function (l) { out.push("- " + l); }); }
@@ -544,14 +517,13 @@
     var ans = [1, 2, 3].filter(function (i) { return a["p" + i + "_what"]; });
     out.push("", ans.length === 1 ? "TOP PRIORITY" : "TOP 3");
     ans.forEach(function (i) { out.push(i + ". " + prText(a, i)); });
-    out.push("", "SUPPORT I NEED", a.support || "", "", "SALES PERSONALITY", styleHead(si, false));
-    if (pr) out.push("Under pressure: " + pr);
-    out.push("What gets in my way:");
+    out.push("", "SUPPORT I NEED", a.support || "", "", "WHAT GETS IN MY WAY");
     BLOCKERS.filter(function (b) { return (a.blockers || []).indexOf(b.k) >= 0; }).forEach(function (b) {
       out.push("- " + b.text + "." + (a["bfix_" + b.k] ? " When this happens, I will: " + oneLine(a["bfix_" + b.k]) : ""));
     });
-    if (a.blockerOwn) out.push("In my words: " + a.blockerOwn);
-    out.push("", "HOW TO WORK WITH ME", coachText(si, first(a.name)));
+    if (a.blockerOwn) out.push("In my words: " + oneLine(a.blockerOwn));
+    out.push("");
+    BPS.lines(a, p).forEach(function (l) { out.push(l); });
     return out.join("\n");
   }
   function planView() {
@@ -688,7 +660,11 @@
       if (d.money) { var echo = document.getElementById("echo_" + d.k); if (echo) echo.textContent = echoText(t.value); }
       if (d.k === "tenure") updateStepNo();
     }
-    else if (d.s) { S.a.style = S.a.style || []; S.a.style[+d.s] = t.value; }
+    else if (d.s) {
+      S.a.style = S.a.style || []; S.a.style[+d.s] = t.value;
+      var qc = document.getElementById("qcount");
+      if (qc) qc.textContent = BPSV.countText(S.a.style);
+    }
     else if (d.b) {
       var list = (S.a.blockers || []).filter(function (k) { return k !== d.b; });
       var msg = document.getElementById("bmsg");

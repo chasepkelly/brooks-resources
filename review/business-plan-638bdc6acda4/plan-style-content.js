@@ -27,7 +27,7 @@
 
     ["talk", "On a first call with a referral source, I mostly:", ["get to what I offer and what I need", "find common ground and enjoy the talk", "listen for what they need before I say much", "explain how I work and what to count on"]],
     ["talk", "When it is time to ask for the business, I:", ["ask directly, early in the conversation", "ask once we have built some warmth", "wait for a sign they are ready", "ask after I have covered their questions"]],
-    ["talk", "When someone says they already have a lender, I:", ["ask what it would take to earn a shot", "stay friendly and keep the door open", "thank them and stay in touch for later", "ask what matters most and compare it to mine"]],
+    ["talk", "When someone says they already have a lender, I:", ["ask what it would take to earn a shot", "stay friendly and keep the door open", "thank them and stay in touch for later", "ask what matters most to them, then show how I compare"]],
     ["talk", "I feel most like myself on a call when:", ["it is quick and moving toward a decision", "the talk is easy and the laughs come", "the other person is relaxed and at ease", "I know the answer to every question asked"]],
 
     ["follow", "After a good first conversation, I:", ["set the next step before we hang up", "send a friendly note the same day", "check in again after a few days", "log my notes and send what I promised"]],
@@ -39,7 +39,7 @@
     ["pressure", "When I miss my numbers for a week, I:", ["push harder the next week", "talk it over with someone", "keep it to myself and carry on", "go back over what went wrong"], "miss"],
 
     ["week", "My calendar for the week looks:", ["packed, and I adjust as I go", "open, so I can go where people are", "about the same every week", "planned by the hour ahead of time"]],
-    ["week", "When a file fire drill hits during call time, I:", ["handle it fast and get back to calling", "step away, then catch up with people later", "finish what is in front of me first", "decide what is truly urgent before I move"]],
+    ["week", "When a file fire drill hits during call time, I:", ["handle it fast and get back to calling", "get the people involved on the phone and sort it out", "finish what is in front of me first", "decide what is truly urgent before I move"]],
     ["week", "I plan my next week:", ["Monday morning, in a few minutes", "as the week unfolds, around people", "Friday, the same way each time", "ahead of time, in detail"]],
 
     ["coach", "My check-in with my manager works best when it is:", ["short, with my numbers and the next target", "a real conversation with some energy", "regular and predictable", "prepared, with a clear agenda"]],
@@ -105,7 +105,7 @@
     S: {
       name: "Steady",
       line: "You are the one people count on.",
-      great: ["People you serve stay with you for years.", "You are calm, patient and consistent week after week.", "Realtors and clients trust you to do what you said."],
+      great: ["People you serve stay with you for years.", "You are calm, patient and consistent week after week.", "Partners and clients trust you to do what you said."],
       trips: ["The people you know can get your time before anyone new does.", "Asking can feel awkward, so the ask can wait.", "A sudden change of plan costs you more than it costs others."],
       sell: {
         open: "You open by listening for what the other person needs.",

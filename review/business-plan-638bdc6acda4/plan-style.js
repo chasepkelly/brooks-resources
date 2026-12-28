@@ -40,6 +40,15 @@
     return "\u201C" + t + "\u201D";
   }
 
+  // Saved answers from the 12 question quiz mean nothing now. A saved state without this marker has its answers cleared.
+  var VERSION = 2;
+  function cleanStyle(answers, version) {
+    if (version !== VERSION || !Array.isArray(answers)) return [];
+    return QUESTIONS.map(function (q) {
+      return KEYS.indexOf(answers[q.i]) >= 0 ? answers[q.i] : "";
+    });
+  }
+
   // ---------- scoring ----------
   // answers: array of "D" | "C" | "S" | "T" by question number. Anything else counts as not answered.
   function read(answers) {
@@ -101,8 +110,8 @@
       manager: P ? P.manager : kind === "flat" ? C.FLAT.manager : null,
       leans: leans,
       // The advice follows the answer that was picked, not the overall style.
-      pressure: said.pressure ? "When the pressure is on, you said you " + said.pressure.t + ". " + STYLES[said.pressure.s].pressure : "",
-      missed: said.miss ? "When you miss your numbers, you said you " + said.miss.t + "." : ""
+      pressure: said.pressure ? "When the pressure is on, you said: " + quote("I " + said.pressure.t + ".") + " " + STYLES[said.pressure.s].pressure : "",
+      missed: said.miss ? "When you miss your numbers for a week, you said: " + quote("I " + said.miss.t + ".") : ""
     };
   }
 
@@ -125,10 +134,12 @@
   function insights(a, plan) {
     a = a || {};
     var p = plan || {}, r = read(a.style), style = r.primary, out = [];
+    // A new loan officer skips the look back page, so any 2026 answers still in the form are left alone.
+    var look = !(p.isNew || a.tenure === "new");
 
     // a. what I said I did versus what I just committed to
     var honest = n(a.honest_v2v), committed = n(a.commit_v2v) + n(a.teamCalls), need = n(p.callsWeek);
-    if (honest > 0 && committed * 2 >= honest * 3) {
+    if (look && honest > 0 && committed * 2 >= honest * 3) {
       out.push({ k: "gap", title: "What you did and what you committed to",
         text: "In 2026 you made about " + pl(honest, "great call") + " a week. You just committed to " + fmt(committed) + (n(a.teamCalls) > 0 ? ", counting your team's calls" : "") +
           ". That is " + times(committed / honest) + "." + (need > 0 ? " Your goal needs about " + fmt(need) + " a week." : "") + " " + (style ? STYLES[style].stick : C.STICK_ANY) });
@@ -138,7 +149,7 @@
     var seen = STAGES.map(function (s) { return { s: s, v: val(a[{ leads: "fLeads", apps: "fApps", pre: "fPre", funded: "fFunded" }[s[0]]]) }; })
       .filter(function (x) { return x.v != null; });
     var steady = seen.every(function (x, i) { return i === 0 || x.v <= seen[i - 1].v; });
-    if (seen.length >= 2 && seen[0].s[0] === "leads" && seen[0].v > 0 && steady) {
+    if (look && seen.length >= 2 && seen[0].s[0] === "leads" && seen[0].v > 0 && steady) {
       var worst = null;
       seen.forEach(function (x, i) {
         if (i === 0 || seen[i - 1].v <= 0) return;
@@ -182,13 +193,13 @@
       var size = g <= 20 ? "That is a realistic step." : g <= 50 ? "That is a stretch." : "That is a big stretch.";
       var gap = p.v2vGap < 0 ? " Your weekly commitment is " + pl(-p.v2vGap, "call") + " short of that." : "";
       out.push({ k: "stretch", title: "How big the goal is",
-        text: "Your income goal is about " + g + "% above 2026. " + size + " It takes " + pl(p.loans, "funded loan") + " this year, about " + fmt(p.perWeek) + " a week, and about " +
+        text: "Your income goal is about " + g + "% above 2026. " + size + " It takes " + pl(p.loans, "funded loan") + " this year, which is " + pl(p.perWeek, "closing") + " a week, and about " +
           pl(p.callsWeek, "great call") + " a week." + gap + (g > 50 ? " What would have to be true in the first 90 days for you to believe it?" : "") });
     }
 
     // f. their own words next to what the plan says now. The words are quoted, never analyzed.
     var why = has(a.whyShort) ? { label: "What held you back, in your words: ", t: a.whyShort } : has(a.differently) ? { label: "What you said you would do differently: ", t: a.differently } : null;
-    if (why && (has(a.trigger) || committed > 0)) {
+    if (look && why && (has(a.trigger) || committed > 0)) {
       out.push({ k: "words", title: "In your own words",
         text: why.label + quote(clean(why.t, 200)) + " What your plan says now: " +
           (has(a.trigger) ? quote(clean(a.trigger, 160)) + (committed > 0 ? " and " : "") : "") + (committed > 0 ? pl(committed, "great call") + " a week" : "") +
@@ -241,6 +252,8 @@
     PAIRS: C.PAIRS,
     FLAT: C.FLAT,
     INSIGHTS_NOTE: C.INSIGHTS_NOTE,
+    VERSION: VERSION,
+    cleanStyle: cleanStyle,
     read: read,
     insights: insights,
     lines: lines
