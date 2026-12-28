@@ -6,18 +6,18 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="Test version of the loan officer 2027 business plan tool.">
 <title>2027 Business Plan (test version)</title>
-<link rel="stylesheet" href="plan.css?v=3">
+<link rel="stylesheet" href="plan.css?v=4">
 </head>
 <body>
 <header class="top noprint"><div class="bar"><div class="brand">2027 Business Plan</div><span class="pill">Test version</span></div></header>
 <main id="app"></main>
 <noscript><p style="padding:24px">This page needs JavaScript turned on.</p></noscript>
-<script src="plan-logic.js?v=3"></script>
-<script src="plan-content.js?v=3"></script>
-<script src="plan-style-content.js?v=3"></script>
-<script src="plan-style.js?v=3"></script>
-<script src="plan-style-view.js?v=3"></script>
-<script src="plan-look.js?v=3"></script>
+<script src="plan-logic.js?v=4"></script>
+<script src="plan-content.js?v=4"></script>
+<script src="plan-style-content.js?v=4"></script>
+<script src="plan-style.js?v=4"></script>
+<script src="plan-look.js?v=4"></script>
+<script src="plan-style-view.js?v=4"></script>
 <script>
 (function () {
   "use strict";
@@ -408,42 +408,44 @@
     var p = BP.buildPlan(a), n = esc(first(a.name)), s = srcOf(a), L = s.leads;
     var v = p.rows[0], f2f = p.rows[1];
     function li(arr) { return arr.length ? "<ul>" + arr.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : '<p class="help">Not answered.</p>'; }
-    function kv(label, value) { return value ? '<p class="kv"><b>' + label + ":</b> " + esc(value) + "</p>" : ""; }
+    function rows(list) { return BPK.answers(list, esc); }
+    // The number, what it is, and last year's number under it.
+    function tile(num, label, was) { return '<div class="tile"><b>' + num + "</b><span>" + label + "</span>" + (was ? "<small>" + was + "</small>" : "") + "</div>"; }
     function prLine(i) {
-      var what = a["p" + i + "_what"];
-      return what ? "<b>" + esc(sentence(what)) + "</b> " + (a["p" + i + "_done"] ? "Done when: " + esc(sentence(a["p" + i + "_done"])) + " " : "") + (a["p" + i + "_by"] ? "By " + esc(niceDate(a["p" + i + "_by"])) + "." : "") : "";
+      var done = a["p" + i + "_done"], by = a["p" + i + "_by"];
+      return "<b>" + esc(sentence(a["p" + i + "_what"])) + "</b>" + (done ? " <span>Done when: " + esc(sentence(done)) + "</span>" : "") + (by ? " <span>By " + esc(niceDate(by)) + ".</span>" : "");
     }
 
-    var blk = BP.blocksText(a.blocks);
-    var monday = '<section class="sec"><h2>My Monday</h2><p class="kv"><b>My great calls:</b> ' + v.day + " a day (" + fmt(v.week) + " a week)" +
+    var blk = BP.blocksTable(a.blocks);
+    var monday = '<section class="sec"><h2>My Monday</h2><p class="big"><b>My great calls: ' + v.day + " a day</b> (" + fmt(v.week) + " a week)" +
       (p.teamCalls > 0 ? ", plus my team's " + fmt(p.teamCalls) + " a week" : "") + ".</p>" +
-      (blk.length ? "<h3>My call blocks</h3>" + li(blk) : "") + kv("My trigger", sentence(a.trigger)) +
-      (prLine(1) ? '<p class="kv"><b>My top priority:</b> ' + prLine(1) + "</p>" : "") + "</section>";
+      (a.trigger ? '<p class="move"><b>My trigger:</b> ' + esc(sentence(a.trigger)) + "</p>" : "") +
+      (blk.length ? '<h3>My call blocks</h3><table class="days"><thead><tr><th>Day</th><th>Time</th><th>Focus</th></tr></thead><tbody>' + blk.map(function (r) {
+        return "<tr><td><b>" + r.day + "</b></td><td>" + (r.time || "Off") + "</td><td>" + esc(r.theme) + "</td></tr>";
+      }).join("") + "</tbody></table>" : "") + "</section>";
 
     var goal = '<section class="sec"><h2>The goal</h2><div class="tiles">' +
-      '<div class="tile"><b>' + usd(p.goal) + "</b><span>Income goal" + (p.income26 ? " (2026: about " + usd(p.income26) + ")" : "") + "</span></div>" +
-      '<div class="tile"><b>' + p.loans + "</b><span>Funded loans" + (p.units26 ? " (2026: " + fmt(p.units26) + ")" : "") + "</span></div>" +
-      '<div class="tile"><b>' + vol(p.volume) + "</b><span>Volume" + (p.vol26 ? " (2026: " + vol(p.vol26) + ")" : "") + "</span></div></div>" +
+      tile(usd(p.goal), "Income goal", p.income26 ? "2026: about " + usd(p.income26) : "") +
+      tile(p.loans, "Funded loans", p.units26 ? "2026: " + fmt(p.units26) : "") +
+      tile(vol(p.volume), "Volume", p.vol26 ? "2026: " + vol(p.vol26) : "") + "</div>" +
       (p.growthPct == null ? "" : "<p><b>Growth:</b> " + growthText(p) + "</p>") +
       "<p><b>How we got there:</b> " + usd(p.avgLoan) + " average loan at " + fmt(p.bps) + " bps is " + usd(p.perLoan) + " a loan. " + usd(p.goal) + " divided by " + usd(p.perLoan) + " is " + pl(p.loans, "loan") + ".</p></section>";
 
     var funnel = p.isNew ? "" : funnelLine(a), own = p.leadsBasis === "own" ? p.own : null;
     var committed = fmt(p.callsCommitted) + " Voice to Voice a week" + (p.teamCalls > 0 ? " (" + fmt(v.week) + " own, " + fmt(p.teamCalls) + " team)" : "");
-    var takes = '<section class="sec"><h2>What it takes</h2><p><b>25-5-1:</b> 25 great calls bring 5 ' + L + ". 5 " + L + " bring 1 closing. " + esc(GREAT_CALL) + '</p><div class="tiles">' +
-      '<div class="tile"><b>' + p.callsWeek + "</b><span>great calls a week (" + p.callsDay + " a day)</span></div>" +
-      '<div class="tile"><b>' + p.leadsWeek + "</b><span>" + L + " a week</span></div>" +
-      '<div class="tile"><b>' + fmt(p.perWeek) + "</b><span>closings a week (" + p.loans + " a year)</span></div></div>" +
+    var takes = '<section class="sec"><h2>What it takes</h2><p class="lead25"><b>25-5-1:</b> 25 great calls bring 5 ' + L + ". 5 " + L + " bring 1 closing. " + esc(GREAT_CALL) + '</p><div class="tiles">' +
+      tile(p.callsWeek, "great calls a week", p.callsDay + " a day") + tile(p.leadsWeek, L + " a week") +
+      tile(fmt(p.perWeek), "closings a week", p.loans + " a year") + "</div>" +
       "<p>" + (p.v2vGap >= 0
         ? n + " committed to " + committed + ". That covers the " + p.callsWeek + " the goal needs."
         : p.isNew
           ? n + " committed to " + committed + ". The full goal needs " + p.callsWeek + " great calls a week. Build toward it over the first 90 days."
           : n + " committed to " + committed + ". The goal needs " + p.callsWeek + ". That is " + fmt(-p.v2vGap) + " short every week.") +
       " 25-5-1 does not set a number for Face to Face. " + n + " committed to " + fmt(f2f.week) + " a week.</p>" +
-      (funnel ? "<p><b>" + n + "'s 2026 funnel:</b> " + funnel + "</p>" : "") +
-      (own
-        ? "<p><b>" + n + "'s own numbers:</b> " + fmt(own.funded) + " funded from " + fmt(own.leads) + " leads in 2026 (" + own.ratePct + "%). This plan uses that rate instead of 5 " + L + " per closing, so " + pl(p.loans, "loan") + " takes " + fmt(own.leadsNeeded) + " " + L + ".</p>" +
-          (own.extraLoans > 0 ? "<p><b>Convert better:</b> at " + own.betterPct + "%, the same " + fmt(own.leadsNeeded) + " " + L + " is " + pl(own.betterLoans, "loan") + ". That is " + pl(own.extraLoans, "more loan") + " and about " + usd(own.extraIncome) + " more income with no extra leads.</p>" : "")
-        : p.isNew ? "" : '<p class="help">' + BP.noRateNote(a, p) + "</p>") + "</section>";
+      // the first name was made safe above, so it is part of our label here
+      rows([[n + "'s 2026 funnel", funnel], [n + "'s own numbers", !own ? "" : fmt(own.funded) + " funded from " + fmt(own.leads) + " leads in 2026 (" + own.ratePct + "%). This plan uses that rate instead of 5 " + L + " per closing, so " + pl(p.loans, "loan") + " takes " + fmt(own.leadsNeeded) + " " + L + "."]]) +
+      (own && own.extraLoans > 0 ? '<p class="move"><b>Convert better:</b> at ' + own.betterPct + "%, the same " + fmt(own.leadsNeeded) + " " + L + " is " + pl(own.betterLoans, "loan") + ". That is " + pl(own.extraLoans, "more loan") + " and about " + usd(own.extraIncome) + " more income with no extra leads.</p>" : "") +
+      (own || p.isNew ? "" : '<p class="help">' + BP.noRateNote(a, p) + "</p>") + "</section>";
 
     var f90 = p.first90, r90 = f90.rows;
     var first90 = !p.isNew ? "" : '<section class="sec"><h2>My first 90 days</h2><p>' + f90.weeks + " weeks at my commitments: " + fmt(f90.calls) + " great calls, " + fmt(r90[1].week) + " Face to Face, " + fmt(r90[2].week) +
@@ -451,7 +453,7 @@
       ". Closings trail calls by 60 to 90 days, so judge the first two months on activity, not on funded loans.</p></section>";
 
     var honestCol = !p.isNew, blank = honestCol ? "<td></td>" : "";
-    var table = '<section class="sec"><h2>My weekly commitments</h2><div class="scroll"><table><thead><tr><th>Activity</th>' + (honestCol ? "<th>2026 honest week</th>" : "") + "<th>2027 each week</th><th>Each month</th><th>Year</th></tr></thead><tbody>" +
+    var table = '<section class="sec"><h2>My weekly commitments</h2><div class="scroll"><table class="week"><thead><tr><th>Activity</th>' + (honestCol ? "<th>2026 honest week</th>" : "") + "<th>2027 each week</th><th>Each month</th><th>Year</th></tr></thead><tbody>" +
       p.rows.map(function (r) { return "<tr><td>" + r.label + "</td>" + (honestCol ? "<td>" + esc(r.honest) + "</td>" : "") + "<td><b>" + fmt(r.week) + "</b></td><td>" + fmt(r.month) + "</td><td>" + fmt(r.year) + "</td></tr>"; }).join("") +
       (p.teamCalls > 0 ? "<tr><td>Team calls</td>" + blank + "<td><b>" + fmt(p.teamCalls) + "</b></td><td>" + fmt(Math.round((p.teamCalls * BP.WEEKS) / 12)) + "</td><td>" + fmt(p.teamCalls * BP.WEEKS) + "</td></tr>" : "") +
       '<tr class="sub"><td colspan="' + (honestCol ? 5 : 4) + '">What that should produce</td></tr>' +
@@ -463,20 +465,20 @@
 
     var answered = [1, 2, 3].filter(function (i) { return a["p" + i + "_what"]; });
     var pr = answered.map(function (i) { return "<li>" + prLine(i) + "</li>"; }).join("");
-    var top3 = "<section class=\"sec\"><h2>" + (answered.length === 1 ? "My top priority" : "My top 3 for a successful year") + "</h2>" + (pr ? "<ol>" + pr + "</ol>" : '<p class="help">Not answered.</p>') + "</section>";
+    var top3 = "<section class=\"sec\"><h2>" + (answered.length === 1 ? "My top priority" : "My top 3 for a successful year") + "</h2>" + (pr ? '<ol class="top3">' + pr + "</ol>" : '<p class="help">Not answered.</p>') + "</section>";
 
-    var rest = '<section class="sec">' + kv("My perfect work week", a.perfectWeek) + kv("Biggest opportunity", a.opportunity) + kv("I will stop", a.stopDoing) + kv("Support I need", a.support) +
-      (BPK.partnerLine(a, s, p) ? '<p class="kv">' + esc(BPK.partnerLine(a, s, p)) + "</p>" : "") + "</section>";
+    var restRows = rows([["My perfect work week", a.perfectWeek], ["Biggest opportunity", a.opportunity], ["I will stop", a.stopDoing], ["Support I need", a.support], ["My partners today", BPK.partnerLine(a, s, p)]]);
+    var rest = restRows && '<section class="sec"><h2>My week and my support</h2>' + restRows + "</section>";
 
     var chosen = BLOCKERS.filter(function (b) { return (a.blockers || []).indexOf(b.k) >= 0; });
-    var gets = '<section class="sec"><h2>What gets in my way</h2>' + (chosen.length ? "<ul>" + chosen.map(function (b) {
-      return "<li><b>" + b.text + ".</b>" + (a["bfix_" + b.k] ? " When this happens, I will: " + esc(a["bfix_" + b.k]) : "") + "</li>";
+    var gets = '<section class="sec"><h2>What gets in my way</h2>' + (chosen.length ? '<ul class="gets">' + chosen.map(function (b) {
+      return "<li><b>" + b.text + ".</b>" + (a["bfix_" + b.k] ? " <span>When this happens, I will: " + esc(a["bfix_" + b.k]) + "</span>" : "") + "</li>";
     }).join("") + "</ul>" : '<p class="help">Not answered.</p>') +
-      (a.blockerOwn ? "<p>In " + n + "'s words: \u201C" + esc(a.blockerOwn) + "\u201D</p>" : "") + "</section>";
+      (a.blockerOwn ? '<p class="own">In ' + n + "'s words: \u201C" + esc(a.blockerOwn) + "\u201D</p>" : "") + "</section>";
     var person = BPSV.personHtml(a, p);
 
     return '<div class="doc"><div class="dochead"><div><div class="eyebrow">2027 Business Plan</div><h1>' + esc(a.name) + '</h1><p class="who">' + esc(a.workEmail) + '</p></div><div class="meta">Manager: ' + esc(a.managerName) +
-      "</div></div>" + monday + goal + BPK.lookHtml(a, p, KH) + takes + first90 + table + nn + top3 + rest + gets + person + "</div>";
+      "</div></div>" + goal + top3 + monday + takes + first90 + table + BPK.lookHtml(a, p, KH) + nn + rest + gets + person + "</div>";
   }
   // The text copy holds the same plan as the page, income goal included, ready to paste into an email.
   function planText(a) {
