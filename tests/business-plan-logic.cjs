@@ -586,10 +586,12 @@ test("P3: the plan and its text copy hold the look back answers", () => {
   const a = { ...BPC.SAM, likedMost: "Helping <b>buyers</b>" };
   const plan = BP.buildPlan(a), src = BPC.SOURCES.realtors;
   const html = BPK.lookHtml(a, plan, h);
-  ["Looking back at 2026", "<td>41</td><td>48</td>", "Past clients who came back or referred someone:</b> 14", "Hours a week on revenue generating activity:</b> 12",
-    "Liked least:", "What held me back in 2026:", "What I will do differently:"].forEach((x) => assert.ok(html.includes(x), x));
+  ["Looking back at 2026", "<td>41</td><td>48</td>", "<dt>Past clients who came back or referred someone</dt><dd>14</dd>", "<dt>Hours a week on revenue generating activity</dt><dd>12</dd>",
+    "<dt>Liked least</dt>", "<dt>What held me back in 2026</dt>", "<dt>What I will do differently</dt>"].forEach((x) => assert.ok(html.includes(x), x));
   assert.ok(html.includes("Helping &lt;b>buyers"), "typed words are escaped");
-  assert.ok(html.includes('class="sec blk"'), "kept together when printed");
+  assert.equal(BPK.answers([["Empty", ""], ["Blank", null]], h.esc), "", "no answers, no empty list");
+  const wk = BP.blocksTable([{ day: "mo", on: true, start: "13:00", end: "15:00", theme: "Past clients", other: "" }, { day: "tu", on: false, start: "10:00", end: "12:00", theme: "Past clients", other: "" }]);
+  assert.deepEqual(wk.slice(0, 2), [{ day: "Monday", time: "1:00 to 3:00 PM", theme: "Past clients" }, { day: "Tuesday", time: "", theme: "" }], "a day that is off stays in the week with no time");
   const text = BPK.lookText(a, plan, src, h).join("\n");
   ["Units funded: 2025 41, 2026 48", "Past clients who came back or referred someone: 14", "Hours a week on revenue generating activity: 12", "Liked most: Helping <b>buyers</b>", "Liked least:", "2026 funnel: 240 leads.", "Realtors: 4 A and 9 B today."]
     .forEach((x) => assert.ok(text.includes(x), x));

@@ -104,4 +104,60 @@ summary{cursor:pointer;font-weight:700;color:var(--navy);padding:9px 0;min-heigh
 .scroll{overflow-x:auto}
 .gap{margin-top:16px}
 @media(max-width:520px){main{padding:20px 14px 70px}.doc{padding:18px 14px 6px}table{font-size:14px}th,td{padding:7px 4px}.meta{text-align:left}.btn{width:100%}.tile b{font-size:23px}}
-@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.noprint,.top,.btns{display:none!important}body{font-size:10px;line-height:1.35}main{max-width:none;padding:0}.doc{border:0;padding:0;margin:0}.dochead{padding-bottom:5px;margin-bottom:8px}h1{font-size:22px}.sec{margin-bottom:7px;break-inside:avoid}h2{font-size:13px;margin-bottom:3px}h3{font-size:11px;margin-bottom:1px}p{margin-bottom:4px}.lead{font-size:12px}.tiles{gap:6px;margin-bottom:5px;grid-template-columns:repeat(3,1fr)}.tile{padding:4px 8px}.tile b{font-size:15px}.tile span{font-size:9.5px}table{font-size:10px}th{font-size:9px}th,td{padding:1.5px 6px}tr.sub td{padding-top:4px;font-size:9px}.two{gap:3px 20px}.two li,.sec ol li{margin-bottom:0}.two ul,.sec ol{margin-bottom:2px}.kv{margin-bottom:2px}.help{font-size:9.5px;margin-bottom:2px}.barrow{font-size:10px;margin:2px 0}.coach{padding:6px 10px;margin:8px 0}.sec.person{break-inside:auto}.blk,tr,.tile,.barrow,.coach{break-inside:avoid}.sec.person .bars{margin:4px 0 6px}h2,h3{break-after:avoid}details{display:none}@page{margin:10mm}}
+
+/* The finished plan: one clear level per kind of text, lines short enough to read, label and answer in two columns. */
+.doc h2{font-size:24px;margin:0 0 12px;padding-top:12px;border-top:2px solid var(--navy)}
+.doc h3{font-size:18px;margin:18px 0 6px}
+.dochead+.sec h2{border-top:0;padding-top:0}
+.doc .sec{margin:0 0 34px}
+.doc .sec p,.doc .sec ul,.doc .sec ol{max-width:38em}
+.doc .help{font-size:15px}
+.tile small{display:block;font-size:14px;color:var(--mute)}
+.doc .tiles{grid-template-columns:repeat(3,1fr)}
+.doc .tile{border:1px solid var(--line)}
+.doc .tile b{font-size:30px}
+.doc .tile span{display:block;font-size:15px;color:var(--ink);font-weight:600}
+.big{font-size:19px}.big b{color:var(--navy)}
+.move{border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:6px;padding:12px 16px;margin:14px 0}.move h3{margin-top:0!important}.move p{margin:0}.doc .sec p.move{max-width:none}
+.ans{margin:0 0 12px}
+.ans>div{display:grid;grid-template-columns:210px 1fr;gap:4px 24px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ans dt{font-weight:700;color:var(--navy)}
+.ans dd{margin:0;max-width:36em;overflow-wrap:anywhere}
+.top3 li,.gets li{margin-bottom:12px!important}.top3 span,.gets span{display:block}
+.gets{padding-left:20px}
+.own{border-left:4px solid var(--line);padding-left:14px;font-style:italic}
+.doc table{font-size:16px;font-variant-numeric:tabular-nums}
+.slim{max-width:460px}
+.days th,.days td{text-align:left}
+.week td:nth-last-child(3){color:var(--navy)}
+.days td:nth-child(2){white-space:nowrap}
+.doc .two h3{margin-top:4px}
+.week tr.sub td{background:var(--soft)}
+.most{font-weight:700}
+.track{border:1px solid #9aa5b8}
+.say{margin-bottom:16px}.say h3{margin-top:0}
+.doc .coach{border:2px solid var(--navy);padding:16px 18px;margin:26px 0 12px}.doc .coach h2{border:0;padding:0;font-size:21px;margin-bottom:4px}.coach .ans>div:last-child{border:0}
+@media(max-width:520px){.doc h2{font-size:22px}.doc .tiles{gap:6px}.doc .tile{padding:10px 8px}.doc .tile b{font-size:19px}.doc .tile span,.tile small{font-size:14px;line-height:1.3}.ans>div{grid-template-columns:minmax(0,1fr)}.doc table{font-size:15px}.doc .days td,.doc .days th{padding:8px 4px}}
+@media screen and (max-width:374px){.doc .tiles{grid-template-columns:1fr}.days td:nth-child(2){white-space:normal}.barrow{grid-template-columns:82px 1fr 104px;gap:6px}}
+@media screen and (min-width:375px) and (max-width:520px){.week td:first-child{white-space:nowrap}.doc .week td,.doc .week th{padding:8px 3px}}
+/* Print: 10.5 point text. Page 1 holds the goal, the top 3 and Monday. Sections flow, and small blocks stay whole,
+   so long answers never leave a nearly empty page behind. */
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.noprint,.top,.btns,details{display:none!important}
+@page{margin:.55in .7in .6in;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt Arial,sans-serif;color:#4b5670}}
+body{font-size:10.5pt;line-height:1.4}main{max-width:none;padding:0}
+.doc{border:0;padding:0;margin:0}.dochead{padding-bottom:8pt;margin-bottom:14pt}
+.doc h1{font-size:26pt}.eyebrow{font-size:9.5pt;margin-bottom:2pt}.who,.meta{font-size:10pt}
+.doc .sec{margin-bottom:10pt}.doc h2{font-size:15pt;margin-bottom:6pt;padding-top:7pt;border-top-width:1.5pt}
+.doc h3{font-size:11.5pt;margin:9pt 0 3pt}
+p{margin-bottom:6pt}.lead,.big{font-size:12pt}.doc .help{font-size:9.5pt;margin-bottom:5pt}
+.doc .tiles{gap:9pt;margin-bottom:8pt}.doc .tile{padding:7pt 10pt}.doc .tile b{font-size:21pt}.doc .tile span{font-size:10pt}.tile small{font-size:9.5pt}
+.doc table{font-size:10.5pt}.doc th{font-size:9.5pt}.doc th,.doc td{padding:3pt 6pt}tr.sub td{font-size:9pt}
+.ans{margin-bottom:6pt}.ans>div{grid-template-columns:172pt 1fr;gap:0 12pt;padding:3.5pt 0}
+.doc .sec p,.doc .sec ul,.doc .sec ol{max-width:45em;orphans:3;widows:3}.two{grid-template-columns:1fr 1fr;gap:4pt 22pt}.doc .two h3{margin-top:2pt}.two li{margin-bottom:2pt}.top3 li,.gets li{margin-bottom:5pt!important}.top3 span{display:inline}.top3 b{display:block}
+.move{padding:7pt 11pt;margin:8pt 0}.bars{margin:7pt 0 9pt}.barrow{font-size:10.5pt;margin:3pt 0;grid-template-columns:70pt 1fr 90pt}
+.say{margin-bottom:7pt}.doc .coach{padding:7pt 12pt 4pt;margin:8pt 0 0}.coach .ans{margin:0}.person .ans>div{grid-template-columns:140pt 1fr}.move p{max-width:none!important}.doc .coach h2{font-size:13.5pt}
+.blk,.two,tr,.days,.week,.slim,.tile,.barrow,.coach,.move,.own,.ans>div,.top3 li,.gets li{break-inside:avoid}
+h2,h3,.lead25{break-after:avoid}.lead25{break-inside:avoid}.stay,.own{break-before:avoid}thead{display:table-header-group}
+}

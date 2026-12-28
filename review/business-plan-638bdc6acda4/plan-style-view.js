@@ -1,9 +1,9 @@
 /* Business plan test page: the screen markup for the style quiz and the "How you sell" section.
    Every piece of text goes through esc() here, because the answers read back can hold the visitor's own words. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./plan-style.js"));
-  else root.BPSV = factory(root.BPS);
-})(typeof self !== "undefined" ? self : this, function (BPS) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./plan-style.js"), require("./plan-look.js"));
+  else root.BPSV = factory(root.BPS, root.BPK);
+})(typeof self !== "undefined" ? self : this, function (BPS, BPK) {
   "use strict";
 
   function esc(s) {
@@ -42,29 +42,30 @@
     out.push('<p class="lead"><b>' + esc(r.head.title) + "</b>" + (r.head.text ? " " + esc(r.head.text) : "") + "</p>");
     if (r.kind === "none") return out.join("") + "</section>";
     out.push('<p class="help">' + esc(r.basis) + "</p>");
+    var most = Math.max.apply(null, r.order.map(function (k) { return r.counts[k]; }));
     out.push('<div class="bars blk">' + r.order.slice().sort(function (x, y) { return BPS.STYLE_KEYS.indexOf(x) - BPS.STYLE_KEYS.indexOf(y); }).map(function (k) {
-      return '<div class="barrow"><span>' + esc(BPS.STYLES[k].name) + '</span><div class="track"><i style="width:' + r.pct[k] + '%"></i></div><span>' + r.counts[k] + " of " + r.total + " (" + r.pct[k] + "%)</span></div>";
+      return '<div class="barrow' + (r.counts[k] === most ? " most" : "") + '"><span>' + esc(BPS.STYLES[k].name) + '</span><div class="track"><i style="width:' + r.pct[k] + '%"></i></div><span>' + r.counts[k] + " of " + r.total + " (" + r.pct[k] + "%)</span></div>";
     }).join("") + "</div>");
     if (r.pair) out.push('<p class="blk">' + esc(r.pair) + "</p>");
     if (r.flat) out.push('<div class="blk"><p>' + esc(r.flat.text) + "</p><p><b>A question to think about:</b> " + esc(r.flat.question) + "</p></div>");
     if (S) {
       out.push('<div class="two blk"><div><h3>What you are great at</h3>' + list(S.great) + "</div><div><h3>What trips you up</h3>" + list(S.trips) + "</div></div>");
-      out.push('<div class="blk"><h3>In a conversation</h3><ul><li><b>How you open:</b> ' + esc(r.parts.open) + "</li><li><b>How you ask for the business:</b> " + esc(r.parts.ask) +
-        "</li><li><b>How you follow up:</b> " + esc(r.parts.follow) + "</li></ul></div>");
+      out.push('<div class="blk"><h3>In a conversation</h3>' + BPK.answers([["How you open", r.parts.open], ["How you ask for the business", r.parts.ask], ["How you follow up", r.parts.follow]], esc) + "</div>");
       out.push('<div class="blk"><h3>When your pipeline gets thin</h3><p>' + esc(r.parts.thin) + "</p></div>");
-      out.push('<div class="blk"><h3>One move for this week</h3><p>' + esc(S.move) + "</p></div>");
+      out.push('<div class="move blk"><h3>One move for this week</h3><p>' + esc(S.move) + "</p></div>");
     }
     if (r.leans.length) out.push('<div class="blk"><h3>Where you lean a different way</h3>' + list(r.leans.map(function (l) { return l.text; })) + "</div>");
     if (r.pressure || r.missed) out.push('<div class="blk"><h3>Under pressure and when you miss</h3>' + (r.pressure ? "<p>" + esc(r.pressure) + "</p>" : "") + (r.missed ? "<p>" + esc(r.missed) + "</p>" : "") + "</div>");
     var items = BPS.insights(a, plan);
+    out.push('</section><section class="sec person">');
     if (items.length) {
-      out.push("<h3>What your answers say together</h3>" + items.map(function (x) {
-        return '<p class="kv blk"><b>' + esc(x.title) + ".</b> " + esc(x.text) + "</p>";
-      }).join("") + '<p class="help blk">' + esc(BPS.INSIGHTS_NOTE) + "</p>");
+      out.push("<h2>What your answers say together</h2>" + items.map(function (x) {
+        return '<div class="say blk"><h3>' + esc(x.title) + "</h3><p>" + esc(x.text) + "</p></div>";
+      }).join("") + '<p class="help stay">' + esc(BPS.INSIGHTS_NOTE) + "</p>");
     }
     if (r.manager) {
-      out.push('<div class="coach blk"><h3>How to work with ' + esc(BPS.first(a.name) || "them") + '</h3><p>Your manager and Brooks see this same note.</p><ul><li><b>How to praise:</b> ' + esc(r.manager.praise) +
-        "</li><li><b>How to push:</b> " + esc(r.manager.push) + "</li><li><b>What to check each week:</b> " + esc(r.manager.check) + "</li></ul></div>");
+      out.push('<div class="coach blk"><h2>How to work with ' + esc(BPS.first(a.name) || "them") + '</h2><p>Your manager and Brooks see this same note.</p>' +
+        BPK.answers([["How to praise", r.manager.praise], ["How to push", r.manager.push], ["What to check each week", r.manager.check]], esc) + "</div>");
     }
     return out.join("") + "</section>";
   }

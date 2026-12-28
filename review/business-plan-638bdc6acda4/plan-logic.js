@@ -333,12 +333,21 @@
     return { text: ((h + 11) % 12 + 1) + ":" + m, ampm: h < 12 ? "AM" : "PM" };
   }
 
+  function blockSpan(r) {
+    var s = clock(r.start), e = clock(r.end);
+    return s.ampm === e.ampm ? s.text + " to " + e.text + " " + e.ampm : s.text + " " + s.ampm + " to " + e.text + " " + e.ampm;
+  }
+
   // "Monday: 10:00 AM to 12:00 PM. A Realtors"
   function blockText(r) {
-    if (!blockValid(r)) return "";
-    var s = clock(r.start), e = clock(r.end);
-    var span = s.ampm === e.ampm ? s.text + " to " + e.text + " " + e.ampm : s.text + " " + s.ampm + " to " + e.text + " " + e.ampm;
-    return DAY_NAMES[r.day] + ": " + span + ". " + themeLabel(r);
+    return blockValid(r) ? DAY_NAMES[r.day] + ": " + blockSpan(r) + ". " + themeLabel(r) : "";
+  }
+
+  // The same rows for the plan's table. A day that is switched off stays in the week, with an empty time.
+  function blocksTable(blocks) {
+    return normBlocks(blocks).filter(function (r) { return !r.on || blockValid(r); }).map(function (r) {
+      return { day: DAY_NAMES[r.day], time: r.on ? blockSpan(r) : "", theme: r.on ? themeLabel(r) : "" };
+    });
   }
 
   function blocksText(blocks) {
@@ -467,7 +476,7 @@
     blockValid: blockValid,
     blockProblems: blockProblems,
     blockText: blockText,
-    blocksText: blocksText,
+    blocksText: blocksText, blocksTable: blocksTable,
     blocksIcs: blocksIcs
   };
 });
