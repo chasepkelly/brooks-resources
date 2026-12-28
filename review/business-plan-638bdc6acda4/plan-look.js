@@ -30,11 +30,11 @@
 
   function lookHtml(a, plan, h) {
     if (plan.isNew) return "";
-    var e = h.esc;
+    var e = h.esc, list = answers(pairs(a, plan, h), e);
     return '<section class="sec"><h2>Looking back at 2026</h2><div class="scroll"><table class="slim"><thead><tr><th>Funded</th><th>2025</th><th>2026</th></tr></thead><tbody>' +
       "<tr><td>Units</td><td>" + h.fmt(BP.num(a.units2025)) + "</td><td>" + h.fmt(plan.units26) + "</td></tr>" +
       "<tr><td>Volume</td><td>" + h.vol(BP.money(a.volume2025)) + "</td><td>" + h.vol(plan.vol26) + "</td></tr></tbody></table></div>" +
-      answers(pairs(a, plan, h), e) + "</section>";
+      (list ? '<div class="blk"><h3>My answers about 2026</h3>' + list + "</div>" : "") + "</section>";
   }
 
   function lookText(a, plan, src, h) {

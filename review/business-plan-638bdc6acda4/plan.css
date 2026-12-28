@@ -118,7 +118,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy);padding:9px 0;min-heigh
 .doc .tile b{font-size:30px}
 .doc .tile span{display:block;font-size:15px;color:var(--ink);font-weight:600}
 .big{font-size:19px}.big b{color:var(--navy)}
-.move{border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:6px;padding:12px 16px;margin:14px 0}.move h3{margin-top:0!important}.move p{margin:0}
+.move{border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:6px;padding:12px 16px;margin:14px 0}.move h3{margin-top:0!important}.move p{margin:0}.doc .sec p.move{max-width:none}
 .ans{margin:0 0 12px}
 .ans>div{display:grid;grid-template-columns:210px 1fr;gap:4px 24px;padding:9px 0;border-bottom:1px solid var(--line)}
 .ans dt{font-weight:700;color:var(--navy)}
@@ -139,6 +139,7 @@ summary{cursor:pointer;font-weight:700;color:var(--navy);padding:9px 0;min-heigh
 .doc .coach{border:2px solid var(--navy);padding:16px 18px;margin:26px 0 12px}.doc .coach h2{border:0;padding:0;font-size:21px;margin-bottom:4px}.coach .ans>div:last-child{border:0}
 @media(max-width:520px){.doc h2{font-size:22px}.doc .tiles{gap:6px}.doc .tile{padding:10px 8px}.doc .tile b{font-size:19px}.doc .tile span,.tile small{font-size:14px;line-height:1.3}.ans>div{grid-template-columns:minmax(0,1fr)}.doc table{font-size:15px}.doc .days td,.doc .days th{padding:8px 4px}}
 @media screen and (max-width:374px){.doc .tiles{grid-template-columns:1fr}.days td:nth-child(2){white-space:normal}.barrow{grid-template-columns:82px 1fr 104px;gap:6px}}
+@media screen and (min-width:375px) and (max-width:520px){.week td:first-child{white-space:nowrap}.doc .week td,.doc .week th{padding:8px 3px}}
 /* Print: 10.5 point text. Page 1 holds the goal, the top 3 and Monday. Sections flow, and small blocks stay whole,
    so long answers never leave a nearly empty page behind. */
 @media print{
@@ -158,5 +159,5 @@ p{margin-bottom:6pt}.lead,.big{font-size:12pt}.doc .help{font-size:9.5pt;margin-
 .move{padding:7pt 11pt;margin:8pt 0}.bars{margin:7pt 0 9pt}.barrow{font-size:10.5pt;margin:3pt 0;grid-template-columns:70pt 1fr 90pt}
 .say{margin-bottom:7pt}.doc .coach{padding:7pt 12pt 4pt;margin:8pt 0 0}.coach .ans{margin:0}.person .ans>div{grid-template-columns:140pt 1fr}.move p{max-width:none!important}.doc .coach h2{font-size:13.5pt}
 .blk,.two,tr,.days,.week,.slim,.tile,.barrow,.coach,.move,.own,.ans>div,.top3 li,.gets li{break-inside:avoid}
-h2,h3,.lead25{break-after:avoid}.lead25{break-inside:avoid}.stay{break-before:avoid}thead{display:table-header-group}
+h2,h3,.lead25{break-after:avoid}.lead25{break-inside:avoid}.stay,.own{break-before:avoid}thead{display:table-header-group}
 }
