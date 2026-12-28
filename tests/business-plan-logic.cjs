@@ -99,15 +99,6 @@ test("blank answers give zeros, never NaN", () => {
   assert.ok(Object.values(p).every((v) => typeof v !== "number" || Number.isFinite(v)));
 });
 
-test("quiz scoring picks first and second style", () => {
-  const s = BP.scoreStyle(["C", "D", "C", "C", "C", "C", "D", "S", "D", "C", "D", "T"]);
-  assert.equal(s.primary, "C");
-  assert.equal(s.secondary, "D");
-  assert.deepEqual(s.pct, { D: 33, C: 50, S: 8, T: 8 });
-  assert.equal(BP.scoreStyle(["S", "S"]).secondary, null);
-  assert.equal(BP.scoreStyle([]).primary, null);
-});
-
 test("pace status: 90% on pace, 70% drifting, below that off pace", () => {
   assert.equal(BP.status(27, 30), "On pace");
   assert.equal(BP.status(5, 6), "Drifting");
@@ -239,95 +230,162 @@ test("first 90 days are 13 weeks of the commitments", () => {
   assert.equal(BP.buildPlan({}).first90.calls, 0);
 });
 
-test("a mix of two styles is flagged when the top two are within one answer", () => {
-  assert.equal(BP.scoreStyle(["C", "C", "C", "D", "D", "D", "S", "S", "T", "T", "T", "T"]).mixed, true); // 4, 3
-  assert.equal(BP.scoreStyle(["C", "C", "D", "D", "S", "S", "T", "T", "C", "D", "S", "T"]).mixed, true); // 3, 3
-  assert.equal(BP.scoreStyle(["C", "C", "C", "C", "D", "D", "S", "S", "T", "T", "T", "T"]).mixed, true); // 4, 4
-  assert.equal(BP.scoreStyle(BPC.SAM.style).mixed, false); // the real sample answers: 6 Connector, 4 Driver, so a clear winner is not a mix
-  assert.deepEqual(BP.scoreStyle(BPC.SAM.style).counts, { D: 4, C: 6, S: 1, T: 1 });
-  assert.equal(BP.scoreStyle([]).mixed, false);
+// One row per weekday. A row: { day, on, start, end, theme, other }.
+const row = (day, over) => ({ day, on: true, start: "10:00", end: "12:00", theme: "A Realtors", other: "", ...over });
+const WEEK = ["mo", "tu", "we", "th", "fr"].map((d) => row(d));
+const emptyWeek = () => WEEK.map((r) => ({ ...r, theme: "" }));
+
+test("a call block reads as one line per day on a 12 hour clock", () => {
+  assert.equal(BP.blockText(row("mo")), "Monday: 10:00 AM to 12:00 PM. A Realtors");
+  assert.equal(BP.blockText(row("tu", { start: "08:30", end: "10:30", theme: "B Realtors" })), "Tuesday: 8:30 to 10:30 AM. B Realtors");
+  assert.equal(BP.blockText(row("we", { start: "13:00", end: "15:15", theme: "Past clients" })), "Wednesday: 1:00 to 3:15 PM. Past clients");
+  assert.equal(BP.blockText(row("th", { start: "00:30", end: "12:00", theme: "other", other: "Night owls." })), "Thursday: 12:30 AM to 12:00 PM. Night owls");
+  assert.equal(BP.blockText(row("fr", { on: false })), ""); // a day that is off says nothing
+  assert.equal(BP.blockText(row("fr", { end: "10:00" })), ""); // end must be after start
+  assert.equal(BP.blockText(row("fr", { theme: "" })), "");
+  assert.equal(BP.blockText(row("fr", { theme: "other", other: " " })), "");
+  assert.equal(BP.blockText(row("fr", { start: "" })), "");
 });
 
-const TUTH = { days: ["tu", "th"], start: "08:30", end: "10:30", who: "realtors" };
-const WED = { days: ["we"], start: "08:30", end: "10:00", who: "past clients" };
-
-test("a call block reads as a sentence on a 12 hour clock", () => {
-  assert.equal(BP.blockText(TUTH), "Tuesday and Thursday 8:30 to 10:30 AM for realtors");
-  assert.equal(BP.blockText(WED), "Wednesday 8:30 to 10:00 AM for past clients");
-  assert.equal(BP.blockText({ days: ["fr", "mo", "we"], start: "11:00", end: "13:15", who: "builders" }), "Monday, Wednesday and Friday 11:00 AM to 1:15 PM for builders");
-  assert.equal(BP.blockText({ days: ["mo"], start: "13:00", end: "15:00", who: "past clients" }), "Monday 1:00 to 3:00 PM for past clients");
-  assert.equal(BP.blockText({ days: ["mo"], start: "00:30", end: "12:00", who: "night owls" }), "Monday 12:30 AM to 12:00 PM for night owls");
-  assert.equal(BP.blockText({ ...TUTH, end: "08:30" }), ""); // end must be after start
-  assert.equal(BP.blockText({ ...TUTH, who: "r" }), "");
-  assert.equal(BP.blockText({ ...TUTH, days: [] }), "");
-  assert.equal(BP.blockText({ ...TUTH, start: "" }), "");
+test("blocksText lists the days that are on and complete, in week order", () => {
+  assert.equal(BP.blocksText(WEEK).length, 5);
+  const some = WEEK.map((r) => (r.day === "tu" ? { ...r, on: false } : r.day === "we" ? { ...r, theme: "" } : r));
+  assert.deepEqual(BP.blocksText(some), ["Monday: 10:00 AM to 12:00 PM. A Realtors", "Thursday: 10:00 AM to 12:00 PM. A Realtors", "Friday: 10:00 AM to 12:00 PM. A Realtors"]);
+  assert.deepEqual(BP.blocksText(undefined), []); // junk becomes five default rows with no theme, so nothing is complete
 });
 
-test("blocksText keeps only complete blocks", () => {
-  assert.deepEqual(BP.blocksText([TUTH, { days: [], start: "", end: "", who: "" }]), ["Tuesday and Thursday 8:30 to 10:30 AM for realtors"]);
-  assert.deepEqual(BP.blocksText(undefined), []);
+test("normBlocks always gives five rows, Monday to Friday, on by default at 10:00 to 12:00", () => {
+  const d = BP.normBlocks(undefined);
+  assert.deepEqual(d.map((r) => r.day), ["mo", "tu", "we", "th", "fr"]);
+  d.forEach((r) => assert.deepEqual([r.on, r.start, r.end, r.theme, r.other], [true, "10:00", "12:00", "", ""]));
+  [null, "x", 7, {}, [], [null, 5, "x"]].forEach((junk) => assert.equal(BP.normBlocks(junk).length, 5));
+  assert.deepEqual(BP.normBlocks(BP.normBlocks(WEEK)), WEEK); // idempotent
+  assert.equal(BP.normBlocks(WEEK.map((r) => ({ ...r, start: "" })))[0].start, ""); // a time the person cleared is not silently refilled
+  assert.equal(BP.normBlocks([{ day: "sa", start: "08:00" }]).length, 5); // not a weekday: dropped
 });
 
-test("blocksIcs writes one repeating event per complete block", () => {
-  const ics = BP.blocksIcs([TUTH, WED, { days: [], start: "", end: "", who: "" }], "2027-01-04");
+test("old saved blocks (two objects with days, start, end, who) convert to the five rows", () => {
+  const old = [
+    { days: ["tu", "th"], start: "08:30", end: "10:30", who: "realtors" },
+    { days: ["we"], start: "08:30", end: "10:00", who: "past clients" }
+  ];
+  const w = BP.normBlocks(old);
+  assert.deepEqual(w.map((r) => r.day), ["mo", "tu", "we", "th", "fr"]);
+  assert.deepEqual(w[1], { day: "tu", on: true, start: "08:30", end: "10:30", theme: "other", other: "realtors" });
+  assert.deepEqual(w[3], { day: "th", on: true, start: "08:30", end: "10:30", theme: "other", other: "realtors" });
+  assert.deepEqual(w[2], { day: "we", on: true, start: "08:30", end: "10:00", theme: "other", other: "past clients" });
+  [w[0], w[4]].forEach((r) => assert.deepEqual([r.on, r.start, r.end, r.theme, r.other], [true, "10:00", "12:00", "", ""])); // days no block covered
+  // anything that cannot be mapped is dropped
+  const odd = BP.normBlocks([
+    { days: ["sa", "xx", 5, null, "mo"], start: "25:00", end: "nope", who: "  " },
+    { days: "tu", start: "08:00", end: "09:00", who: "x" },
+    { days: ["mo"], start: "08:00", end: "09:00", who: "second block loses to the first" },
+    null, 7, "junk"
+  ]);
+  assert.deepEqual(odd.map((r) => r.day), ["mo", "tu", "we", "th", "fr"]);
+  assert.deepEqual([odd[0].start, odd[0].end, odd[0].theme, odd[0].other], ["10:00", "12:00", "", ""]); // bad times fall back, blank who is no theme
+  assert.deepEqual([odd[1].theme, odd[1].start], ["", "10:00"]); // a days value that is not a list is dropped
+  assert.equal(BP.normBlocks([{ days: ["fr"], start: "10:00", end: "09:00", who: "r" }])[4].end, "12:00"); // an end before the start is not carried over
+  assert.equal(BP.normBlocks([row("mo"), { days: ["mo"], start: "07:00", end: "08:00", who: "z" }])[0].start, "10:00"); // an old block never overwrites a day already in the new shape
+  assert.equal(BP.blocksText(old).length, 3); // Tue, Wed, Thu are complete; Monday and Friday have no theme yet
+});
+
+test("theme choices follow the source", () => {
+  const S = BPC.SOURCES;
+  assert.deepEqual(BP.themeChoices(S.realtors), ["A Realtors", "B Realtors", "New Realtors", "Past clients", "New leads", "Follow-ups"]);
+  assert.equal(BP.themeChoices(S.builders)[0], "A Builders");
+  assert.equal(BP.themeChoices(S.partners)[2], "New Partners");
+  assert.deepEqual(BP.themeChoices(S.past), ["Past clients", "New leads", "People I know", "Follow-ups"]);
+  assert.deepEqual(BP.themeChoices(S.online), ["New leads", "Old leads", "Follow-ups", "Past clients"]);
+  assert.ok(BP.themeChoices(undefined).length > 0);
+  BPC.SOURCE_KEYS.forEach((k) => assert.equal(new Set(BP.themeChoices(S[k])).size, BP.themeChoices(S[k]).length, "no repeats for " + k));
+});
+
+test("blockProblems names the day and skips days that are off", () => {
+  const ch = BP.themeChoices(BPC.SOURCES.realtors);
+  assert.deepEqual(BP.blockProblems(WEEK, ch), []);
+  const p = BP.blockProblems(emptyWeek(), ch);
+  assert.deepEqual(p.map((x) => x.label + ": " + x.why), ["Monday: pick a theme", "Tuesday: pick a theme", "Wednesday: pick a theme", "Thursday: pick a theme", "Friday: pick a theme"]);
+  assert.deepEqual([p[1].i, p[1].field], [1, "theme"]);
+  // a day that is off needs nothing, even with no times and no theme
+  const off = emptyWeek().map((r) => (r.day === "tu" ? { ...r, on: false, start: "", end: "", theme: "" } : { ...r, theme: "Follow-ups" }));
+  assert.deepEqual(BP.blockProblems(off, ch), []);
+  // at least one day on
+  assert.deepEqual(BP.blockProblems(WEEK.map((r) => ({ ...r, on: false })), ch).map((x) => x.label + ": " + x.why), ["Call blocks: turn on at least one day"]);
+  // times
+  const bad = (day, over) => BP.blockProblems(WEEK.map((r) => (r.day === day ? { ...r, ...over } : r)), ch);
+  assert.deepEqual(bad("mo", { start: "" }).map((x) => [x.label, x.why, x.field]), [["Monday", "set a start time and an end time", "start"]]);
+  assert.deepEqual(bad("we", { end: "" }).map((x) => [x.label, x.field]), [["Wednesday", "end"]]);
+  assert.deepEqual(bad("th", { start: "12:00", end: "12:00" }).map((x) => x.why), ["the end time must come after the start time"]);
+  // Something else needs words
+  assert.deepEqual(bad("fr", { theme: "other", other: "x" }).map((x) => x.label + ": " + x.why), ["Friday: write who or what these calls are for"]);
+  assert.deepEqual(bad("fr", { theme: "other", other: "Open house follow-up" }), []);
+  // a theme left over from another source counts as not picked
+  assert.equal(BP.blockProblems(WEEK, BP.themeChoices(BPC.SOURCES.builders)).length, 5);
+  // an old browser's blocks go through the same door
+  assert.ok(BP.blockProblems([{ days: ["mo"], start: "08:00", end: "09:00", who: "realtors" }], ch).length > 0);
+});
+
+test("blocksIcs writes one weekly repeating event per day that is on", () => {
+  const some = WEEK.map((r) => (r.day === "tu" ? { ...r, on: false } : r.day === "fr" ? { ...r, theme: "other", other: "Open house follow-up" } : r));
+  const ics = BP.blocksIcs(some, "2027-01-04");
   assert.ok(ics.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n"));
   assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
   assert.ok(!/[^\r]\n/.test(ics), "every line ends with CRLF");
-  assert.equal(ics.split("BEGIN:VEVENT").length - 1, 2);
+  assert.equal(ics.split("BEGIN:VEVENT").length - 1, 4);
   assert.ok(ics.includes("PRODID:"));
-  assert.ok(ics.includes("DTSTART:20270105T083000\r\n")); // first Tuesday on or after Monday 2027-01-04
-  assert.ok(ics.includes("DTEND:20270105T103000\r\n"));
-  assert.ok(ics.includes("RRULE:FREQ=WEEKLY;BYDAY=TU,TH;UNTIL=20271231T235959\r\n"));
-  assert.ok(ics.includes("DTSTART:20270106T083000\r\n")); // Wednesday block
-  assert.ok(ics.includes("RRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL=20271231T235959\r\n"));
-  assert.ok(ics.includes("SUMMARY:Call block: realtors\r\n"));
+  assert.ok(ics.includes("DTSTART:20270104T100000\r\n")); // Monday
+  assert.ok(ics.includes("DTEND:20270104T120000\r\n"));
+  assert.ok(ics.includes("RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20271231T235959\r\n"));
+  assert.ok(ics.includes("DTSTART:20270106T100000\r\n")); // Wednesday
+  assert.ok(ics.includes("RRULE:FREQ=WEEKLY;BYDAY=FR;UNTIL=20271231T235959\r\n"));
+  assert.ok(!ics.includes("BYDAY=TU"), "a day that is off has no event");
+  assert.ok(ics.includes("SUMMARY:Call block: A Realtors\r\n"));
+  assert.ok(ics.includes("SUMMARY:Call block: Open house follow-up\r\n"));
   assert.ok(!/DTSTART[^\r]*Z/.test(ics), "floating local time, no time zone");
-  const uids = ics.match(/UID:[^\r]+/g);
-  assert.equal(new Set(uids).size, 2);
-  assert.equal(ics.match(/DTSTAMP:\d{8}T\d{6}Z/g).length, 2);
+  assert.equal(new Set(ics.match(/UID:[^\r]+/g)).size, 4);
+  assert.equal(ics.match(/DTSTAMP:\d{8}T\d{6}Z/g).length, 4);
+  assert.equal(BP.blocksIcs(emptyWeek()).split("BEGIN:VEVENT").length - 1, 0); // no theme, no event
 });
 
-test("blocksIcs starts on the first chosen weekday on or after the start date", () => {
-  assert.ok(BP.blocksIcs([TUTH]).includes("DTSTART:20270105T083000")); // default start is 2027-01-04
-  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["mo"] }], "2027-01-04").includes("DTSTART:20270104T083000")); // same day counts
-  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["mo"] }], "2027-01-05").includes("DTSTART:20270111T083000"));
-  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["fr", "tu"] }], "2027-01-08").includes("DTSTART:20270108T083000")); // Friday, nearest
-  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["mo", "fr"] }], "2027-01-06").includes("BYDAY=MO,FR"));
+test("blocksIcs starts each day on the first such weekday on or after the start date", () => {
+  assert.ok(BP.blocksIcs([row("tu")]).includes("DTSTART:20270105T100000")); // default start is 2027-01-04, a Monday
+  assert.ok(BP.blocksIcs([row("mo")], "2027-01-04").includes("DTSTART:20270104T100000")); // same day counts
+  assert.ok(BP.blocksIcs([row("mo")], "2027-01-05").includes("DTSTART:20270111T100000"));
+  assert.ok(BP.blocksIcs([row("tu")], "2027-01-08").includes("DTSTART:20270112T100000")); // Tuesday after a Friday start
+  assert.ok(BP.blocksIcs([row("fr")], "2027-01-08").includes("DTSTART:20270108T100000"));
+  assert.ok(BP.blocksIcs(BPC.SAM.blocks).includes("BYDAY=TH;"));
   assert.equal(BP.blocksIcs([]).split("BEGIN:VEVENT").length - 1, 0);
 });
 
 test("blocksIcs escapes commas, semicolons, backslashes and newlines in the summary", () => {
-  const ics = BP.blocksIcs([{ ...TUTH, who: "Smith, Jones; a\\b\nnext" }]);
+  const ics = BP.blocksIcs([row("mo", { theme: "other", other: "Smith, Jones; a\\b\nnext" })]);
   assert.ok(ics.includes("SUMMARY:Call block: Smith\\, Jones\\; a\\\\b\\nnext\r\n"));
   assert.ok(!/SUMMARY:[^\r]*\n[^\r]/.test(ics));
-  const long = BP.blocksIcs([{ ...TUTH, who: "x".repeat(200) }]);
+  const long = BP.blocksIcs([row("mo", { theme: "other", other: "x".repeat(200) })]);
   assert.ok(long.split("\r\n").every((l) => l.length <= 75), "long lines are folded");
-});
-
-test("nameList takes the first 10 non-empty lines", () => {
-  assert.deepEqual(BP.nameList("  Dana \n\n Marcus\r\nPriya  \n"), ["Dana", "Marcus", "Priya"]);
-  assert.equal(BP.nameList(Array.from({ length: 14 }, (_, i) => "n" + i).join("\n")).length, 10);
-  assert.deepEqual(BP.nameList(undefined), []);
 });
 
 test("the Sam Carter example is complete and matches the launch questions", () => {
   const S = BPC.SAM;
   assert.equal(BPC.SOURCES[S.source].ab, true);
   assert.equal(S.tenure, "full");
-  assert.equal(BP.nameList(S.names).length, 10);
-  assert.equal(BP.blocksText(S.blocks).length, 2);
+  assert.ok(!("names" in S), "the first 10 names question is gone");
+  assert.ok(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(S.workEmail));
+  assert.equal(S.blocks.length, 5);
+  assert.equal(BP.blocksText(S.blocks).length, 5);
+  assert.deepEqual(BP.blockProblems(S.blocks, BP.themeChoices(BPC.SOURCES[S.source])), []);
   assert.ok(S.trigger && S.bfix_empty && S.bfix_files);
   assert.ok(!("email" in S), "the email question is gone");
   assert.ok(!("addRealtors" in S) && !("callBlocks" in S));
   assert.equal(BP.buildPlan(S).loans, 58);
   assert.equal(BP.buildPlan(S).v2vGap, 21);
-  Object.values(BPC.STYLES).forEach((st) => assert.ok(/^[A-Z].*\.$/.test(st.second), "second side is a full sentence"));
   BPC.BLOCKERS.forEach((b) => assert.ok(b.fix.length > 0));
   const everyText = JSON.stringify(BPC);
   assert.ok(!/[\u2013\u2014]/.test(everyText), "no em or en dash");
-  Object.values(BPC.SOURCES).forEach((src) => assert.ok(src.partners && src.leads && src.names && src.choice && src.who));
-  const nonRealtor = JSON.stringify([BPC.STYLE_Q, BPC.PRESSURE, BPC.MISSED, BPC.STYLES, BPC.BLOCKERS]);
-  assert.ok(!/realtor/i.test(nonRealtor), "quiz and style wording does not assume realtors");
+  Object.values(BPC.SOURCES).forEach((src) => assert.ok(src.partners && src.leads && src.choice && src.who && !("names" in src)));
+  const nonRealtor = JSON.stringify([BPC.BLOCKERS]);
+  assert.ok(!/realtor/i.test(nonRealtor), "blocker wording does not assume realtors");
 });
 
 // ---------- correction round ----------
@@ -338,19 +396,14 @@ test("calls per week round up, never down", () => {
   assert.equal(BP.buildPlan({ ...SAM, incomeGoal: 206500, fLeads: "", fFunded: "" }).callsWeek, 30); // 59 loans -> 29.5 a week
 });
 
-test("BYDAY is in week order whatever order the days were picked", () => {
-  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["fr", "mo"] }]).includes("BYDAY=MO,FR;"));
-  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["th", "tu", "we"] }]).includes("BYDAY=TU,WE,TH;"));
-});
-
 test("the default start date is Monday 2027-01-04", () => {
   assert.equal(new Date(Date.UTC(2027, 0, 4)).getUTCDay(), 1);
-  assert.ok(BP.blocksIcs([{ ...TUTH, days: ["mo"] }]).includes("DTSTART:20270104T083000"));
+  assert.ok(BP.blocksIcs([row("mo")]).includes("DTSTART:20270104T100000"));
 });
 
 test("a long calendar line folds with a leading space and unfolds back to the original", () => {
   const who = "Dana Whitfield, Marcus Lee and Priya Raman from the north side builders ".repeat(5).trim();
-  const ics = BP.blocksIcs([{ ...TUTH, who }]);
+  const ics = BP.blocksIcs([row("tu", { theme: "other", other: who })]);
   const lines = ics.split("\r\n");
   const at = lines.findIndex((l) => l.startsWith("SUMMARY:"));
   assert.ok(lines[at + 1].startsWith(" "), "the continuation starts with one space");
@@ -361,7 +414,7 @@ test("a long calendar line folds with a leading space and unfolds back to the or
 
 test("a line is folded at 75 UTF-8 bytes, never inside an accented letter or an emoji", () => {
   const who = "\u00E9".repeat(90) + "\u{1F600}".repeat(30) + "caf\u00E9";
-  const ics = BP.blocksIcs([{ ...TUTH, who }]);
+  const ics = BP.blocksIcs([row("tu", { theme: "other", other: who })]);
   const lines = ics.split("\r\n");
   lines.forEach((l) => {
     assert.ok(Buffer.byteLength(l, "utf8") <= 75, "line is " + Buffer.byteLength(l, "utf8") + " bytes");
@@ -371,30 +424,182 @@ test("a line is folded at 75 UTF-8 bytes, never inside an accented letter or an 
   assert.ok(ics.replace(/\r\n /g, "").includes("SUMMARY:Call block: " + who + "\r\n"));
 });
 
-test("blockValid rejects a day that is not Monday to Friday", () => {
-  assert.equal(BP.blockValid({ ...TUTH, days: ["sa"] }), false);
-  assert.equal(BP.blockValid({ ...TUTH, days: ["xx", "yy"] }), false);
-  assert.equal(BP.blockValid({ ...TUTH, days: ["xx", "tu"] }), true); // one good day is enough
-  assert.equal(BP.blockValid(TUTH), true);
+test("blockValid wants a day that is on, with sane times and a theme", () => {
+  assert.equal(BP.blockValid(row("mo")), true);
+  assert.equal(BP.blockValid(row("mo", { on: false })), false);
+  assert.equal(BP.blockValid(row("mo", { theme: "" })), false);
+  assert.equal(BP.blockValid(row("mo", { start: "9:00" })), false);
+  assert.equal(BP.blockValid(null), false);
 });
 
-test("a tie in the quiz goes to the earlier style: Driver, Connector, Steady, Detail", () => {
-  assert.equal(BP.scoreStyle(["T", "S"]).primary, "S");
-  assert.equal(BP.scoreStyle(["T", "S"]).secondary, "T");
-  assert.equal(BP.scoreStyle(["T", "D"]).primary, "D");
-  assert.equal(BP.scoreStyle(["S", "C", "T", "D"]).primary, "D");
-  assert.equal(BP.scoreStyle(["S", "C", "T", "D"]).secondary, "C");
+// ---------- look back page: every number accepts 0, and guesses never break the math ----------
+function sane(x, path) {
+  if (typeof x === "number") assert.ok(Number.isFinite(x) && x >= 0, path + " is " + x);
+  else if (Array.isArray(x)) x.forEach((v, i) => sane(v, path + "[" + i + "]"));
+  else if (x && typeof x === "object") Object.keys(x).forEach((k) => (k === "v2vGap" ? assert.ok(Number.isFinite(x[k]), path + ".v2vGap") : sane(x[k], path + "." + k))); // v2vGap is a signed gap: short is negative
+}
+
+test("zeros in the look back answers give a sane plan that falls back to 25-5-1", () => {
+  const zeros = { ...SAM, units2026: "0", volume2026: "0", units2025: "0", volume2025: "0", fLeads: "0", fApps: "0", fPre: "0", fFunded: "0", pastClients: "0", hours: "0", aRealtors: "0", bRealtors: "0" };
+  const p = BP.buildPlan(zeros);
+  sane(p, "plan");
+  assert.equal(p.leadsBasis, "2551");
+  assert.equal(p.own, null);
+  assert.equal(p.growthPct, null); // no 2026 income to grow from
+  assert.equal(p.loans, 58); // the goal alone sets the loans
+  assert.deepEqual([p.callsWeek, p.leadsWeek], [29, 6]);
+  const honestZero = BP.buildPlan({ ...SAM, honest_v2v: "0", honest_f2f: "0", honest_bb: "0", honest_social: "0", honest_events: "0" });
+  sane(honestZero, "plan");
+  // a typed 0 for funded loans is the person's own answer: it is not replaced by the 2026 units
+  assert.equal(BP.buildPlan({ ...SAM, fLeads: "240", fFunded: "0" }).leadsBasis, "2551");
+  // a blank funded box still falls back to the 2026 units
+  assert.equal(BP.buildPlan({ ...SAM, fLeads: "240", fFunded: "" }).own.ratePct, 20);
+  // zero leads with funded loans typed is not a rate
+  assert.equal(BP.buildPlan({ ...SAM, fLeads: "0", fFunded: "12" }).leadsBasis, "2551");
+  // a new loan officer with every number zero
+  sane(BP.buildPlan({ ...zeros, tenure: "new" }), "plan");
 });
 
-test("flat style: every count within one answer, and not when one style leads or nothing was answered", () => {
-  const flat = BP.scoreStyle(["D", "C", "S", "T", "D", "C", "S", "T", "D", "C", "S", "T"]);
-  assert.equal(flat.flat, true);
-  assert.equal(flat.mixed, true);
-  assert.equal(BP.scoreStyle(["D", "C", "S", "T", "D", "C", "S", "T", "D", "C", "S"]).flat, true); // 3, 3, 3, 2
-  assert.equal(BP.scoreStyle(["D", "D", "D", "D", "C", "C", "C", "S", "S", "S", "T", "T"]).flat, false); // 4, 3, 3, 2
-  assert.equal(BP.scoreStyle(BPC.SAM.style).flat, false);
-  assert.equal(BP.scoreStyle([]).flat, false);
-  assert.equal(BP.scoreStyle([]).primary, null);
+test("a later funnel stage larger than an earlier one never gives NaN, Infinity or a negative", () => {
+  const cases = [
+    { fLeads: "100", fApps: "300", fPre: "50", fFunded: "40" }, // applications above leads
+    { fLeads: "100", fApps: "50", fPre: "80", fFunded: "40" }, // pre-approvals above applications
+    { fLeads: "100", fApps: "50", fPre: "30", fFunded: "60" }, // funded above pre-approvals
+    { fLeads: "10", fApps: "5", fPre: "4", fFunded: "48" }, // funded above leads
+    { fLeads: "1", fApps: "1", fPre: "1", fFunded: "1" }, // a one in one funnel is a 100% rate
+    { fLeads: "100000", fApps: "9", fPre: "9", fFunded: "1" }, // a tiny rate
+    { fLeads: "-5", fApps: "-1", fPre: "-1", fFunded: "-1" }
+  ];
+  cases.forEach((c, i) => {
+    const p = BP.buildPlan({ ...SAM, ...c });
+    sane(p, "case " + i);
+    sane(BP.buildScorecard(p, WEEK6, BP.demoHistory(p)), "scorecard " + i);
+    assert.ok(p.leadsBasis === "own" || p.leadsBasis === "2551");
+  });
+  assert.equal(BP.buildPlan({ ...SAM, ...cases[3] }).leadsBasis, "2551"); // funded above leads cannot give a rate
+  assert.equal(BP.buildPlan({ ...SAM, ...cases[6] }).leadsBasis, "2551");
+  assert.equal(BP.buildPlan({ ...SAM, ...cases[4] }).own.betterLoans, BP.buildPlan({ ...SAM, ...cases[4] }).loans); // 100% cannot get better
+});
+
+test("the scorecard counts weeks in a row on pace for great calls", () => {
+  const plan = BP.buildPlan(SAM); // 50 great calls a week, 45 is 90%
+  const sc = BP.buildScorecard(plan, WEEK6, BP.demoHistory(plan)); // weeks 1 to 6: 44, 40, 46, 42, 53, 46
+  assert.equal(sc.streak, 2);
+  assert.equal(BP.buildScorecard(plan, { v2v: 50 }, []).streak, 1);
+  assert.equal(BP.buildScorecard(plan, { v2v: 10 }, []).streak, 0);
+  assert.equal(BP.buildScorecard(BP.buildPlan({}), { v2v: 10 }, []).streak, 0); // no commitment, no streak
+  assert.equal(BP.buildScorecard(plan, { v2v: 50 }, [{ v2v: 50 }, { v2v: 50 }, { v2v: 20 }, { v2v: 50 }]).streak, 2);
+});
+
+
+// ---------- review round 3: typed answers, saved answers, calendar, plan text ----------
+const BPK = require("../review/business-plan-638bdc6acda4/plan-look.js");
+const fld = (k, type, o) => ({ k, type, req: true, ...(o || {}) });
+const prob = (f, v, a) => BP.fieldProblem(f, v, a || {});
+
+test("P4: required text needs two letters, not three", () => {
+  assert.equal(prob(fld("managerName", "text"), "Al"), "");
+  assert.equal(prob(fld("answer", "area"), "No"), "");
+  assert.equal(prob(fld("managerName", "text"), "A"), "write a few words");
+  assert.equal(prob(fld("name", "text"), " J "), "write a few words");
+});
+
+test("P6: the income goal tops out at 10,000,000 and commission runs 1 to 500 bps", () => {
+  const goal = fld("incomeGoal", "money");
+  assert.equal(prob(goal, "10,000,000"), "");
+  assert.match(prob(goal, "10,000,001"), /more than the \$10,000,000/);
+  assert.equal(prob(fld("bps", "num"), "1"), "");
+  assert.equal(prob(fld("bps", "num"), "500"), "");
+  assert.match(prob(fld("bps", "num"), "0"), /use bps/);
+  assert.match(prob(fld("bps", "num"), "501"), /use bps, from 1 to 500/);
+});
+
+test("P6: a number field refuses text such as 100abc", () => {
+  const n = fld("pastClients", "num");
+  ["100abc", "abc", "5 6", "1.2.3", "12e", "$5"].forEach((v) => assert.match(prob(n, v), /type a number/, v));
+  ["0", "14", "2.5", "1,000"].forEach((v) => assert.equal(prob(n, v), "", v));
+  assert.equal(prob(n, "-1"), "cannot be negative");
+  assert.match(prob(fld("avgLoan", "money"), "100abc"), /type a number/);
+});
+
+test("P6: a small own rate keeps one decimal in every place it is printed", () => {
+  const rate = (leads, funded) => BP.buildPlan({ ...SAM, fLeads: leads, fFunded: funded }).own.ratePct;
+  assert.equal(rate("200", "1"), 0.5);
+  assert.equal(rate("250", "1"), 0.4);
+  assert.equal(rate("100000", "1"), 0.1); // never shows as 0%
+  assert.equal(rate("100", "1"), 1);
+  assert.equal(rate("240", "48"), 20);
+  assert.equal(rate("1000", "15"), 2); // 1.5% rounds as before above 1%
+});
+
+test("P5: funded typed as 0 gets its own sentence; all zero or missing keeps the old one", () => {
+  const note = (o) => BP.noRateNote({ ...SAM, ...o }, BP.buildPlan({ ...SAM, ...o }));
+  assert.equal(note({ fLeads: "240", fFunded: "0" }), "Your 2026 funded number is 0, so this plan runs on 25-5-1.");
+  assert.equal(note({ fLeads: "0", fFunded: "0" }), "No 2026 leads and funded numbers to work from, so this plan runs on 25-5-1.");
+  assert.match(note({ fLeads: "", fFunded: "" , units2026: ""}), /^No 2026 leads and funded numbers/);
+  assert.equal(note({ fLeads: "240", fFunded: "48" }), ""); // own rate is used, nothing to say
+  assert.equal(BP.noRateNote({ tenure: "new" }, BP.buildPlan({ tenure: "new" })), "");
+});
+
+test("P7: saved answers are cleaned on load", () => {
+  const opts = { sources: BPC.SOURCE_KEYS, blockers: BPC.BLOCKERS.map((b) => b.k) };
+  const c = BP.cleanAnswers({ tenure: "maybe", source: "aliens", blockers: ["empty", "nope", "empty", 7, "files"], name: "Kay" }, opts);
+  assert.equal(c.plain, true);
+  assert.equal("tenure" in c.a, false);
+  assert.equal("source" in c.a, false);
+  assert.deepEqual(c.a.blockers, ["empty", "files"]);
+  assert.equal(c.a.name, "Kay");
+  const ok = BP.cleanAnswers({ tenure: "new", source: "past" }, opts).a;
+  assert.deepEqual([ok.tenure, ok.source, ok.blockers], ["new", "past", []]);
+  [null, "text", 5, [1, 2], undefined].forEach((bad) => {
+    const r = BP.cleanAnswers(bad, opts);
+    assert.equal(r.plain, false);
+    assert.deepEqual(r.a, { blockers: [] });
+  });
+  assert.equal(BP.isPlain({}), true);
+  assert.equal(BP.isPlain([]), false);
+  assert.equal(BP.isPlain(null), false);
+});
+
+test("P8: the calendar event id depends on the weekday only", () => {
+  const rows = (start) => BPC.SAM.blocks.map((b) => ({ ...b, start }));
+  const uids = (start) => BP.blocksIcs(rows(start), "2027-01-04").match(/UID:[^\r]+/g);
+  assert.deepEqual(uids("10:00"), uids("09:30"));
+  assert.deepEqual(uids("10:00"), uids("10:00").map((u, i) => "UID:call-block-" + ["mo", "tu", "we", "th", "fr"][i] + "@business-plan-2027"));
+  assert.deepEqual(BP.blocksIcs(rows("10:00"), "2027-02-01").match(/UID:[^\r]+/g), uids("10:00")); // a later start date keeps the ids too
+});
+
+test("P9: an hour of 24 or more is refused", () => {
+  ["24:00", "25:30", "99:00", "24:59"].forEach((t) => {
+    const day = { day: "mo", on: true, start: t, end: "23:59", theme: "Past clients", other: "" };
+    assert.equal(BP.blockValid(day), false, t + " as a start");
+    assert.equal(BP.blockValid({ ...day, start: "10:00", end: t }), false, t + " as an end");
+    assert.deepEqual(BP.blockProblems([day], ["Past clients"]).filter((x) => x.label === "Monday").map((x) => x.field), ["start"], t + " is named");
+    assert.equal(BP.blocksText([day]).length, 0);
+    assert.equal(BP.blocksIcs([day]).includes("BEGIN:VEVENT"), false);
+  });
+  assert.equal(BP.blockValid({ day: "mo", on: true, start: "00:00", end: "23:59", theme: "Past clients", other: "" }), true);
+});
+
+test("P3: the plan and its text copy hold the look back answers", () => {
+  const h = { esc: (x) => String(x).replace(/</g, "&lt;"), fmt: (n) => String(n), vol: (n) => "$" + n, filled: (v) => String(v == null ? "" : v).trim() !== "", one: (t) => String(t), funnel: () => "240 leads." };
+  const a = { ...BPC.SAM, likedMost: "Helping <b>buyers</b>" };
+  const plan = BP.buildPlan(a), src = BPC.SOURCES.realtors;
+  const html = BPK.lookHtml(a, plan, h);
+  ["Looking back at 2026", "<td>41</td><td>48</td>", "Past clients who came back or referred someone:</b> 14", "Hours a week on revenue generating activity:</b> 12",
+    "Liked least:", "What held me back in 2026:", "What I will do differently:"].forEach((x) => assert.ok(html.includes(x), x));
+  assert.ok(html.includes("Helping &lt;b>buyers"), "typed words are escaped");
+  assert.ok(html.includes('class="sec blk"'), "kept together when printed");
+  const text = BPK.lookText(a, plan, src, h).join("\n");
+  ["Units funded: 2025 41, 2026 48", "Past clients who came back or referred someone: 14", "Hours a week on revenue generating activity: 12", "Liked most: Helping <b>buyers</b>", "Liked least:", "2026 funnel: 240 leads.", "Realtors: 4 A and 9 B today."]
+    .forEach((x) => assert.ok(text.includes(x), x));
+  assert.equal(BPK.lookHtml({ tenure: "new" }, BP.buildPlan({ tenure: "new" }), h), "");
+  assert.deepEqual(BPK.lookText({ tenure: "new" }, BP.buildPlan({ tenure: "new" }), src, h), []);
+  assert.equal(BPK.partnerLine({ aRealtors: "", bRealtors: "" }, src, plan), "");
+  assert.equal(BPK.partnerLine({ aRealtors: "0" }, src, plan), "Realtors: 0 A and 0 B today.");
+  const notes = BPK.notesText(a, h).join("\n");
+  ["Perfect work week:", "Biggest opportunity:", "I will stop:"].forEach((x) => assert.ok(notes.includes(x), x));
+  assert.deepEqual(BPK.notesText({}, h), []);
 });
 
 console.log(tests + " tests passed");
