@@ -22,23 +22,23 @@
   var RAW = [
     ["prospect", "My best way to find new business is to:", ["set a number and call until I hit it", "show up where people gather and talk", "stay in touch with people who already trust me", "pick the best targets and work that list"]],
     ["prospect", "Before a block of prospecting calls, I usually:", ["start dialing right away", "think about who I am excited to reach", "open my usual list and begin the same way", "check my notes on each person first"]],
-    ["prospect", "For someone I want as a referral partner, I first:", ["call and say what I can do for them", "find a way to meet face to face", "ask someone we both know to introduce us", "learn about their business before I reach out"]],
-    ["prospect", "When my call list runs short, I:", ["add fifty names and keep moving", "ask people I meet who else to call", "go back to the people I know best", "rebuild the list around likely referrers"]],
+    ["prospect", "For someone I want to do business with, I first:", ["call and say what I can do for them", "find a way to meet face to face", "ask someone we both know to introduce us", "learn about them before I reach out"]],
+    ["prospect", "When my call list runs short, I:", ["add fifty names and keep moving", "ask people I meet who else to call", "go back to the people I know best", "rebuild the list around my best prospects"]],
 
-    ["talk", "On a first call with a referral source, I mostly:", ["get to what I offer and what I need", "find common ground and enjoy the talk", "listen for what they need before I say much", "explain how I work and what to count on"]],
+    ["talk", "On a first call with someone new, I mostly:", ["get to what I offer and what I need", "find common ground and enjoy the talk", "listen for what they need before I say much", "explain how I work and what to count on"]],
     ["talk", "When it is time to ask for the business, I:", ["ask directly, early in the conversation", "ask once we have built some warmth", "wait for a sign they are ready", "ask after I have covered their questions"]],
     ["talk", "When someone says they already have a lender, I:", ["ask what it would take to earn a shot", "stay friendly and keep the door open", "thank them and stay in touch for later", "ask what matters most to them, then show how I compare"]],
     ["talk", "I feel most like myself on a call when:", ["it is quick and moving toward a decision", "the talk is easy and the laughs come", "the other person is relaxed and at ease", "I know the answer to every question asked"]],
 
-    ["follow", "After a good first conversation, I:", ["set the next step before we hang up", "send a friendly note the same day", "check in again after a few days", "log my notes and send what I promised"]],
+    ["follow", "After a good first conversation, I:", ["set the next step before we hang up", "send a friendly note the same day", "follow up on my usual schedule", "write up my notes and send the details"]],
     ["follow", "My follow up works best when it is:", ["short, direct and on a schedule", "personal and a little fun", "regular and low pressure", "complete and tracked in one place"]],
-    ["follow", "To remember who I owe a call, I:", ["keep a short list of the hottest ones", "follow my gut on who needs to hear from me", "repeat the same routine every week", "keep detailed notes in my system"]],
+    ["follow", "To remember who I owe a call, I:", ["keep a short list of the hottest ones", "think about who I have not talked to lately", "repeat the same routine every week", "look it up in my notes"]],
 
     ["pressure", "When the pipeline gets thin, I first:", ["pick up the phone and push harder", "reach out to more people and lean on friends", "go back to my steady partners and clients", "study where deals stalled and fix that"], null],
-    ["pressure", "When the pressure is on, I:", ["move fast and want answers now", "talk it through with whoever is nearby", "get quiet and keep to myself", "go deep on what is wrong"], "pressure"],
-    ["pressure", "When I miss my numbers for a week, I:", ["push harder the next week", "talk it over with someone", "keep it to myself and carry on", "go back over what went wrong"], "miss"],
+    ["pressure", "When the pressure is on, I:", ["move fast and want answers now", "talk it through with whoever is nearby", "stay calm and work through it quietly", "go deep on what is wrong"], "pressure"],
+    ["pressure", "When I miss my numbers for a week, I:", ["push harder the next week", "talk it over with someone", "stay steady and stick to my routine", "go back over what went wrong"], "miss"],
 
-    ["week", "My calendar for the week looks:", ["packed, and I adjust as I go", "open, so I can go where people are", "about the same every week", "planned by the hour ahead of time"]],
+    ["week", "My calendar for the week looks:", ["packed, and I adjust as I go", "open, so I can go where people are", "about the same every week", "mapped out before the week starts"]],
     ["week", "When a file fire drill hits during call time, I:", ["handle it fast and get back to calling", "get the people involved on the phone and sort it out", "finish what is in front of me first", "decide what is truly urgent before I move"]],
     ["week", "I plan my next week:", ["Monday morning, in a few minutes", "as the week unfolds, around people", "Friday, the same way each time", "ahead of time, in detail"]],
 
@@ -109,7 +109,7 @@
       trips: ["The people you know can get your time before anyone new does.", "Asking can feel awkward, so the ask can wait.", "A sudden change of plan costs you more than it costs others."],
       sell: {
         open: "You open by listening for what the other person needs.",
-        ask: "You wait for a sign they are ready, which can mean the ask never comes.",
+        ask: "You wait for a sign they are ready, which can mean the ask comes late.",
         follow: "You check in on a steady rhythm, and people notice and value it."
       },
       thin: "You go back to the partners and clients who already trust you, which is a good base. Add a set number of new people each week so that base keeps growing.",

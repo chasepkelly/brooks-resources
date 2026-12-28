@@ -29,8 +29,12 @@
   function fmt(x) {
     return String(Math.round(x * 10) / 10).replace(/\.0$/, "");
   }
+  // The word follows the rounded number that is printed, so 1.04 reads "1 great call".
   function pl(x, one, many) {
-    return fmt(x) + " " + (x === 1 ? one : many || one + "s");
+    return fmt(x) + " " + (Math.round(x * 10) / 10 === 1 ? one : many || one + "s");
+  }
+  function first(name) {
+    return String(name == null ? "" : name).trim().split(/\s+/)[0] || "";
   }
   function clean(t, max) {
     var s = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
@@ -101,7 +105,15 @@
       });
     }
 
+    // The write-up follows the person's own answers where an area leans: the conversation parts follow the "talk" area,
+    // the follow up part follows "follow", the thin pipeline part follows "pressure". With no lean the primary is used.
+    var leanOf = {};
+    leans.forEach(function (l) { leanOf[l.area] = l.style; });
+    function sty(area) { return STYLES[leanOf[area] || primary]; }
+    var parts = P ? { open: sty("talk").sell.open, ask: sty("talk").sell.ask, follow: sty("follow").sell.follow, thin: sty("pressure").thin } : null;
+
     return {
+      parts: parts,
       of: QUESTIONS.length, total: total, counts: counts, pct: pct, order: order, kind: kind,
       primary: primary, secondary: secondary, head: head,
       basis: C.BASIS.replace("{n}", total),
@@ -123,12 +135,11 @@
     return WORDS[whole] + (half ? " and a half" : "") + " times as many";
   }
 
-  var STAGES = [["leads", "leads", "lead"], ["apps", "applications", "application"], ["pre", "pre-approvals", "pre-approval"], ["funded", "funded loans", "funded loan"]];
-  var POINTS = {
-    apps: ["That points at the first conversation, not at lead volume.", "What happens in your first conversation that you would change?"],
-    pre: ["That points at what happens right after the application: documents, credit and chasing what is missing.", "What is the first thing you wait on from the borrower?"],
-    funded: ["That points at the middle of the deal: how a pre-approval turns into a contract and a closing.", "Where does a pre-approved file most often stall?"]
-  };
+  // key, plural, singular, and the word used in the question
+  var STAGES = [["leads", "leads", "lead", "lead"], ["apps", "applications", "application", "application"], ["pre", "pre-approvals", "pre-approval", "pre-approval"], ["funded", "funded loans", "funded loan", "closing"]];
+  function art(w) {
+    return (/^[aeiou]/.test(w) ? "an " : "a ") + w;
+  }
   var WHO = { realtors: "realtors", builders: "builders", partners: "partners" };
 
   function insights(a, plan) {
@@ -138,11 +149,11 @@
     var look = !(p.isNew || a.tenure === "new");
 
     // a. what I said I did versus what I just committed to
-    var honest = n(a.honest_v2v), committed = n(a.commit_v2v) + n(a.teamCalls), need = n(p.callsWeek);
+    var honest = Math.round(n(a.honest_v2v) * 10) / 10, committed = n(a.commit_v2v) + n(a.teamCalls), need = n(p.callsWeek);
     if (look && honest > 0 && committed * 2 >= honest * 3) {
       out.push({ k: "gap", title: "What you did and what you committed to",
         text: "In 2026 you made about " + pl(honest, "great call") + " a week. You just committed to " + fmt(committed) + (n(a.teamCalls) > 0 ? ", counting your team's calls" : "") +
-          ". That is " + times(committed / honest) + "." + (need > 0 ? " Your goal needs about " + fmt(need) + " a week." : "") + " " + (style ? STYLES[style].stick : C.STICK_ANY) });
+          "." + (honest >= 5 ? " That is " + times(committed / honest) + "." : "") + (need > 0 ? " Your goal needs about " + fmt(need) + " a week." : "") + " " + (style ? STYLES[style].stick : C.STICK_ANY) });
     }
 
     // b. the biggest drop in the 2026 funnel, by the person's own numbers
@@ -159,10 +170,9 @@
       // whole number math for the cut offs, so 30% is exactly 30%
       if (worst && worst.lost * 10 >= worst.prev * 3) {
         var how = worst.lost * 10 >= worst.prev * 6 ? "most" : worst.lost * 100 >= worst.prev * 45 ? "about half" : "about " + Math.round(worst.loss * 10) + " in 10";
-        var pt = POINTS[worst.to[0]];
         out.push({ k: "funnel", title: "Where your numbers drop",
-          text: "By your own numbers, " + how + " of your " + worst.from[1] + " never became " + (/^[aeiou]/.test(worst.to[2]) ? "an " : "a ") + worst.to[2] + ". " + pt[0] +
-            " Some of these numbers may be guesses, so use this as a place to look, not as a fact. " + pt[1] });
+          text: "By your own numbers, " + how + " of your " + worst.from[1] + " never became " + art(worst.to[2]) + ". Some of these numbers may be guesses, so treat this as a place to look, not a fact. " +
+            "What happens between " + art(worst.from[3]) + " and " + art(worst.to[3]) + " that you would change?" });
       }
     }
 
@@ -199,10 +209,11 @@
 
     // f. their own words next to what the plan says now. The words are quoted, never analyzed.
     var why = has(a.whyShort) ? { label: "What held you back, in your words: ", t: a.whyShort } : has(a.differently) ? { label: "What you said you would do differently: ", t: a.differently } : null;
-    if (look && why && (has(a.trigger) || committed > 0)) {
+    var said = Math.round(committed * 10) / 10 > 0;
+    if (look && why && (has(a.trigger) || said)) {
       out.push({ k: "words", title: "In your own words",
         text: why.label + quote(clean(why.t, 200)) + " What your plan says now: " +
-          (has(a.trigger) ? quote(clean(a.trigger, 160)) + (committed > 0 ? " and " : "") : "") + (committed > 0 ? pl(committed, "great call") + " a week" : "") +
+          (has(a.trigger) ? quote(clean(a.trigger, 160)) + (said ? " and " : "") : "") + (said ? pl(committed, "great call") + " a week" : "") +
           ". Does your plan answer what you wrote, or is something from your own words still missing?" });
     }
 
@@ -216,7 +227,7 @@
   // ---------- plain text copy ----------
   function lines(a, plan) {
     a = a || {};
-    var r = read(a.style), out = ["SALES PERSONALITY", r.head.title + (r.head.text ? " " + r.head.text : "")];
+    var r = read(a.style), out = ["HOW YOU SELL", r.head.title + (r.head.text ? " " + r.head.text : "")];
     function list(title, arr) {
       out.push(title);
       arr.forEach(function (x) { out.push("- " + x); });
@@ -225,22 +236,22 @@
     if (r.pair) out.push(r.pair);
     if (r.flat) out.push(r.flat.text, r.flat.question);
     if (r.style) {
-      var S = r.style;
-      list("What I am great at:", S.great);
-      list("What trips me up:", S.trips);
-      list("How I sell:", ["Open: " + S.sell.open, "Ask: " + S.sell.ask, "Follow up: " + S.sell.follow]);
-      out.push("When the pipeline gets thin: " + S.thin, "One move for this week: " + S.move);
+      list("What you are great at:", r.style.great);
+      list("What trips you up:", r.style.trips);
+      list("In a conversation:", ["How you open: " + r.parts.open, "How you ask for the business: " + r.parts.ask, "How you follow up: " + r.parts.follow]);
+      out.push("When your pipeline gets thin: " + r.parts.thin, "One move for this week: " + r.style.move);
     }
     r.leans.forEach(function (l) { out.push(l.text); });
-    if (r.pressure) out.push("Under pressure: " + r.pressure);
+    if (r.pressure || r.missed) out.push("Under pressure and when you miss:");
+    if (r.pressure) out.push(r.pressure);
     if (r.missed) out.push(r.missed);
     var items = insights(a, plan);
     if (items.length) {
-      out.push("", "WHAT MY ANSWERS SAY TOGETHER");
+      out.push("", "WHAT YOUR ANSWERS SAY TOGETHER");
       items.forEach(function (x) { out.push("- " + x.title + ": " + x.text); });
       out.push(C.INSIGHTS_NOTE);
     }
-    if (r.manager) out.push("", "HOW TO WORK WITH ME", "Praise: " + r.manager.praise, "Push: " + r.manager.push, "Check each week: " + r.manager.check);
+    if (r.manager) out.push("", "HOW TO WORK WITH " + (first(a.name) || "THEM").toUpperCase(), "Your manager and Brooks see this same note.", "Praise: " + r.manager.praise, "Push: " + r.manager.push, "Check each week: " + r.manager.check);
     return out;
   }
 
@@ -256,6 +267,7 @@
     cleanStyle: cleanStyle,
     read: read,
     insights: insights,
-    lines: lines
+    lines: lines,
+    first: first
   };
 });

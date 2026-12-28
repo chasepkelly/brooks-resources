@@ -1,4 +1,4 @@
-/* Business plan test page: the screen markup for the style quiz and the "My sales personality" section.
+/* Business plan test page: the screen markup for the style quiz and the "How you sell" section.
    Every piece of text goes through esc() here, because the answers read back can hold the visitor's own words. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(require("./plan-style.js"));
@@ -29,7 +29,7 @@
     return '<p class="qcount" id="qcount" role="status" aria-live="polite">' + esc(countText(ans)) + "</p>" + BPS.QUESTIONS.map(function (q) {
       var head = q.area !== last ? '<h2 class="area">' + esc(labels[q.area]) + "</h2>" : "";
       last = q.area;
-      return head + '<fieldset class="q" id="q' + q.i + '" tabindex="-1"><legend>' + (q.i + 1) + ". " + esc(q.stem) + "</legend>" + q.answers.map(function (o) {
+      return head + '<fieldset class="q" id="sq' + q.i + '" tabindex="-1"><legend>' + (q.i + 1) + ". " + esc(q.stem) + "</legend>" + q.answers.map(function (o) {
         return '<label class="choice"><input type="radio" name="s' + q.i + '" data-s="' + q.i + '" value="' + o.s + '"' + (ans[q.i] === o.s ? " checked" : "") + "><span>" + esc(o.t) + "</span></label>";
       }).join("") + "</fieldset>";
     }).join("");
@@ -38,7 +38,7 @@
   // Block after block, so a printed page never ends on a heading alone (each .blk is kept together by the print rules).
   function personHtml(a, plan) {
     a = a || {};
-    var r = BPS.read(a.style), S = r.style, out = ['<section class="sec person"><h2>My sales personality</h2>'];
+    var r = BPS.read(a.style), S = r.style, out = ['<section class="sec person"><h2>How you sell</h2>'];
     out.push('<p class="lead"><b>' + esc(r.head.title) + "</b>" + (r.head.text ? " " + esc(r.head.text) : "") + "</p>");
     if (r.kind === "none") return out.join("") + "</section>";
     out.push('<p class="help">' + esc(r.basis) + "</p>");
@@ -48,22 +48,22 @@
     if (r.pair) out.push('<p class="blk">' + esc(r.pair) + "</p>");
     if (r.flat) out.push('<div class="blk"><p>' + esc(r.flat.text) + "</p><p><b>A question to think about:</b> " + esc(r.flat.question) + "</p></div>");
     if (S) {
-      out.push('<div class="two blk"><div><h3>What I am great at</h3>' + list(S.great) + "</div><div><h3>What trips me up</h3>" + list(S.trips) + "</div></div>");
-      out.push('<div class="blk"><h3>How I sell</h3><ul><li><b>How I open:</b> ' + esc(S.sell.open) + "</li><li><b>How I ask for the business:</b> " + esc(S.sell.ask) +
-        "</li><li><b>How I follow up:</b> " + esc(S.sell.follow) + "</li></ul></div>");
-      out.push('<div class="blk"><h3>When the pipeline gets thin</h3><p>' + esc(S.thin) + "</p></div>");
+      out.push('<div class="two blk"><div><h3>What you are great at</h3>' + list(S.great) + "</div><div><h3>What trips you up</h3>" + list(S.trips) + "</div></div>");
+      out.push('<div class="blk"><h3>In a conversation</h3><ul><li><b>How you open:</b> ' + esc(r.parts.open) + "</li><li><b>How you ask for the business:</b> " + esc(r.parts.ask) +
+        "</li><li><b>How you follow up:</b> " + esc(r.parts.follow) + "</li></ul></div>");
+      out.push('<div class="blk"><h3>When your pipeline gets thin</h3><p>' + esc(r.parts.thin) + "</p></div>");
       out.push('<div class="blk"><h3>One move for this week</h3><p>' + esc(S.move) + "</p></div>");
     }
-    if (r.leans.length) out.push('<div class="blk"><h3>Where I lean a different way</h3>' + list(r.leans.map(function (l) { return l.text; })) + "</div>");
-    if (r.pressure || r.missed) out.push('<div class="blk"><h3>Under pressure and when I miss</h3>' + (r.pressure ? "<p>" + esc(r.pressure) + "</p>" : "") + (r.missed ? "<p>" + esc(r.missed) + "</p>" : "") + "</div>");
+    if (r.leans.length) out.push('<div class="blk"><h3>Where you lean a different way</h3>' + list(r.leans.map(function (l) { return l.text; })) + "</div>");
+    if (r.pressure || r.missed) out.push('<div class="blk"><h3>Under pressure and when you miss</h3>' + (r.pressure ? "<p>" + esc(r.pressure) + "</p>" : "") + (r.missed ? "<p>" + esc(r.missed) + "</p>" : "") + "</div>");
     var items = BPS.insights(a, plan);
     if (items.length) {
-      out.push("<h3>What my answers say together</h3>" + items.map(function (x) {
+      out.push("<h3>What your answers say together</h3>" + items.map(function (x) {
         return '<p class="kv blk"><b>' + esc(x.title) + ".</b> " + esc(x.text) + "</p>";
       }).join("") + '<p class="help blk">' + esc(BPS.INSIGHTS_NOTE) + "</p>");
     }
     if (r.manager) {
-      out.push('<div class="coach blk"><h3>How to work with me</h3><p>Your manager and Brooks see this same note. It is for coaching and development only.</p><ul><li><b>How to praise:</b> ' + esc(r.manager.praise) +
+      out.push('<div class="coach blk"><h3>How to work with ' + esc(BPS.first(a.name) || "them") + '</h3><p>Your manager and Brooks see this same note.</p><ul><li><b>How to praise:</b> ' + esc(r.manager.praise) +
         "</li><li><b>How to push:</b> " + esc(r.manager.push) + "</li><li><b>What to check each week:</b> " + esc(r.manager.check) + "</li></ul></div>");
     }
     return out.join("") + "</section>";

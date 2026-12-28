@@ -330,7 +330,7 @@
     })(itemsOf(st));
     if (st.style) {
       var lf = BPSV.left(S.a.style);
-      if (lf.length) out.push({ label: pl(lf.length, "question") + " left to answer, starting with question " + (lf[0] + 1), anchor: "q" + lf[0] });
+      if (lf.length) out.push({ label: pl(lf.length, "question") + " left to answer, starting with question " + (lf[0] + 1), anchor: "sq" + lf[0] });
     }
     if (st.block) {
       if (!(S.a.blockers || []).length) out.push({ label: "Pick at least one thing that gets in your way", anchor: "qb" });

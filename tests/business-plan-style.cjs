@@ -45,7 +45,7 @@ const read = (a) => BPS.read(a);
 // Follow up leans Detail (T, T, C). Pressure leans Driver (D, D, D). Talk and week are ties. Prospecting and coaching are Connector.
 const SAM_STYLE = "CDCC CDCD TTC DDD SCD CCD".replace(/ /g, "").split("");
 const SAM = {
-  source: "realtors", tenure: "full",
+  name: "Sam Carter", source: "realtors", tenure: "full",
   units2026: "48", volume2026: "16.8 million",
   fLeads: "240", fApps: "120", fPre: "84", fFunded: "48",
   honest_v2v: "25", honest_f2f: "2", honest_bb: "1",
@@ -328,6 +328,17 @@ test("rule a, say and do gap: fires at 1.5 times, silent below, wording by ratio
   assert.ok(team.text.includes("committed to 30, counting your team's calls"));
   assert.ok(team.text.includes("one and a half times as many"));
   assert.ok(g("1", "5").text.includes("about 1 great call a week"));
+  // under 5 a week the "times as many" sentence is left out, from 5 it stays
+  assert.ok(!/times as many|twice/.test(g("4", "20").text) && g("4", "20").text.includes("You just committed to 20."));
+  assert.ok(!/times as many|twice/.test(g("4.9", "20").text));
+  assert.ok(g("5", "20").text.includes("four times as many"));
+  // fractional inputs: the word follows the rounded number, a number that rounds to 0 is silent
+  assert.ok(g("1.04", "5").text.includes("about 1 great call a week"), g("1.04", "5").text);
+  assert.ok(!/1 great calls/.test(g("1.04", "5").text));
+  assert.ok(g("1.5", "5").text.includes("about 1.5 great calls a week"));
+  assert.equal(g("0.04", "5"), undefined);
+  assert.equal(g("0.049", "50"), undefined);
+  assert.ok(g("0.05", "50").text.includes("about 0.1 great calls a week") && !/times as many/.test(g("0.05", "50").text));
 });
 
 test("rule a ends with a line for the primary style, or a plain line when there is no lean", () => {
@@ -341,7 +352,17 @@ test("rule b, funnel: names the biggest drop by the person's own numbers", () =>
   const f = (o) => run(with_(Object.assign({ fLeads: "100", fApps: "", fPre: "", fFunded: "" }, o))).find((x) => x.k === "funnel");
   const lead = f({ fApps: "30", fPre: "25", fFunded: "20" });
   assert.ok(lead.text.startsWith("By your own numbers, most of your leads never became an application."));
-  assert.ok(lead.text.includes("That points at the first conversation, not at lead volume."));
+  assert.ok(lead.text.includes("Some of these numbers may be guesses, so treat this as a place to look, not a fact. What happens between a lead and an application that you would change?"));
+  assert.ok(!/points at/.test(lead.text));
+  assert.ok(f({ fApps: "90", fPre: "30", fFunded: "28" }).text.endsWith("What happens between an application and a pre-approval that you would change?"));
+  assert.ok(f({ fApps: "90", fPre: "80", fFunded: "20" }).text.endsWith("What happens between a pre-approval and a closing that you would change?"));
+  assert.ok(f({ fPre: "30" }).text.endsWith("What happens between a lead and a pre-approval that you would change?"));
+  // the "most" cut off is pinned at 60%: 55% and 59% are about half, 60% is most
+  assert.ok(f({ fApps: "45" }).text.includes("about half of your leads"));
+  assert.ok(f({ fApps: "41" }).text.includes("about half of your leads"));
+  assert.ok(f({ fApps: "40" }).text.includes("most of your leads"));
+  assert.ok(f({ fApps: "50" }).text.includes("about half of your leads"));
+  assert.ok(f({ fApps: "56" }).text.includes("about 4 in 10 of your leads"));
   assert.ok(f({ fApps: "55", fPre: "50", fFunded: "40" }).text.includes("about half of your leads never became an application"));
   assert.ok(f({ fApps: "70" }).text.includes("about 3 in 10 of your leads never became an application"));
   assert.equal(f({ fApps: "71" }), undefined); // 29% is not a pattern
@@ -541,7 +562,8 @@ test("quiz markup: 20 fieldsets under 6 area headings in stored order, a live co
   assert.ok(html.includes(">2 of 20 answered<"));
   assert.equal((html.match(/ checked>/g) || []).length, 2);
   assert.ok(html.indexOf("How I prospect") < html.indexOf("How I like to be coached and recognized"));
-  assert.ok(html.indexOf('id="q0"') < html.indexOf('id="q19"'));
+  assert.ok(html.indexOf('id="sq0"') < html.indexOf('id="sq19"'));
+  assert.ok(!/id="q\d/.test(html), "no question id can clash with a step address like #q5");
   assert.deepEqual(BPSV.left(["C", "D"]).slice(0, 3), [2, 3, 4]);
   assert.equal(BPSV.countText(SAM_STYLE), "20 of 20 answered");
   assert.equal(BPSV.countText([]), "0 of 20 answered");
@@ -552,18 +574,19 @@ test("personality markup: order of the blocks, and every piece of the visitor's 
   const a = with_({ whyShort: evil, trigger: "<b>x</b>" });
   const html = BPSV.personHtml(a, BP.buildPlan(a));
   assert.ok(!/<img|<b>x/.test(html), "no element from the visitor's text");
-  assert.ok(html.includes("&lt;img src=x onerror=alert(1)&gt; &quot;quoted&quot; &amp; more") || html.includes("&lt;img src=x onerror=alert(1)&gt;"), "shown as text");
-  const order = ["A mix of Connector and Driver.", "Based on 20 quick answers", "Connector</span>", "The Driver side gives your warmth a point", "What I am great at", "What trips me up", "How I sell", "When the pipeline gets thin",
-    "One move for this week", "Where I lean a different way", "Under pressure and when I miss", "What my answers say together", "This is a read from your own answers", "How to work with me", "How to praise", "How to push", "What to check each week"];
+  assert.ok(html.includes("What held you back, in your words: \u201C&lt;img src=x onerror=alert(1)&gt; &quot;quoted&quot; &amp; more\u201D"), "shown as text, escaped");
+  assert.ok(html.includes("&lt;b&gt;x&lt;/b&gt;"), "the trigger sentence is escaped too");
+  const order = ["A mix of Connector and Driver.", "Based on 20 quick answers", "Connector</span>", "The Driver side gives your warmth a point", "What you are great at", "What trips you up", "In a conversation", "How you open", "How you ask for the business", "How you follow up", "When your pipeline gets thin",
+    "One move for this week", "Where you lean a different way", "Under pressure and when you miss", "What your answers say together", "This is a read from your own answers", "How to work with Sam", "How to praise", "How to push", "What to check each week"];
   let at = -1;
   order.forEach((t) => { const k = html.indexOf(t); assert.ok(k > at, "order: " + t); at = k; });
   assert.ok(html.includes("8 of 20 (40%)") && html.includes("9 of 20 (45%)"), "numbers are written next to each bar");
-  assert.ok(html.includes("Your manager and Brooks see this same note. It is for coaching and development only."));
+  assert.ok(html.includes("Your manager and Brooks see this same note.</p>") && !/development only/.test(html));
   assert.ok(!BAD.test(html.replace(/onerror/g, "")));
   const flat = BPSV.personHtml(with_({ style: ans("D", { 0: "C", 1: "C", 2: "C", 3: "C", 4: "C", 5: "S", 6: "S", 7: "S", 8: "S", 9: "S", 10: "T", 11: "T", 12: "T", 13: "T", 14: "T", 15: "T" }) }), BP.buildPlan(SAM));
-  assert.ok(flat.includes("No strong lean.") && flat.includes("A question to think about:") && !flat.includes("What I am great at") && flat.includes("How to work with me"));
+  assert.ok(flat.includes("No strong lean.") && flat.includes("A question to think about:") && !flat.includes("What you are great at") && flat.includes("How to work with Sam"));
   const none = BPSV.personHtml(with_({ style: [] }), BP.buildPlan(SAM));
-  assert.ok(none.includes("No quiz answers yet.") && !none.includes("How to work with me"));
+  assert.ok(none.includes("No quiz answers yet.") && !none.includes("How to work with"));
   assert.equal(BPSV.personHtml(undefined, undefined).includes("No quiz answers yet."), true);
 });
 
@@ -571,15 +594,15 @@ test("personality markup: order of the blocks, and every piece of the visitor's 
 test("lines: every section of the read for the plain text copy, ending with the note", () => {
   const out = BPS.lines(SAM, BP.buildPlan(SAM));
   const text = out.join("\n");
-  ["SALES PERSONALITY", "A mix of Connector and Driver.", "What I am great at:", "What trips me up:", "How I sell:", "When the pipeline gets thin:", "One move for this week:",
-    "Under pressure: When the pressure is on, you said: \u201CI move fast and want answers now.\u201D", "When you miss your numbers for a week, you said: \u201CI push harder the next week.\u201D",
-    "Overall you lean Connector, but when it comes to follow up you lean Detail.", "WHAT MY ANSWERS SAY TOGETHER", "HOW TO WORK WITH ME", "Praise:", "Push:", "Check each week:"].forEach((t) => assert.ok(text.includes(t), t));
+  ["HOW YOU SELL", "A mix of Connector and Driver.", "What you are great at:", "What trips you up:", "In a conversation:", "How you open: ", "How you ask for the business: ", "How you follow up: ", "When your pipeline gets thin: ", "One move for this week:",
+    "Under pressure and when you miss:\nWhen the pressure is on, you said: \u201CI move fast and want answers now.\u201D", "When you miss your numbers for a week, you said: \u201CI push harder the next week.\u201D",
+    "Overall you lean Connector, but when it comes to follow up you lean Detail.", "WHAT YOUR ANSWERS SAY TOGETHER", "HOW TO WORK WITH SAM\nYour manager and Brooks see this same note.\nPraise:", "Push:", "Check each week:"].forEach((t) => assert.ok(text.includes(t), t));
   assert.equal(out.filter((l) => l === BPS.INSIGHTS_NOTE).length, 1);
-  assert.ok(out.indexOf(BPS.INSIGHTS_NOTE) < out.indexOf("HOW TO WORK WITH ME"));
+  assert.ok(out.indexOf(BPS.INSIGHTS_NOTE) < out.indexOf("HOW TO WORK WITH SAM"));
   assert.ok(BPS.lines(with_({ style: [] }), BP.buildPlan(SAM)).join("\n").includes("No quiz answers yet."));
-  assert.ok(!BPS.lines(with_({ style: [] }), BP.buildPlan(SAM)).includes("HOW TO WORK WITH ME"));
+  assert.ok(!BPS.lines(with_({ style: [] }), BP.buildPlan(SAM)).some((l) => l.startsWith("HOW TO WORK WITH")));
   const flat = BPS.lines(with_({ style: ans("D", { 0: "C", 1: "C", 2: "C", 3: "C", 4: "C", 5: "S", 6: "S", 7: "S", 8: "S", 9: "S", 10: "T", 11: "T", 12: "T", 13: "T", 14: "T", 15: "T" }) }), BP.buildPlan(SAM)).join("\n");
-  assert.ok(flat.includes("No strong lean.") && flat.includes(BPS.FLAT.question) && !flat.includes("What I am great at"));
+  assert.ok(flat.includes("No strong lean.") && flat.includes(BPS.FLAT.question) && !flat.includes("What you are great at"));
   assert.ok(flat.includes("Ask how they like to be recognized."));
 });
 
