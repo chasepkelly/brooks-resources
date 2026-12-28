@@ -491,4 +491,115 @@ test("the scorecard counts weeks in a row on pace for great calls", () => {
   assert.equal(BP.buildScorecard(plan, { v2v: 50 }, [{ v2v: 50 }, { v2v: 50 }, { v2v: 20 }, { v2v: 50 }]).streak, 2);
 });
 
+
+// ---------- review round 3: typed answers, saved answers, calendar, plan text ----------
+const BPK = require("../review/business-plan-638bdc6acda4/plan-look.js");
+const fld = (k, type, o) => ({ k, type, req: true, ...(o || {}) });
+const prob = (f, v, a) => BP.fieldProblem(f, v, a || {});
+
+test("P4: required text needs two letters, not three", () => {
+  assert.equal(prob(fld("managerName", "text"), "Al"), "");
+  assert.equal(prob(fld("answer", "area"), "No"), "");
+  assert.equal(prob(fld("managerName", "text"), "A"), "write a few words");
+  assert.equal(prob(fld("name", "text"), " J "), "write a few words");
+});
+
+test("P6: the income goal tops out at 10,000,000 and commission runs 1 to 500 bps", () => {
+  const goal = fld("incomeGoal", "money");
+  assert.equal(prob(goal, "10,000,000"), "");
+  assert.match(prob(goal, "10,000,001"), /more than the \$10,000,000/);
+  assert.equal(prob(fld("bps", "num"), "1"), "");
+  assert.equal(prob(fld("bps", "num"), "500"), "");
+  assert.match(prob(fld("bps", "num"), "0"), /use bps/);
+  assert.match(prob(fld("bps", "num"), "501"), /use bps, from 1 to 500/);
+});
+
+test("P6: a number field refuses text such as 100abc", () => {
+  const n = fld("pastClients", "num");
+  ["100abc", "abc", "5 6", "1.2.3", "12e", "$5"].forEach((v) => assert.match(prob(n, v), /type a number/, v));
+  ["0", "14", "2.5", "1,000"].forEach((v) => assert.equal(prob(n, v), "", v));
+  assert.equal(prob(n, "-1"), "cannot be negative");
+  assert.match(prob(fld("avgLoan", "money"), "100abc"), /type a number/);
+});
+
+test("P6: a small own rate keeps one decimal in every place it is printed", () => {
+  const rate = (leads, funded) => BP.buildPlan({ ...SAM, fLeads: leads, fFunded: funded }).own.ratePct;
+  assert.equal(rate("200", "1"), 0.5);
+  assert.equal(rate("250", "1"), 0.4);
+  assert.equal(rate("100000", "1"), 0.1); // never shows as 0%
+  assert.equal(rate("100", "1"), 1);
+  assert.equal(rate("240", "48"), 20);
+  assert.equal(rate("1000", "15"), 2); // 1.5% rounds as before above 1%
+});
+
+test("P5: funded typed as 0 gets its own sentence; all zero or missing keeps the old one", () => {
+  const note = (o) => BP.noRateNote({ ...SAM, ...o }, BP.buildPlan({ ...SAM, ...o }));
+  assert.equal(note({ fLeads: "240", fFunded: "0" }), "Your 2026 funded number is 0, so this plan runs on 25-5-1.");
+  assert.equal(note({ fLeads: "0", fFunded: "0" }), "No 2026 leads and funded numbers to work from, so this plan runs on 25-5-1.");
+  assert.match(note({ fLeads: "", fFunded: "" , units2026: ""}), /^No 2026 leads and funded numbers/);
+  assert.equal(note({ fLeads: "240", fFunded: "48" }), ""); // own rate is used, nothing to say
+  assert.equal(BP.noRateNote({ tenure: "new" }, BP.buildPlan({ tenure: "new" })), "");
+});
+
+test("P7: saved answers are cleaned on load", () => {
+  const opts = { sources: BPC.SOURCE_KEYS, blockers: BPC.BLOCKERS.map((b) => b.k) };
+  const c = BP.cleanAnswers({ tenure: "maybe", source: "aliens", blockers: ["empty", "nope", "empty", 7, "files"], name: "Kay" }, opts);
+  assert.equal(c.plain, true);
+  assert.equal("tenure" in c.a, false);
+  assert.equal("source" in c.a, false);
+  assert.deepEqual(c.a.blockers, ["empty", "files"]);
+  assert.equal(c.a.name, "Kay");
+  const ok = BP.cleanAnswers({ tenure: "new", source: "past" }, opts).a;
+  assert.deepEqual([ok.tenure, ok.source, ok.blockers], ["new", "past", []]);
+  [null, "text", 5, [1, 2], undefined].forEach((bad) => {
+    const r = BP.cleanAnswers(bad, opts);
+    assert.equal(r.plain, false);
+    assert.deepEqual(r.a, { blockers: [] });
+  });
+  assert.equal(BP.isPlain({}), true);
+  assert.equal(BP.isPlain([]), false);
+  assert.equal(BP.isPlain(null), false);
+});
+
+test("P8: the calendar event id depends on the weekday only", () => {
+  const rows = (start) => BPC.SAM.blocks.map((b) => ({ ...b, start }));
+  const uids = (start) => BP.blocksIcs(rows(start), "2027-01-04").match(/UID:[^\r]+/g);
+  assert.deepEqual(uids("10:00"), uids("09:30"));
+  assert.deepEqual(uids("10:00"), uids("10:00").map((u, i) => "UID:call-block-" + ["mo", "tu", "we", "th", "fr"][i] + "@business-plan-2027"));
+  assert.deepEqual(BP.blocksIcs(rows("10:00"), "2027-02-01").match(/UID:[^\r]+/g), uids("10:00")); // a later start date keeps the ids too
+});
+
+test("P9: an hour of 24 or more is refused", () => {
+  ["24:00", "25:30", "99:00", "24:59"].forEach((t) => {
+    const day = { day: "mo", on: true, start: t, end: "23:59", theme: "Past clients", other: "" };
+    assert.equal(BP.blockValid(day), false, t + " as a start");
+    assert.equal(BP.blockValid({ ...day, start: "10:00", end: t }), false, t + " as an end");
+    assert.deepEqual(BP.blockProblems([day], ["Past clients"]).filter((x) => x.label === "Monday").map((x) => x.field), ["start"], t + " is named");
+    assert.equal(BP.blocksText([day]).length, 0);
+    assert.equal(BP.blocksIcs([day]).includes("BEGIN:VEVENT"), false);
+  });
+  assert.equal(BP.blockValid({ day: "mo", on: true, start: "00:00", end: "23:59", theme: "Past clients", other: "" }), true);
+});
+
+test("P3: the plan and its text copy hold the look back answers", () => {
+  const h = { esc: (x) => String(x).replace(/</g, "&lt;"), fmt: (n) => String(n), vol: (n) => "$" + n, filled: (v) => String(v == null ? "" : v).trim() !== "", one: (t) => String(t), funnel: () => "240 leads." };
+  const a = { ...BPC.SAM, likedMost: "Helping <b>buyers</b>" };
+  const plan = BP.buildPlan(a), src = BPC.SOURCES.realtors;
+  const html = BPK.lookHtml(a, plan, h);
+  ["Looking back at 2026", "<td>41</td><td>48</td>", "Past clients who came back or referred someone:</b> 14", "Hours a week on revenue generating activity:</b> 12",
+    "Liked least:", "What held me back in 2026:", "What I will do differently:"].forEach((x) => assert.ok(html.includes(x), x));
+  assert.ok(html.includes("Helping &lt;b>buyers"), "typed words are escaped");
+  assert.ok(html.includes('class="sec blk"'), "kept together when printed");
+  const text = BPK.lookText(a, plan, src, h).join("\n");
+  ["Units funded: 2025 41, 2026 48", "Past clients who came back or referred someone: 14", "Hours a week on revenue generating activity: 12", "Liked most: Helping <b>buyers</b>", "Liked least:", "2026 funnel: 240 leads.", "Realtors: 4 A and 9 B today."]
+    .forEach((x) => assert.ok(text.includes(x), x));
+  assert.equal(BPK.lookHtml({ tenure: "new" }, BP.buildPlan({ tenure: "new" }), h), "");
+  assert.deepEqual(BPK.lookText({ tenure: "new" }, BP.buildPlan({ tenure: "new" }), src, h), []);
+  assert.equal(BPK.partnerLine({ aRealtors: "", bRealtors: "" }, src, plan), "");
+  assert.equal(BPK.partnerLine({ aRealtors: "0" }, src, plan), "Realtors: 0 A and 0 B today.");
+  const notes = BPK.notesText(a, h).join("\n");
+  ["Perfect work week:", "Biggest opportunity:", "I will stop:"].forEach((x) => assert.ok(notes.includes(x), x));
+  assert.deepEqual(BPK.notesText({}, h), []);
+});
+
 console.log(tests + " tests passed");

@@ -78,7 +78,7 @@
       own = {
         leads: leads,
         funded: funded,
-        ratePct: Math.round(rate * 100),
+        ratePct: rate < 0.01 ? Math.max(0.1, Math.round(rate * 1000) / 10) : Math.round(rate * 100), // a small own rate keeps one decimal, so 0.5% is not shown as 0%
         leadsNeeded: leadsNeeded,
         betterPct: Math.round(betterRate * 1000) / 10, // one decimal, so 22.5% is not shown as 23%
         betterLoans: betterLoans,
@@ -256,6 +256,7 @@
   // ---------- call blocks: one row per weekday ----------
   // A row is { day: "mo", on: true, start: "10:00", end: "12:00", theme: "A Realtors", other: "" }. Times are 24 hour "HH:MM".
   // theme is one of themeChoices(), or "other" with the words typed in `other`.
+  var MAX_GOAL = 1e7, MIN_BPS = 1, MAX_BPS = 500, MIN_TEXT = 2; // limits on typed answers
   var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
   var DEFAULT_START = "10:00";
   var DEFAULT_END = "12:00";
@@ -382,7 +383,7 @@
       var date = new Date(start + offset * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
       out.push(
         "BEGIN:VEVENT",
-        "UID:call-block-" + r.day + "-" + date + "-" + r.start.replace(":", "") + "@business-plan-2027",
+        "UID:call-block-" + r.day + "@business-plan-2027", // the weekday only, so importing again after a time change replaces the event
         "DTSTAMP:" + now,
         "DTSTART:" + date + "T" + r.start.replace(":", "") + "00",
         "DTEND:" + date + "T" + r.end.replace(":", "") + "00",
@@ -395,7 +396,63 @@
     return out.map(icsFold).join("\r\n") + "\r\n";
   }
 
+  // ---------- checking typed answers and saved answers ----------
+  function isPlain(x) {
+    return Object.prototype.toString.call(x) === "[object Object]";
+  }
+  function isFilled(v) {
+    return String(v == null ? "" : v).trim() !== "";
+  }
+
+  // Why a typed answer is refused, or "" when it is fine. f is a field ({ k, type, req, ph, zeroOk }), a is all the answers.
+  function fieldProblem(f, v, a) {
+    a = a || {};
+    var s = String(v).trim(), m = f.type === "money" ? money(v) : 0;
+    var isZero = /^\$?\s*0+(\.0+)?$/.test(s);
+    var eg = f.ph || "350000"; // money boxes use the phone's number pad, so every example is digits only
+    if (f.type === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) return "that does not look like an email address";
+    if (f.type === "money" && !(m > 0) && !(f.zeroOk && isZero)) return "type a number, like " + eg;
+    if (f.k === "avgLoan" && m > 0 && m < 20000) return "That looks low for an average loan. Type the full amount, like 350000.";
+    if (f.type === "money" && m > 0 && m < 1000) return "that looks too small. Type the full dollar amount, like " + eg;
+    if (f.k === "incomeGoal" && m > MAX_GOAL) return "that is more than the $10,000,000 this tool takes. Check the number";
+    if (f.type === "money" && m > 1e9) return "that looks too big. Check the number";
+    if (f.type === "num") {
+      var n = Number(s.replace(/,/g, ""));
+      if (!isFinite(n)) return "type a number, like 5"; // "100abc" is text, not a number
+      if (n < 0) return "cannot be negative";
+    }
+    if (f.type === "date" && !(s >= "2026-12-01" && s <= "2028-12-31")) return "pick a date from December 2026 through 2028";
+    if (f.k === "bps" && (num(v) < MIN_BPS || num(v) > MAX_BPS)) return "use bps, from " + MIN_BPS + " to " + MAX_BPS + ". 100 bps is 1%";
+    if (f.k === "fFunded" && isFilled(a.fLeads) && num(v) > num(a.fLeads)) return "cannot be more than your leads";
+    if (f.req && (f.type === "text" || f.type === "area") && s.length < MIN_TEXT) return "write a few words";
+    return "";
+  }
+
+  // Saved answers, made safe to use: a tenure or source that is not one of the options counts as unanswered,
+  // and blockers that are not real keys are dropped. plain is false when the saved answers were not an object at all.
+  function cleanAnswers(a, opts) {
+    var plain = isPlain(a), out = plain ? Object.assign({}, a) : {};
+    if (["full", "new"].indexOf(out.tenure) < 0) delete out.tenure;
+    if (opts.sources.indexOf(out.source) < 0) delete out.source;
+    out.blockers = (Array.isArray(out.blockers) ? out.blockers : []).filter(function (k, i, all) {
+      return opts.blockers.indexOf(k) >= 0 && all.indexOf(k) === i;
+    });
+    return { a: out, plain: plain };
+  }
+
+  // The sentence under the funnel when the plan could not use the person's own rate.
+  function noRateNote(a, plan) {
+    a = a || {};
+    if (!plan || plan.isNew || plan.leadsBasis === "own") return "";
+    if (num(a.fLeads) > 0 && isFilled(a.fFunded) && num(a.fFunded) === 0) return "Your 2026 funded number is 0, so this plan runs on 25-5-1.";
+    return "No 2026 leads and funded numbers to work from, so this plan runs on 25-5-1.";
+  }
+
   return {
+    isPlain: isPlain,
+    fieldProblem: fieldProblem,
+    cleanAnswers: cleanAnswers,
+    noRateNote: noRateNote,
     WEEKS: WEEKS,
     ACTS: ACTS,
     num: num,

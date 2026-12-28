@@ -17,6 +17,7 @@
 <script src="plan-style-content.js?v=3"></script>
 <script src="plan-style.js?v=3"></script>
 <script src="plan-style-view.js?v=3"></script>
+<script src="plan-look.js?v=3"></script>
 <script>
 (function () {
   "use strict";
@@ -26,6 +27,7 @@
   var GREAT_CALL = "What counts as a great call: " + C.GREAT_CALL_TAIL;
   var REVIEW = /(?:^|[?&])review=1(?:&|$)/.test(location.search); // the fill shortcut is for reviewers only
   var app = document.getElementById("app");
+  try { history.scrollRestoration = "manual"; } catch (e) {} // Back must open a page at its top, not where the browser last scrolled it
   var BACKUP = KEY + "-backup", BROOKS_EMAIL = "brooks@planethomelending.com"; // Brooks's address is already public on this site
   function fresh() { return { a: {}, styleV: BPS.VERSION, step: 0, started: false, done: false, sample: false, entry: {}, sent: false, demo: false }; }
   // Saved answers are never thrown away. If they cannot be read or shown, a copy is kept under BACKUP first.
@@ -35,7 +37,10 @@
     raw = localStorage.getItem(KEY);
     try {
       var saved = JSON.parse(raw || "null");
-      if (saved && typeof saved === "object" && saved.a) { styleFrom = saved.styleV; S = Object.assign(S, saved); }
+      if (saved && typeof saved === "object") {
+        if (BP.isPlain(saved.a)) { styleFrom = saved.styleV; S = Object.assign(S, saved); }
+        else backupRaw(raw); // the answers are not an object: keep a copy before the reset below
+      }
     } catch (e) { backupRaw(raw); }
   } catch (e) {}
   // Private browsing can refuse to save. Find out up front so the page can say so instead of promising it.
@@ -122,7 +127,7 @@
         F("bRealtors", "B " + s.partners, { type: "num" })
       ]));
     }
-    out.push(G("An honest average week in 2026", acts("honest_", "Honest week"), { help: "What you really did, not what you meant to do. Your best guess is fine." }),
+    out.push(G("An honest average week in 2026", acts("honest_", "Honest week"), { help: "What you really did, not what you meant to do. Your best guess is fine. Voice to Voice means great calls: talking real estate, asking for business, or getting a lead." }),
       G("And in 2025", [
         F("units2025", "Units", { type: "num", echoPad: true, short: "Units funded in 2025" }),
         F("volume2025", "Volume", { type: "money", zeroOk: true, ph: "13900000", short: "Volume funded in 2025" })
@@ -174,12 +179,12 @@
   }
 
   var STEPS = [
-    { id: "about", title: "About you", intro: "These are the questions a loan officer will see. In this test nothing you type is shared or sent.", items: aboutItems },
+    { id: "about", title: "About you", intro: "Nothing is sent from this page. At the end you save your plan and email it to your manager and Brooks yourself.", items: aboutItems },
     { id: "back", title: "Looking back at 2026", items: lookBackItems },
     { id: "want", title: "What you want in 2027", intro: "Your manager and Brooks see your income goal and commission on your plan.", items: wantItems },
     { id: "do", title: "What you are willing to do", items: doItems },
-    { id: "style", title: "How you sell", style: true, intro: "Twenty quick ones. No right answers. Pick the one most like you on a normal day, not the one you wish were true." },
-    { id: "gets", title: "What gets in your way", block: true, intro: "Last page. Be honest here. This is the part your manager can help with." }
+    { id: "style", title: "How you sell", style: true, intro: "Twenty quick ones. No right answers. Pick the one most like you on a normal day, not the one you wish were true. Your manager and Brooks see this read on your plan." },
+    { id: "gets", title: "What gets in your way", block: true, intro: "Last page. Be honest here. This is the part your manager can help with. Your manager and Brooks see what you pick." }
   ];
   function itemsOf(st) { return st.items ? st.items() : []; }
   // Someone new to the business skips "Looking back at 2026".
@@ -189,13 +194,12 @@
 
   // Saved answers from an older copy of this page can be out of range. Clamp them instead of crashing.
   S.step = Math.min(Math.max(0, S.step | 0), STEPS.length - 1);
-  if (!S.a || typeof S.a !== "object") S.a = {};
+  S.a = BP.cleanAnswers(S.a, { sources: C.SOURCE_KEYS, blockers: BLOCKERS.map(function (b) { return b.k; }) }).a; // a value that is not one of the options counts as unanswered
   if (!S.entry || typeof S.entry !== "object") S.entry = {};
   // Answers from the 12 question quiz mean nothing now: keep a copy, clear them, and the person lands on the quiz step with everything else kept.
   if (styleFrom !== BPS.VERSION && Array.isArray(S.a.style) && S.a.style.length) backupRaw(raw);
   S.a.style = BPS.cleanStyle(S.a.style, styleFrom);
   S.styleV = BPS.VERSION;
-  if (!Array.isArray(S.a.blockers)) S.a.blockers = [];
   function normBlocks() { S.a.blocks = BP.normBlocks(S.a.blocks); }
   normBlocks();
 
@@ -263,7 +267,7 @@
       var id = "f_bk" + i, at = ' data-bk="' + i + '" data-bf="';
       function tm(f, lab) { return '<div class="f"><label for="' + id + "_" + f + '">' + lab + '</label><input type="time" enterkeyhint="next" id="' + id + "_" + f + '"' + at + f + '" value="' + esc(b[f]) + '"></div>'; }
       return '<fieldset class="q" id="bk' + i + '"><legend>' + BP.DAY_NAMES[b.day] + '</legend><label class="check"><input type="checkbox" role="switch" id="' + id + "_on" + '"' + at + 'on"' + (b.on ? " checked" : "") +
-        '><span>I make calls this day</span></label><div data-rest="' + i + '"' + (b.on ? "" : " hidden") + '><div class="row">' + tm("start", "From") + tm("end", "To") + '</div><div class="f"><label for="' + id + '_theme">Theme</label><select id="' + id + '_theme"' + at + 'theme"><option value="">Pick a theme</option>' +
+        '><span>I make calls this day</span></label><div data-rest="' + i + '"' + (b.on ? "" : " hidden") + '><div class="row">' + tm("start", "From") + tm("end", "To") + '</div><div class="f gap"><label for="' + id + '_theme">Theme</label><select id="' + id + '_theme"' + at + 'theme"><option value="">Pick a theme</option>' +
         ch.map(function (c) { return '<option value="' + esc(c) + '"' + (b.theme === c ? " selected" : "") + ">" + (c === "other" ? "Something else" : esc(c)) + "</option>"; }).join("") + '</select></div><div class="f" data-other="' + i + '"' + (b.theme === "other" ? "" : " hidden") +
         '><label for="' + id + '_other">What are these calls for?</label><input type="text" enterkeyhint="next" id="' + id + '_other"' + at + 'other" placeholder="' + esc(srcOf(S.a).who) + '" value="' + esc(b.other) + '"></div></div></fieldset>';
     }).join("");
@@ -295,23 +299,7 @@
     }
   };
 
-  function why(f, v) {
-    var s = String(v).trim(), m = f.type === "money" ? BP.money(v) : 0;
-    var isZero = /^\$?\s*0+(\.0+)?$/.test(s);
-    var leadsTyped = filled(S.a.fLeads);
-    var eg = f.ph || "350000"; // money boxes use the phone's number pad, so every example is digits only
-    if (f.type === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) return "that does not look like an email address";
-    if (f.type === "money" && !(m > 0) && !(f.zeroOk && isZero)) return "type a number, like " + eg;
-    if (f.k === "avgLoan" && m > 0 && m < 20000) return "That looks low for an average loan. Type the full amount, like 350000.";
-    if (f.type === "money" && m > 0 && m < 1000) return "that looks too small. Type the full dollar amount, like " + eg;
-    if (f.type === "money" && m > 1e9) return "that looks too big. Check the number";
-    if (f.type === "num" && Number(v) < 0) return "cannot be negative";
-    if (f.type === "date" && !(s >= "2026-12-01" && s <= "2028-12-31")) return "pick a date from December 2026 through 2028";
-    if (f.k === "bps" && (BP.num(v) < 10 || BP.num(v) > 400)) return "use bps. 100 bps is 1%";
-    if (f.k === "fFunded" && leadsTyped && BP.num(v) > BP.num(S.a.fLeads)) return "cannot be more than your leads";
-    if (f.req && (f.type === "text" || f.type === "area") && s.length < (f.k === "name" ? 2 : 3)) return "write a few words";
-    return "";
-  }
+  function why(f, v) { return BP.fieldProblem(f, v, S.a); }
   function missing(si) {
     var st = STEPS[si == null ? S.step : si], out = [];
     function chk(f) {
@@ -365,7 +353,7 @@
   // ---------- views ----------
   function introView() {
     app.innerHTML = '<div class="eyebrow">For loan officers who opt in</div><h1>Build your 2027 business plan</h1>' +
-      '<p class="lead">About 15 to 20 minutes. You answer the questions. The tool does the math and hands you a simple plan you can save and print, with the weekly numbers it takes to hit your goal.</p>' +
+      '<p class="lead">About 25 minutes, or about 15 if you are new. Have your 2026 units, volume and lead numbers handy. You answer the questions. The tool does the math and hands you a simple plan you can save and print, with the weekly numbers it takes to hit your goal.</p>' +
       '<div class="btns"><button class="btn primary" data-act="start">Start my plan</button><button class="btn" data-act="example">See a finished example first</button></div>' +
       '<p class="help">The example is Sam Carter, a made-up loan officer.</p>' +
       '<div class="note"><strong>Who sees what</strong><ul><li>Your plan: you, your manager and Brooks see the whole plan. That includes your income goal, your commission and the \u201CHow you sell\u201D read.</li>' +
@@ -406,6 +394,7 @@
       .map(function (x) { return fmt(BP.num(x[0])) + " " + x[1]; });
     return parts.length ? parts.join(", ") + "." : "";
   }
+  var KH = { esc: esc, fmt: fmt, vol: vol, filled: filled, one: oneLine, funnel: funnelLine }; // helpers for plan-look.js
   function oneLine(t) { return String(t == null ? "" : t).replace(/\s*\n+\s*/g, " ").trim(); }
   // "Top priority" in plain words. A part that was left blank is left out, never printed as an empty "Done when:".
   function prText(a, i) {
@@ -454,7 +443,7 @@
       (own
         ? "<p><b>" + n + "'s own numbers:</b> " + fmt(own.funded) + " funded from " + fmt(own.leads) + " leads in 2026 (" + own.ratePct + "%). This plan uses that rate instead of 5 " + L + " per closing, so " + pl(p.loans, "loan") + " takes " + fmt(own.leadsNeeded) + " " + L + ".</p>" +
           (own.extraLoans > 0 ? "<p><b>Convert better:</b> at " + own.betterPct + "%, the same " + fmt(own.leadsNeeded) + " " + L + " is " + pl(own.betterLoans, "loan") + ". That is " + pl(own.extraLoans, "more loan") + " and about " + usd(own.extraIncome) + " more income with no extra leads.</p>" : "")
-        : p.isNew ? "" : '<p class="help">No 2026 leads and funded numbers to work from, so this plan runs on 25-5-1.</p>') + "</section>";
+        : p.isNew ? "" : '<p class="help">' + BP.noRateNote(a, p) + "</p>") + "</section>";
 
     var f90 = p.first90, r90 = f90.rows;
     var first90 = !p.isNew ? "" : '<section class="sec"><h2>My first 90 days</h2><p>' + f90.weeks + " weeks at my commitments: " + fmt(f90.calls) + " great calls, " + fmt(r90[1].week) + " Face to Face, " + fmt(r90[2].week) +
@@ -476,9 +465,8 @@
     var pr = answered.map(function (i) { return "<li>" + prLine(i) + "</li>"; }).join("");
     var top3 = "<section class=\"sec\"><h2>" + (answered.length === 1 ? "My top priority" : "My top 3 for a successful year") + "</h2>" + (pr ? "<ol>" + pr + "</ol>" : '<p class="help">Not answered.</p>') + "</section>";
 
-    var rest = '<section class="sec">' + kv("My perfect work week", a.perfectWeek) + kv("Biggest opportunity", a.opportunity) + kv("I will stop", a.stopDoing) +
-      (p.isNew ? "" : kv("What held me back in 2026", a.whyShort) + kv("What I will do differently", a.differently)) + kv("Support I need", a.support) +
-      (s.ab && !p.isNew && (filled(a.aRealtors) || filled(a.bRealtors)) ? '<p class="kv"><b>' + s.partners + ":</b> " + esc(a.aRealtors || 0) + " A and " + esc(a.bRealtors || 0) + " B today.</p>" : "") + "</section>";
+    var rest = '<section class="sec">' + kv("My perfect work week", a.perfectWeek) + kv("Biggest opportunity", a.opportunity) + kv("I will stop", a.stopDoing) + kv("Support I need", a.support) +
+      (BPK.partnerLine(a, s, p) ? '<p class="kv">' + esc(BPK.partnerLine(a, s, p)) + "</p>" : "") + "</section>";
 
     var chosen = BLOCKERS.filter(function (b) { return (a.blockers || []).indexOf(b.k) >= 0; });
     var gets = '<section class="sec"><h2>What gets in my way</h2>' + (chosen.length ? "<ul>" + chosen.map(function (b) {
@@ -487,12 +475,8 @@
       (a.blockerOwn ? "<p>In " + n + "'s words: \u201C" + esc(a.blockerOwn) + "\u201D</p>" : "") + "</section>";
     var person = BPSV.personHtml(a, p);
 
-    var more = p.isNew ? "" : '<details class="noprint"><summary>The rest of my answers</summary><div style="padding-top:10px">' +
-      kv("Past clients who came back or referred", a.pastClients) + kv("Hours a week on revenue generating activity", a.hours) + kv("Lead sources that worked best", a.leadSources) +
-      kv("Liked most", a.likedMost) + kv("Liked least", a.likedLeast) + "</div></details>";
-
     return '<div class="doc"><div class="dochead"><div><div class="eyebrow">2027 Business Plan</div><h1>' + esc(a.name) + '</h1><p class="who">' + esc(a.workEmail) + '</p></div><div class="meta">Manager: ' + esc(a.managerName) +
-      "</div></div>" + monday + goal + takes + first90 + table + nn + top3 + rest + gets + person + more + "</div>";
+      "</div></div>" + monday + goal + BPK.lookHtml(a, p, KH) + takes + first90 + table + nn + top3 + rest + gets + person + "</div>";
   }
   // The text copy holds the same plan as the page, income goal included, ready to paste into an email.
   function planText(a) {
@@ -509,6 +493,7 @@
       "WHAT IT TAKES (25-5-1)", GREAT_CALL, p.callsWeek + " great calls a week (" + p.callsDay + " a day), " + p.leadsWeek + " " + L + " a week, " + fmt(p.perWeek) + " closings a week");
     if (p.leadsBasis === "own") out.push("This uses my own 2026 rate (" + p.own.ratePct + "%) instead of 5 " + L + " per closing.");
     if (p.isNew) out.push("", "MY FIRST 90 DAYS", p.first90.weeks + " weeks at my commitments: " + fmt(p.first90.calls) + " great calls, about " + fmt(p.first90.leads) + " " + L + ". Judge the first two months on activity, not on funded loans.");
+    BPK.lookText(a, p, srcOf(a), KH).forEach(function (l) { out.push(l); });
     out.push("", "WEEKLY COMMITMENTS");
     p.rows.forEach(function (r) { out.push(r.label + ": " + fmt(r.week) + " a week" + (p.isNew ? "" : " (2026 honest week: " + r.honest + ")")); });
     if (p.teamCalls > 0) out.push("Team calls: " + fmt(p.teamCalls) + " a week");
@@ -517,6 +502,7 @@
     var ans = [1, 2, 3].filter(function (i) { return a["p" + i + "_what"]; });
     out.push("", ans.length === 1 ? "TOP PRIORITY" : "TOP 3");
     ans.forEach(function (i) { out.push(i + ". " + prText(a, i)); });
+    BPK.notesText(a, KH).forEach(function (l) { out.push(l); });
     out.push("", "SUPPORT I NEED", a.support || "", "", "WHAT GETS IN MY WAY");
     BLOCKERS.filter(function (b) { return (a.blockers || []).indexOf(b.k) >= 0; }).forEach(function (b) {
       out.push("- " + b.text + "." + (a["bfix_" + b.k] ? " When this happens, I will: " + oneLine(a["bfix_" + b.k]) : ""));
@@ -580,7 +566,7 @@
       '<p class="pbl"><span>Loans funded this year</span><b>' + of(sc.funded.ytd, p.loans) + "</b></p>" + bar(sc.funded.ytd, p.loans, sc.funded.pace, of(sc.funded.ytd, p.loans) + " loans funded") +
       '<p class="help">The line is where you should be by week ' + sc.weekNum + ": " + fmt(sc.funded.pace) + " " + (sc.funded.pace === 1 ? "loan" : "loans") + ".</p>" +
       '<p class="pbl"><span>Great calls this week</span><b>' + of(gc.week, gc.target) + "</b></p>" + bar(gc.week, gc.target, null, of(gc.week, gc.target) + " great calls this week") +
-      '<p class="kv" style="margin-top:12px"><b>Streak:</b> ' + (sc.streak ? "On pace " + pl(sc.streak, "week") + " in a row" : "Not on pace yet. A week counts at 90% of its great calls.") + "</p>";
+      '<p class="kv" style="margin-top:12px"><b>Streak:</b> ' + (sc.streak ? "On pace " + pl(sc.streak, "week") + " in a row (90% or more of the calls you committed to)" : "Not on pace yet. A week counts at 90% of its great calls.") + "</p>";
     var top3 = [1, 2, 3].map(function (i) { return a["p" + i + "_what"] ? sentence(a["p" + i + "_what"]).replace(/\.$/, "") + (a["p" + i + "_by"] ? " by " + niceDate(a["p" + i + "_by"]).replace(/, \d{4}$/, "") : "") + "." : ""; }).filter(Boolean).join(" ");
     app.innerHTML = '<div class="eyebrow">Preview. Coming with the full tool</div><h1>The scorecard email</h1>' +
       "<p>This goes to " + esc(n) + ", " + esc(mgr) + " and Brooks. In this test it only shows here.</p>" +
@@ -773,7 +759,7 @@
     send: function () {
       var need = [["v2v", "Voice to Voice"], ["f2f", "Face to Face"], ["bb", "Break Breads"], ["social", "Social Posts"], ["events", "Events attended"], ["leads", cap(srcOf(usingSam() ? SAM : S.a).leads)], ["pulls", "Credit pulls"], ["funded", "Loans funded"], ["win", "Your win"], ["question", "Your question"], ["struggle", "Your struggle"]];
       var list = need.filter(function (x) { return !filled(S.entry[x[0]]); }).map(function (x) { return { label: x[1], anchor: "e_" + x[0] }; });
-      need.slice(0, 8).forEach(function (x) { if (Number(S.entry[x[0]]) < 0) list.push({ label: x[1], anchor: "e_" + x[0], why: "cannot be negative" }); });
+      need.slice(0, 8).forEach(function (x) { if (filled(S.entry[x[0]]) && !(Number(S.entry[x[0]]) >= 0)) list.push({ label: x[1], anchor: "e_" + x[0], why: "type a number, zero or more" }); });
       showMissing(list);
       if (list.length) return;
       S.sent = true; go("#scorecard");
