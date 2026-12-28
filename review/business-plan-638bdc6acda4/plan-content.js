@@ -7,11 +7,11 @@
 
   // Where most of a loan officer's loans come from. It sets the wording of the questions and the plan.
   var SOURCES = {
-    realtors: { choice: "Realtors", partners: "Realtors", leads: "referred leads", names: "The first 10 realtors you will call", who: "realtors", ab: true },
-    builders: { choice: "Builders", partners: "Builders", leads: "referred leads", names: "The first 10 builders or site agents you will call", who: "builders", ab: true },
-    past: { choice: "Past clients and people I know", partners: "Past clients", leads: "leads", names: "The first 10 past clients or people you know you will call", who: "past clients", ab: false },
-    online: { choice: "Online or bought leads", partners: "Leads", leads: "leads", names: "The first 10 leads or partners you will call", who: "online leads", ab: false },
-    partners: { choice: "Other partners (financial planners, CPAs, attorneys)", partners: "Partners", leads: "referred leads", names: "The first 10 partners you will call", who: "partners", ab: true }
+    realtors: { choice: "Realtors", partners: "Realtors", leads: "referred leads", who: "realtors", ab: true },
+    builders: { choice: "Builders", partners: "Builders", leads: "referred leads", who: "builders", ab: true },
+    past: { choice: "Past clients and people I know", partners: "Past clients", leads: "leads", who: "past clients", ab: false },
+    online: { choice: "Online or bought leads", partners: "Leads", leads: "leads", who: "online leads", ab: false },
+    partners: { choice: "Other partners (financial planners, CPAs, attorneys)", partners: "Partners", leads: "referred leads", who: "partners", ab: true }
   };
   var SOURCE_KEYS = ["realtors", "builders", "past", "online", "partners"];
 
@@ -86,7 +86,7 @@
   ];
 
   var SAM = {
-    name: "Sam Carter", managerName: "Pat Morgan", managerEmail: "pat.morgan@example.com", optIn: true,
+    name: "Sam Carter", workEmail: "sam.carter@example.com", managerName: "Pat Morgan", managerEmail: "pat.morgan@example.com", optIn: true,
     source: "realtors", tenure: "full",
     units2026: "48", volume2026: "16.8 million", units2025: "41", volume2025: "13.9 million",
     fLeads: "240", fApps: "120", fPre: "84", fFunded: "48", aRealtors: "4", bRealtors: "9", pastClients: "14",
@@ -100,10 +100,12 @@
     opportunity: "New construction on the north side. Two builders have no preferred lender.",
     perfectWeek: "Calls done by 10:30. Two lunches with realtors. Files in the afternoon. Done by 6.",
     commit_v2v: "50", commit_f2f: "5", commit_bb: "2", commit_social: "3", commit_events: "1",
-    names: "Dana Whitfield\nMarcus Lee\nPriya Raman\nTom Becker\nElena Cruz\nHank Dolan\nSofia Park\nGus Tran\nRenee Abbott\nWill Okafor",
     blocks: [
-      { days: ["tu", "th"], start: "08:30", end: "10:30", who: "realtors" },
-      { days: ["we"], start: "08:30", end: "10:00", who: "past clients" }
+      { day: "mo", on: true, start: "10:00", end: "12:00", theme: "A Realtors", other: "" },
+      { day: "tu", on: true, start: "10:00", end: "12:00", theme: "B Realtors", other: "" },
+      { day: "we", on: true, start: "10:00", end: "12:00", theme: "New Realtors", other: "" },
+      { day: "th", on: true, start: "10:00", end: "12:00", theme: "Past clients", other: "" },
+      { day: "fr", on: true, start: "10:00", end: "12:00", theme: "Follow-ups", other: "" }
     ],
     trigger: "After my Monday huddle, I make my first 10 calls",
     dailyNN: "10 Voice to Voice calls before I open email.\nEvery new lead called back within the hour.\nTomorrow's call list written before I leave.",

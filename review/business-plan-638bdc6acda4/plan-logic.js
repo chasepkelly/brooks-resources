@@ -69,7 +69,8 @@
 
     var own = null;
     var leads = num(a.fLeads);
-    var funded = num(a.fFunded) || units26;
+    // A funded number that was typed (even 0) is the person's own. Only a blank one falls back to the 2026 units.
+    var funded = String(a.fFunded == null ? "" : a.fFunded).trim() === "" ? units26 : num(a.fFunded);
     if (!isNew && leads > 0 && funded > 0 && funded <= leads && loans > 0) {
       var rate = funded / leads;
       var leadsNeeded = up(loans / rate);
@@ -255,12 +256,16 @@
     var pace = Math.round((plan.loans * weekNum) / WEEKS);
     var fundedStatus = status(fundedYtd, pace);
     var calls = rows[0].ytd;
+    // Weeks in a row, counting back from this one, where great calls were on pace (90% or more of the weekly commitment).
+    var streak = 0;
+    for (var k = all.length - 1; k >= 0 && status(num(all[k][rows[0].key]), rows[0].target) === "On pace"; k--) streak++;
 
     return {
       weekNum: weekNum,
       rows: rows,
       hits: hits,
       hitsOf: scored.length,
+      streak: streak,
       watch: watch,
       pulls: { week: num(entry.pulls), month: sum("pulls", all.slice(-monthWeeks)), ytd: sum("pulls", all) },
       funded: {
@@ -278,15 +283,78 @@
     };
   }
 
-  // ---------- call blocks and the first 10 names ----------
-  // A block is { days: ["tu","th"], start: "08:30", end: "10:30", who: "realtors" }. Times are 24 hour "HH:MM".
-  function blockValid(b) {
-    if (!b || typeof b !== "object") return false;
-    var days = (Array.isArray(b.days) ? b.days : []).filter(function (d) {
-      return DAY_KEYS.indexOf(d) >= 0;
+  // ---------- call blocks: one row per weekday ----------
+  // A row is { day: "mo", on: true, start: "10:00", end: "12:00", theme: "A Realtors", other: "" }. Times are 24 hour "HH:MM".
+  // theme is one of themeChoices(), or "other" with the words typed in `other`.
+  var TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+  var DEFAULT_START = "10:00";
+  var DEFAULT_END = "12:00";
+
+  function dayRow(day, o) {
+    o = o && typeof o === "object" ? o : {};
+    var s = function (v, d) {
+      return typeof v === "string" ? v : d;
+    };
+    return { day: day, on: o.on !== false, start: s(o.start, DEFAULT_START), end: s(o.end, DEFAULT_END), theme: s(o.theme, ""), other: s(o.other, "") };
+  }
+
+  // Always five rows, Monday to Friday. Accepts the current shape, the old shape (two blocks with a list of days and a
+  // "who"), or junk. Old blocks lend their times and their "who" (as a Something else theme) to the days they covered.
+  // Days no block covered start on, 10:00 to 12:00, no theme. Anything that cannot be mapped is dropped.
+  function normBlocks(raw) {
+    var list = (Array.isArray(raw) ? raw : []).filter(function (x) {
+      return x && typeof x === "object";
     });
-    var re = /^([01]\d|2[0-3]):[0-5]\d$/;
-    return days.length > 0 && re.test(b.start || "") && re.test(b.end || "") && b.end > b.start && String(b.who || "").trim().length >= 2;
+    var byDay = {};
+    list.forEach(function (x) {
+      if (DAY_KEYS.indexOf(x.day) >= 0 && !byDay[x.day]) byDay[x.day] = dayRow(x.day, x);
+    });
+    list.forEach(function (x) {
+      if (!Array.isArray(x.days)) return;
+      var times = TIME.test(x.start) && TIME.test(x.end) && x.end > x.start;
+      var who = String(x.who == null ? "" : x.who).trim();
+      x.days.forEach(function (d) {
+        if (DAY_KEYS.indexOf(d) < 0 || byDay[d]) return;
+        byDay[d] = dayRow(d, { start: times ? x.start : undefined, end: times ? x.end : undefined, theme: who ? "other" : "", other: who });
+      });
+    });
+    return DAY_KEYS.map(function (d) {
+      return byDay[d] || dayRow(d);
+    });
+  }
+
+  // The theme choices for a source (an entry of SOURCES). "Something else" is added by the screen as "other".
+  function themeChoices(src) {
+    var p = (src && src.partners) || "Partners";
+    if (src && src.ab) return ["A " + p, "B " + p, "New " + p, "Past clients", "New leads", "Follow-ups"];
+    if (src && /lead/i.test(src.who || "")) return ["New leads", "Old leads", "Follow-ups", "Past clients"];
+    return ["Past clients", "New leads", "People I know", "Follow-ups"];
+  }
+
+  function themeLabel(r) {
+    return String((r.theme === "other" ? r.other : r.theme) || "").trim().replace(/[.\s]+$/, "");
+  }
+
+  // A day that is on, with times that make sense and a theme.
+  function blockValid(r) {
+    return !!r && r.on !== false && TIME.test(r.start || "") && TIME.test(r.end || "") && r.end > r.start && themeLabel(r).length >= 2;
+  }
+
+  // What is still missing, named by day: [{ label: "Tuesday", why: "pick a theme", i: 1, field: "theme" }].
+  // choices is the list from themeChoices, so a theme left over from another source counts as not picked.
+  function blockProblems(raw, choices) {
+    var rows = normBlocks(raw), out = [];
+    if (!rows.some(function (r) { return r.on; })) out.push({ label: "Call blocks", why: "turn on at least one day", i: 0, field: "on" });
+    rows.forEach(function (r, i) {
+      if (!r.on) return;
+      var n = DAY_NAMES[r.day];
+      if (!TIME.test(r.start) || !TIME.test(r.end)) out.push({ label: n, why: "set a start time and an end time", i: i, field: TIME.test(r.start) ? "end" : "start" });
+      else if (r.end <= r.start) out.push({ label: n, why: "the end time must come after the start time", i: i, field: "end" });
+      if (r.theme === "other") {
+        if (r.other.trim().length < 2) out.push({ label: n, why: "write who or what these calls are for", i: i, field: "other" });
+      } else if (!choices || choices.indexOf(r.theme) < 0) out.push({ label: n, why: "pick a theme", i: i, field: "theme" });
+    });
+    return out;
   }
 
   function clock(t) {
@@ -294,25 +362,16 @@
     return { text: ((h + 11) % 12 + 1) + ":" + m, ampm: h < 12 ? "AM" : "PM" };
   }
 
-  function blockDays(b) {
-    var names = DAY_KEYS.filter(function (d) {
-      return b.days.indexOf(d) >= 0;
-    }).map(function (d) {
-      return DAY_NAMES[d];
-    });
-    return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
-  }
-
-  // "Tuesday and Thursday 8:30 to 10:30 AM for realtors"
-  function blockText(b) {
-    if (!blockValid(b)) return "";
-    var s = clock(b.start), e = clock(b.end);
+  // "Monday: 10:00 AM to 12:00 PM. A Realtors"
+  function blockText(r) {
+    if (!blockValid(r)) return "";
+    var s = clock(r.start), e = clock(r.end);
     var span = s.ampm === e.ampm ? s.text + " to " + e.text + " " + e.ampm : s.text + " " + s.ampm + " to " + e.text + " " + e.ampm;
-    return blockDays(b) + " " + span + " for " + String(b.who).trim();
+    return DAY_NAMES[r.day] + ": " + span + ". " + themeLabel(r);
   }
 
   function blocksText(blocks) {
-    return (Array.isArray(blocks) ? blocks : []).map(blockText).filter(Boolean);
+    return normBlocks(blocks).map(blockText).filter(Boolean);
   }
 
   function icsEscape(s) {
@@ -341,45 +400,29 @@
     return out.join("\r\n");
   }
 
-  // One weekly repeating event per valid block, in floating local time (no time zone), through the end of 2027.
+  // One weekly repeating event per day that is on and complete, in floating local time (no time zone), through the end of 2027.
   function blocksIcs(blocks, startIso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startIso || "") || /^(2027)-(01)-(04)$/.exec("2027-01-04");
     var start = Date.UTC(+m[1], +m[2] - 1, +m[3]);
     var dow = new Date(start).getUTCDay(); // 0 is Sunday
     var now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
     var out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Business Plan 2027//Call blocks//EN", "CALSCALE:GREGORIAN"];
-    (Array.isArray(blocks) ? blocks : []).filter(blockValid).forEach(function (b, i) {
-      var days = DAY_KEYS.filter(function (d) {
-        return b.days.indexOf(d) >= 0;
-      });
-      var offset = Math.min.apply(null, days.map(function (d) {
-        return (DAY_KEYS.indexOf(d) + 1 - dow + 7) % 7;
-      }));
+    normBlocks(blocks).filter(blockValid).forEach(function (r) {
+      var offset = (DAY_KEYS.indexOf(r.day) + 1 - dow + 7) % 7;
       var date = new Date(start + offset * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
-      var who = String(b.who).trim();
       out.push(
         "BEGIN:VEVENT",
-        "UID:call-block-" + (i + 1) + "-" + date + "-" + b.start.replace(":", "") + "@business-plan-2027",
+        "UID:call-block-" + r.day + "-" + date + "-" + r.start.replace(":", "") + "@business-plan-2027",
         "DTSTAMP:" + now,
-        "DTSTART:" + date + "T" + b.start.replace(":", "") + "00",
-        "DTEND:" + date + "T" + b.end.replace(":", "") + "00",
-        "RRULE:FREQ=WEEKLY;BYDAY=" + days.map(function (d) { return d.toUpperCase(); }).join(",") + ";UNTIL=20271231T235959",
-        "SUMMARY:" + icsEscape("Call block: " + who),
+        "DTSTART:" + date + "T" + r.start.replace(":", "") + "00",
+        "DTEND:" + date + "T" + r.end.replace(":", "") + "00",
+        "RRULE:FREQ=WEEKLY;BYDAY=" + r.day.toUpperCase() + ";UNTIL=20271231T235959",
+        "SUMMARY:" + icsEscape("Call block: " + themeLabel(r)),
         "END:VEVENT"
       );
     });
     out.push("END:VCALENDAR");
     return out.map(icsFold).join("\r\n") + "\r\n";
-  }
-
-  function nameList(text) {
-    return String(text == null ? "" : text)
-      .split(/\r?\n/)
-      .map(function (l) {
-        return l.trim();
-      })
-      .filter(Boolean)
-      .slice(0, 10);
   }
 
   return {
@@ -393,10 +436,13 @@
     status: status,
     demoHistory: demoHistory,
     buildScorecard: buildScorecard,
+    DAY_NAMES: DAY_NAMES,
+    normBlocks: normBlocks,
+    themeChoices: themeChoices,
     blockValid: blockValid,
+    blockProblems: blockProblems,
     blockText: blockText,
     blocksText: blocksText,
-    blocksIcs: blocksIcs,
-    nameList: nameList
+    blocksIcs: blocksIcs
   };
 });
