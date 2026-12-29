@@ -108,6 +108,9 @@
     });
     var teamCalls = num(a.teamCalls);
     var callsCommitted = rows[0].week + teamCalls;
+    // What the committed calls should bring, not what the goal needs. Loans round down, so they reach the goal only when the calls cover it.
+    var outLeads = (callsCommitted * WEEKS) / CALLS_PER_LEAD;
+    var outLoans = Math.floor(outLeads * (own ? own.funded / own.leads : 1 / LEADS_PER_CLOSING) + 1e-9);
 
     return {
       isNew: isNew,
@@ -134,6 +137,14 @@
       teamCalls: teamCalls,
       callsCommitted: callsCommitted,
       v2vGap: callsCommitted - callsWeek,
+      produces: {
+        leadsWeek: Math.round((outLeads / WEEKS) * 10) / 10,
+        leadsMonth: Math.round(outLeads / 12),
+        leadsYear: Math.round(outLeads),
+        loansWeek: Math.round((outLoans / WEEKS) * 10) / 10,
+        loansMonth: Math.round((outLoans / 12) * 10) / 10,
+        loansYear: outLoans
+      },
       first90: {
         weeks: 13,
         calls: callsCommitted * 13,
@@ -433,6 +444,7 @@
     if (f.type === "date" && !(s >= "2026-12-01" && s <= "2028-12-31")) return "pick a date from December 2026 through 2028";
     if (f.k === "bps" && (num(v) < MIN_BPS || num(v) > MAX_BPS)) return "use bps, from " + MIN_BPS + " to " + MAX_BPS + ". 100 bps is 1%";
     if (f.k === "fFunded" && isFilled(a.fLeads) && num(v) > num(a.fLeads)) return "cannot be more than your leads";
+    if (f.max && s.split(/\n/).filter(isFilled).length > f.max) return "keep it to " + f.max + ", one per line";
     if (f.req && (f.type === "text" || f.type === "area") && s.length < MIN_TEXT) return "write a few words";
     return "";
   }
@@ -449,6 +461,20 @@
     return { a: out, plain: plain };
   }
 
+  // A gentle note, never a block: these are guesses, but a later number should not pass an earlier one.
+  // Funded above pre-approvals is fine, because a refinance may never need one.
+  function funnelNote(a) {
+    a = a || {};
+    var out = [];
+    function over(k, label, k2, label2) {
+      if (isFilled(a[k]) && isFilled(a[k2]) && num(a[k]) > num(a[k2])) out.push(label + " (" + num(a[k]) + ") are higher than " + label2 + " (" + num(a[k2]) + ").");
+    }
+    over("fApps", "Applications", "fLeads", "leads");
+    over("fPre", "Pre-approvals", "fApps", "applications");
+    over("fFunded", "Funded loans", "fApps", "applications");
+    return out.length ? "Check these: " + out.join(" ") + " If that is right, keep going." : "";
+  }
+
   // The sentence under the funnel when the plan could not use the person's own rate.
   function noRateNote(a, plan) {
     a = a || {};
@@ -462,6 +488,7 @@
     fieldProblem: fieldProblem,
     cleanAnswers: cleanAnswers,
     noRateNote: noRateNote,
+    funnelNote: funnelNote,
     WEEKS: WEEKS,
     ACTS: ACTS,
     num: num,

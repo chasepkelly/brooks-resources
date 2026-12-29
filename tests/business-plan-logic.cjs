@@ -604,4 +604,34 @@ test("P3: the plan and its text copy hold the look back answers", () => {
   assert.deepEqual(BPK.notesText({}, h), []);
 });
 
+test("the table shows what the committed calls should bring, not what the goal needs", () => {
+  const base = { tenure: "new", avgLoan: "250000", bps: "100", commit_v2v: "8" };
+  const low = BP.buildPlan({ ...base, incomeGoal: "60000" }), high = BP.buildPlan({ ...base, incomeGoal: "75000" });
+  assert.equal(low.loans, 24);
+  assert.deepEqual(low.produces, { leadsWeek: 1.6, leadsMonth: 7, leadsYear: 80, loansWeek: 0.3, loansMonth: 1.3, loansYear: 16 });
+  assert.deepEqual(high.produces, low.produces, "a bigger goal with the same calls brings the same loans");
+  assert.equal(BP.buildPlan({ ...base, incomeGoal: "60000", teamCalls: "4" }).produces.loansYear, 24, "team calls count");
+  // own rate: it reaches the goal exactly when the calls cover it
+  [["200", "40"], ["217", "31"], ["90", "89"], ["", ""]].forEach(([fLeads, fFunded]) => {
+    for (let c = 0; c <= 120; c++) {
+      const p = BP.buildPlan({ tenure: "full", incomeGoal: "150000", avgLoan: "350000", bps: "100", units2026: "30", volume2026: "9000000", fLeads, fFunded, commit_v2v: String(c) });
+      assert.equal(p.produces.loansYear >= p.loans, p.v2vGap >= 0, fLeads + "/" + fFunded + " at " + c + " calls");
+    }
+  });
+});
+
+test("the funnel note names impossible steps and stays quiet otherwise", () => {
+  assert.match(BP.funnelNote({ fLeads: "40", fApps: "50", fPre: "30", fFunded: "10" }), /Applications \(50\) are higher than leads \(40\)/);
+  assert.match(BP.funnelNote({ fLeads: "40", fApps: "20", fPre: "30", fFunded: "25" }), /Pre-approvals \(30\).*Funded loans \(25\)/);
+  assert.equal(BP.funnelNote({ fLeads: "40", fApps: "20", fPre: "10", fFunded: "12" }), "", "a refinance may skip the pre-approval");
+  assert.equal(BP.funnelNote({ fApps: "50" }), "");
+  assert.equal(BP.funnelNote({ fLeads: "0", fApps: "0", fPre: "0", fFunded: "0" }), "");
+});
+
+test("non negotiables stop at three lines", () => {
+  const f = { k: "dailyNN", type: "area", req: true, max: 3 };
+  assert.equal(BP.fieldProblem(f, "one\ntwo\n\n  \nthree\n"), "", "blank lines do not count");
+  assert.equal(BP.fieldProblem(f, "one\ntwo\nthree\nfour"), "keep it to 3, one per line");
+});
+
 console.log(tests + " tests passed");

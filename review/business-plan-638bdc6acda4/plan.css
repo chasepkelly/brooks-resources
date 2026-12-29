@@ -57,6 +57,7 @@ fieldset{border:0;padding:0;margin:0 0 22px;min-width:0}
 .pbar{position:relative;height:16px;background:var(--soft);border:1px solid var(--line);border-radius:99px}.pbar i{display:block;height:100%;background:var(--navy);border-radius:99px}.pbar b{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--warn);border-radius:2px}
 .send{border:1.5px solid var(--navy);border-radius:10px;padding:16px 18px 6px;margin:18px 0}.send h2{margin-bottom:8px}.send ol{padding-left:22px;margin:0}.send li{margin-bottom:16px}.send li .help{margin:8px 0 0}
 .math{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 22px}
+.math:empty{display:none}
 .doc{border:1px solid var(--line);border-radius:10px;padding:26px 26px 12px;margin:18px 0}
 .dochead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;border-bottom:3px solid var(--navy);padding-bottom:12px;margin-bottom:20px}
 .dochead h1{margin:0}
