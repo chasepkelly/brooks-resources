@@ -162,3 +162,6 @@ p{margin-bottom:6pt}.lead,.big{font-size:12pt}.doc .help{font-size:9.5pt;margin-
 .blk,.two,tr,.days,.week,.slim,.tile,.barrow,.coach,.move,.own,.ans>div,.top3 li,.gets li{break-inside:avoid}
 h2,h3,.lead25{break-after:avoid}.lead25{break-inside:avoid}.stay,.own{break-before:avoid}thead{display:table-header-group}
 }
+/* iPhones print this page's text about a quarter bigger than a computer does (8 pages instead of 5). Only iOS knows -webkit-touch-callout.
+   ponytail: .78 was measured from one iPhone SE print preview. Adjust it here if another iPhone differs. */
+@supports (-webkit-touch-callout:none){@media print{.doc{zoom:.78}}}
