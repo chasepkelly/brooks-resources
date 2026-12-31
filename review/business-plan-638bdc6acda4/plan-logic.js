@@ -475,6 +475,23 @@
     return out.length ? "Check these: " + out.join(" ") + " If that is right, keep going." : "";
   }
 
+  // "10 a week" typed by someone who meant 10 a day is easy to miss, so say what the weekly number is per day.
+  function perDayNote(a) {
+    var w = num((a || {}).commit_v2v), d = w / DAYS;
+    return w ? w + " Voice to Voice a week is " + (d < 1 ? "less than 1" : Number.isInteger(d) ? d : "about " + Math.round(d)) + " a day." : "";
+  }
+  // Reads the daily non negotiables for a number of calls. A note, never a block: it is a guess at the person's own words.
+  function dailyNote(a) {
+    a = a || {};
+    var w = num(a.commit_v2v), most = 0, days = normBlocks(a.blocks).filter(function (r) { return r.on; }).length || DAYS;
+    String(a.dailyNN || "").split(/\n/).forEach(function (l) {
+      var m = /\b(\d{1,3})\s+(?:[a-z-]+\s+){0,3}?(?:calls?|conversations?|voice to voice|v2v)\b/i.exec(l);
+      if (m && !/\b(minutes?|mins?|hours?|hrs?|am|pm|dials?)\b/i.test(m[0])) most = Math.max(most, +m[1]);
+    });
+    if (!w || most * days <= w) return "";
+    return "<strong>Check this:</strong> you wrote " + most + " calls a day. On " + days + " call day" + (days === 1 ? "" : "s") + " that is " + most * days + " a week, but your weekly Voice to Voice number above is " + w + ". Change one so they match.";
+  }
+
   // The sentence under the funnel when the plan could not use the person's own rate.
   function noRateNote(a, plan) {
     a = a || {};
@@ -489,6 +506,8 @@
     cleanAnswers: cleanAnswers,
     noRateNote: noRateNote,
     funnelNote: funnelNote,
+    perDayNote: perDayNote,
+    dailyNote: dailyNote,
     WEEKS: WEEKS,
     ACTS: ACTS,
     num: num,

@@ -634,4 +634,32 @@ test("non negotiables stop at three lines", () => {
   assert.equal(BP.fieldProblem(f, "one\ntwo\nthree\nfour"), "keep it to 3, one per line");
 });
 
+test("a weekly calls number is shown per day", () => {
+  assert.equal(BP.perDayNote({ commit_v2v: "10" }), "10 Voice to Voice a week is 2 a day.");
+  assert.equal(BP.perDayNote({ commit_v2v: "3" }), "3 Voice to Voice a week is less than 1 a day.");
+  assert.equal(BP.perDayNote({}), "");
+});
+
+test("calls a day that do not fit the weekly number get a note", () => {
+  const n = (dailyNN, commit_v2v, blocks) => BP.dailyNote({ dailyNN, commit_v2v, blocks });
+  assert.match(n("10 voice to voice calls", "10"), /10 calls a day.*50 a week.*is 10\./);
+  assert.match(n("Plan\nMake 10 calls", "20", [{ day: "mo", on: false }, { day: "tu", on: false }]), /3 call days that is 30 a week/);
+  ["Call every lead back in 1 hour", "60 minutes of calls", "50 dials, then calls", "Start at 10 am calls", ""].forEach((t) => assert.equal(n(t, "10"), "", t));
+  assert.equal(n("10 Voice to Voice calls before I open email.", "50"), "");
+  assert.equal(n("10 calls", ""), "", "nothing to compare yet");
+});
+
+test("the weekly tracker is a sound one page form with the person's own goals", () => {
+  const BPP = require("../review/business-plan-638bdc6acda4/plan-paper.js");
+  const plan = BP.buildPlan({ incomeGoal: "200000", avgLoan: "350000", bps: "100", commit_v2v: "50", commit_f2f: "5", teamCalls: "10" });
+  const pdf = BPP.trackerPdf({ name: "Jos\u00e9 (Joe) O\u2019Neil \ud83d\ude00", plan, leadsLabel: "referred leads" });
+  assert.deepEqual(BPP.trackerRows(plan, "referred leads").map((r) => r.goal), [50, 10, 5, 0, 0, 0, 6, "", "58 / year"]);
+  assert.ok(pdf.includes("(Jos\u00e9 \\(Joe\\) O'Neil ??)"), "the name cannot break the file");
+  assert.equal((pdf.match(/\/FT\/Tx/g) || []).length, 9 * 7 + 4);
+  const at = +/startxref\n(\d+)/.exec(pdf)[1];
+  assert.equal(pdf.slice(at, at + 4), "xref");
+  pdf.slice(at).match(/\d{10} 00000 n/g).forEach((l, i) => assert.ok(pdf.startsWith(i + 1 + " 0 obj", +l.slice(0, 10)), "object " + (i + 1)));
+  assert.equal(BPP.bytes(pdf).length, pdf.length);
+});
+
 console.log(tests + " tests passed");

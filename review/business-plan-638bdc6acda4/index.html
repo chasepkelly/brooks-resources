@@ -6,18 +6,19 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="description" content="Test version of the loan officer 2027 business plan tool.">
 <title>2027 Business Plan (test version)</title>
-<link rel="stylesheet" href="plan.css?v=6">
+<link rel="stylesheet" href="plan.css?v=7">
 </head>
 <body>
 <header class="top noprint"><div class="bar"><div class="brand">2027 Business Plan</div><span class="pill">Test version</span></div></header>
 <main id="app"></main>
 <noscript><p style="padding:24px">This page needs JavaScript turned on.</p></noscript>
-<script src="plan-logic.js?v=6"></script>
-<script src="plan-content.js?v=6"></script>
-<script src="plan-style-content.js?v=6"></script>
-<script src="plan-style.js?v=6"></script>
-<script src="plan-look.js?v=6"></script>
-<script src="plan-style-view.js?v=6"></script>
+<script src="plan-logic.js?v=7"></script>
+<script src="plan-content.js?v=7"></script>
+<script src="plan-style-content.js?v=7"></script>
+<script src="plan-style.js?v=7"></script>
+<script src="plan-look.js?v=7"></script>
+<script src="plan-style-view.js?v=7"></script>
+<script src="plan-paper.js?v=7"></script>
 <script>
 (function () {
   "use strict";
@@ -163,12 +164,14 @@
   }
   function doItems() {
     return [
-      { note: "<strong>What counts as a great call:</strong> " + C.GREAT_CALL_TAIL },
-      G("For each activity, the weekly number you will commit to", acts("commit_", "Weekly commitment"), { help: "Type your numbers before you see what your goal needs. Voice to Voice means great calls. Be honest about what you will really do." }),
+      { note: "<strong>Calls come first.</strong> Pick a calls number you will really hit every week. The rest builds on it.<br><strong>What counts as a great call:</strong> " + C.GREAT_CALL_TAIL },
+      G("For each activity, the weekly number you will commit to", acts("commit_", "Weekly commitment"), { help: "These are numbers for the whole week, not for one day. Type them before you see what your goal needs. Voice to Voice means great calls. Be honest about what you will really do." }),
+      { live: "perDay" },
       F("teamCalls", "Great calls your team makes for you each week", { type: "num", req: false, help: "Only if an assistant or partner makes calls for you. They count toward your goal." }),
       { live: "needs" },
       { calls: true },
       F("dailyNN", "Your daily non negotiables", { type: "area", max: 3, help: "What will you do every working day, no matter what? Up to 3, one per line." }),
+      { live: "daily" },
       F("weeklyNN", "Your weekly non negotiables", { type: "area", max: 3, help: "What will happen every week, no matter what? Up to 3, one per line." }),
       F("trigger", 'Finish this sentence: "After ___, I make my first calls."', { ph: "After my Monday huddle, I make my first 10 calls", help: "People who write this line down follow through more often.", short: "Your trigger sentence" }),
       { head: "Your top priority for a successful year", help: "How will you know it is done, and by what date?" },
@@ -276,6 +279,8 @@
 
   var LIVE = {
     funnel: function () { return BP.funnelNote(S.a); },
+    perDay: function () { return BP.perDayNote(S.a); },
+    daily: function () { return BP.dailyNote(S.a); },
     math: function () {
       var p = BP.buildPlan(S.a);
       if (!p.loans) return "Fill in the three numbers above and the math shows up here.";
@@ -356,7 +361,7 @@
   function introView() {
     app.innerHTML = '<div class="eyebrow">For loan officers who opt in</div><h1>Build your 2027 business plan</h1>' +
       '<p class="lead">Set aside about 30 minutes. If you funded loans in 2026, have your units, volume and lead numbers handy. You answer the questions. The tool does the math and hands you a simple plan you can save and print, with the weekly numbers it takes to hit your goal.</p>' +
-      '<div class="btns"><button class="btn primary" data-act="start">' + (S.started ? "Continue my plan" : "Start my plan") + '</button><button class="btn" data-act="example">See a finished example first</button></div>' +
+      '<div class="btns"><button class="btn primary" data-act="start">' + (S.started ? "Continue my plan" : "Start my plan") + '</button><button class="btn" data-act="example">See a finished example first</button><button class="btn" data-act="paper">Print the questions to work on paper</button></div>' +
       (S.started && canSave ? '<p class="help">Your answers are still here. You pick up where you left off.</p>' : "") +
       '<p class="help">The example is Sam Carter, a made-up loan officer.</p>' +
       '<div class="note"><strong>Who sees what</strong><ul><li>Your plan: you, your manager and Brooks see the whole plan. That includes your income goal, your commission and the \u201CHow you sell\u201D read.</li>' +
@@ -383,11 +388,12 @@
     var body = st.style ? styleHtml() : st.block ? blockerHtml() : itemsOf(st).map(function (it) { return itemHtml(it); }).join("");
     app.innerHTML = '<div class="eyebrow" id="stepno">Step ' + (q.pos + 1) + " of " + q.n + '</div><h1>' + esc(st.title) + "</h1>" +
       '<div class="prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.n + '" aria-valuenow="' + (q.pos + 1) + '" aria-label="Progress"><i style="width:' + Math.round(((q.pos + 1) / q.n) * 100) + '%"></i></div>' +
+      (canSave ? '<p class="saved">Saved as you type. You can close this page and come back later on this same phone or computer.</p>' : "") +
       (st.intro ? '<p class="lead">' + esc(st.intro) + "</p>" : "") + body +
       '<div class="errs" id="errs" role="alert" hidden></div>' +
       '<div class="btns">' + (q.pos > 0 ? '<button class="btn" data-act="back">Back</button>' : "") +
       '<button class="btn primary" data-act="next">' + (q.last ? "Build my plan" : "Next") + "</button></div>" +
-      '<p class="help">' + (canSave ? "Your answers save in this browser as you type." : "This browser is not keeping answers, so keep this tab open until you finish.") +
+      '<p class="help">' + (canSave ? "" : "This browser is not keeping answers, so keep this tab open until you finish.") +
       (REVIEW ? ' In a hurry? <button class="linkbtn" data-act="fill">Fill every blank with Sam Carter\'s answers</button>, then change what you want.' : "") + "</p>";
   }
 
@@ -456,7 +462,8 @@
       ". Closings trail calls by 60 to 90 days, so judge the first two months on activity, not on funded loans.</p></section>";
 
     var honestCol = !p.isNew, blank = honestCol ? "<td></td>" : "";
-    var table = '<section class="sec"><h2>My weekly commitments</h2><div class="scroll"><table class="week"><thead><tr><th>Activity</th>' + (honestCol ? "<th>2026 honest week</th>" : "") + "<th>2027 each week</th><th>Each month</th><th>Year</th></tr></thead><tbody>" +
+    var table = '<section class="sec"><h2>My weekly commitments</h2>' +
+      (v.week ? '<p><b>Calls first:</b> hit ' + fmt(v.week) + " great calls every week. After 4 good weeks in a row, build up Face to Face, then the rest.</p>" : "") + '<div class="scroll"><table class="week"><thead><tr><th>Activity</th>' + (honestCol ? "<th>2026 honest week</th>" : "") + "<th>2027 each week</th><th>Each month</th><th>Year</th></tr></thead><tbody>" +
       p.rows.map(function (r) { return "<tr><td>" + r.label + "</td>" + (honestCol ? "<td>" + esc(r.honest) + "</td>" : "") + "<td><b>" + fmt(r.week) + "</b></td><td>" + fmt(r.month) + "</td><td>" + fmt(r.year) + "</td></tr>"; }).join("") +
       (p.teamCalls > 0 ? "<tr><td>Team calls</td>" + blank + "<td><b>" + fmt(p.teamCalls) + "</b></td><td>" + fmt(Math.round((p.teamCalls * BP.WEEKS) / 12)) + "</td><td>" + fmt(p.teamCalls * BP.WEEKS) + "</td></tr>" : "") +
       '<tr class="sub"><td colspan="' + (honestCol ? 5 : 4) + '">What those calls should produce</td></tr>' +
@@ -523,14 +530,21 @@
       "&body=" + encodeURIComponent(first(a.managerName) + ",\n\nMy 2027 business plan is attached.\n\n" + (a.name || "")));
     app.innerHTML = (S.sample
       ? '<div class="note noprint"><strong>This is the finished example.</strong> Sam Carter is a made-up loan officer. <button class="linkbtn" data-act="own">Build my own plan</button> <button class="linkbtn" data-act="toSend">Go to the send steps</button></div>'
-      : '<div class="note noprint"><strong>Here is your plan.</strong> In this test nothing is sent for you. Save it and email it to your manager and Brooks with the steps below. <button class="linkbtn" data-act="toSend">Go to the send steps</button></div>') +
+      : '<div class="note noprint"><strong>Here is your plan.</strong> In this test nothing is sent for you. Save it and email it to your manager and Brooks with the steps below. <button class="linkbtn" data-act="toSend">Go to the send steps</button> <button class="linkbtn" data-act="edit">Change my answers</button></div>') +
       planHtml(a) + '<div class="send noprint" id="sendBox" tabindex="-1"><h2>Send it</h2><ol><li><button class="btn primary" data-act="pdf">Save my plan as a PDF</button><p class="help">On an iPhone, a print screen opens. Tap the share icon at the top, then Save to Files.</p></li>' +
       '<li><a class="btn" id="mailLink" href="' + mgrMail + '">Start the email to my manager</a><p class="help">Attach the PDF you just saved. Brooks is already on the copy line.</p></li>' +
-      '<li><button class="btn" data-act="ics">Add my call blocks to my calendar</button></li></ol></div>' +
+      '<li><button class="btn" data-act="ics">Add my call blocks to my calendar</button></li>' +
+      '<li><button class="btn" data-act="tracker">Save my weekly tracker</button><p class="help">One page you can type in or print. Fill it in each day and your week is ready to report on Friday. Save a new copy each week.</p></li></ol></div>' +
       '<div class="btns"><button class="btn" data-act="copy">Copy the plan as text</button>' + (S.sample ? "" : '<button class="btn" data-act="edit">Change my answers</button>') + "</div>" +
       '<p class="help noprint" id="copied" role="status"></p>' +
       '<p class="help noprint"><button class="linkbtn" data-act="toCheckin">Preview the Friday check-in (coming later)</button></p>' +
       (S.sample ? "" : '<p class="help noprint"><button class="linkbtn" data-act="reset">Clear everything in this browser and start over</button></p>');
+  }
+  function paperView() {
+    app.innerHTML = '<div class="note noprint"><strong>Print this and work on paper.</strong> Your answers still need to be typed in to build your plan.<div class="btns"><button class="btn primary" data-act="pdf">Print the questions</button><button class="btn" data-act="home">Back</button></div></div>' +
+      BPP.worksheetHtml({ esc: esc, questions: BPS.QUESTIONS, blockers: BLOCKERS, themes: BP.themeChoices(srcOf(S.a)),
+        days: Object.keys(BP.DAY_NAMES).map(function (k) { return BP.DAY_NAMES[k]; }),
+        steps: STEPS.map(function (st) { return { title: st.title, items: itemsOf(st), style: st.style, block: st.block, skip: st.id === "back" ? "Skip this part if you are new or started part way through 2026." : "" }; }) });
   }
   function weekNum() { return S.demo ? 6 : 1; }
   function checkinView() {
@@ -600,7 +614,8 @@
   function route() {
     var h = location.hash, m = /^#q(\d+)$/.exec(h);
     shown = h;
-    if (h === "#checkin") checkinView();
+    if (h === "#paper") paperView();
+    else if (h === "#checkin") checkinView();
     else if (h === "#scorecard") (S.sent ? scoreView : checkinView)();
     else if (m) {
       leaveSample(); S.started = true;
@@ -740,6 +755,13 @@
       else { b.dataset.sure = "1"; b.textContent = "Click again to clear everything"; }
     },
     pdf: function () { window.print(); },
+    paper: function () { go("#paper"); },
+    home: function () { go(""); },
+    tracker: function () {
+      var a = A(), msg = document.getElementById("copied");
+      download("my-weekly-tracker.pdf", "application/pdf", BPP.bytes(BPP.trackerPdf({ name: a.name, plan: BP.buildPlan(a), leadsLabel: srcOf(a).leads })));
+      msg.textContent = "Downloaded my-weekly-tracker.pdf.";
+    },
     ics: function () {
       var a = A(), msg = document.getElementById("copied");
       if (!BP.blocksText(a.blocks).length) { msg.textContent = "There are no complete call blocks to add yet."; return; }

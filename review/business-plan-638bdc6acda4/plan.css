@@ -162,6 +162,13 @@ p{margin-bottom:6pt}.lead,.big{font-size:12pt}.doc .help{font-size:9.5pt;margin-
 .blk,.two,tr,.days,.week,.slim,.tile,.barrow,.coach,.move,.own,.ans>div,.top3 li,.gets li{break-inside:avoid}
 h2,h3,.lead25{break-after:avoid}.lead25{break-inside:avoid}.stay,.own{break-before:avoid}thead{display:table-header-group}
 }
+/* The paper worksheet, and the "saved" line at the top of each step. */
+.saved{color:var(--ok);font-size:15px;font-weight:600;margin:-12px 0 16px}
+.wq{margin:0 0 14px;break-inside:avoid}.wq .help{margin:0}.wl{display:block;border-bottom:1px solid #8a94a8;height:26px}
+.wrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 20px}.wrow .wq{align-self:end}
+.doc .wpick{list-style:none;padding:0;margin:4px 0 0}.wpick li{padding-left:24px;position:relative}.wpick li:before{content:"";position:absolute;left:0;top:.3em;width:12px;height:12px;border:1.5px solid var(--navy)}
+.paper .days td{height:34px;border:1px solid #8a94a8}
+@media print{.wg{break-inside:avoid}.saved{display:none}.doc .wq{margin-bottom:6pt}.wl{height:17pt}.doc .wpick{display:grid;grid-template-columns:1fr 1fr;gap:1pt 16pt;max-width:none;font-size:9.5pt}}
 /* iPhones print this page's text about a quarter bigger than a computer does (8 pages instead of 5). Only iOS knows -webkit-touch-callout.
    ponytail: .78 was measured from one iPhone SE print preview. Adjust it here if another iPhone differs. */
 @supports (-webkit-touch-callout:none){@media print{.doc{zoom:.78}}}
