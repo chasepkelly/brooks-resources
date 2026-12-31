@@ -324,7 +324,7 @@
       function card(x) {
         return '<li class="person1"><div><button class="linkbtn" data-act="t_open" data-id="' + (+x.personId) + '">' + esc(x.name) + "</button>" + (r.everyone && x.manager ? '<span class="help"> Manager: ' + esc(x.manager) + "</span>" : "") + "</div><p>" +
           (x.off ? "Off this week. " : "") + (x.checkedIn ? "<b>" + X.fmt(x.calls) + "</b> of " + X.fmt(x.callsGoal) + " great calls this week. " : "") +
-          (x.weeksIn ? "<b>" + X.fmt(x.callsYtd) + "</b> of " + X.fmt(x.callsYtdGoal) + " so far this year. " : "") + "<b>" + X.fmt(x.funded) + "</b> of " + X.fmt(x.loansGoal) + " loans.</p>" +
+          (x.weeksIn ? "<b>" + X.fmt(x.callsYtd) + "</b> of " + X.fmt(x.callsYtdGoal) + " so far this year. " : "") + "<b>" + X.fmt(x.funded) + "</b> of " + X.fmt(x.loansGoal) + " loans." + (x.weeksOff ? " " + X.pl(x.weeksOff, "week") + " off." : "") + "</p>" +
           "<p>" + X.chip(x.pace) + x.flags.filter(function (f) { return f.indexOf("Calls:") !== 0; }).map(function (f) { return ' <span class="st bad">' + esc(f) + "</span>"; }).join("") + "</p></li>";
       }
       var early = r.week < r.firstWeek, prev = r.week > r.firstWeek, next = r.week < r.latest && !early;
@@ -348,7 +348,7 @@
     var S = X.S(), id = +b.dataset.id, text = el("t_text").value, note = el("replyState");
     if (!text.trim()) { note.textContent = "Type your answer first."; return; }
     wait(b, "Sending...");
-    call("reply", { personId: id, text: text }).then(function (r) {
+    call("reply", { personId: id, ask: b.dataset.ask, text: text }).then(function (r) {
       if (r.error === "session") { S.next = "#person-" + id; X.save(); X.go("#signin"); return; }
       if (!r.ok || r.failed.length) {
         note.textContent = r.ok ? "Your answer is saved, but an email did not go out. Press the button to try again." : sorry(r);
@@ -362,7 +362,7 @@
     page(function () { return call("person", { personId: id }); }, function (r) {
       var last = r.weeks.length, S = X.S(), n = esc(X.first(r.answers.name)), ask = String(r.answers.support || "").trim(), note = flash; flash = "";
       var support = !ask && !(r.replies || []).length ? "" : '<div class="noprint"><h2>Support ' + n + " asked for</h2>" + (note ? '<div class="note" role="status"><strong>' + esc(note) + "</strong></div>" : "") + repliesHtml(r.replies) +
-        (ask ? "<p>" + esc(ask) + '</p><div class="f"><label for="t_text">Your answer</label><textarea rows="3" maxlength="2000" id="t_text" data-reply="' + id + '">' + esc(S.reply && S.reply.id === id ? S.reply.t : "") + '</textarea></div><div class="btns"><button class="btn primary" data-act="t_reply" data-id="' + id + '">Send my answer</button></div><p class="help" id="replyState" role="status">Emails ' + n + (r.everyone ? "." : ", with a copy to Brooks.") + "</p>" : "") + "</div>";
+        (ask ? "<p>" + esc(ask) + '</p><div class="f"><label for="t_text">Your answer</label><textarea rows="3" maxlength="2000" id="t_text" data-reply="' + id + '">' + esc(S.reply && S.reply.id === id ? S.reply.t : "") + '</textarea></div><div class="btns"><button class="btn primary" data-act="t_reply" data-id="' + id + '" data-ask="' + esc(ask.slice(0, 2000)) + '">Send my answer</button></div><p class="help" id="replyState" role="status">Emails ' + n + (r.everyone ? "." : ", with a copy to Brooks.") + "</p>" : "") + "</div>";
       X.app.innerHTML = '<div class="btns noprint"><button class="btn" data-act="t_back">Back to the list</button><button class="btn" data-act="pdf">Print this plan</button></div>' + support +
         (last ? '<div class="noprint">' + scoreFor(r.answers, r.weeks) + weekTable(r.weeks) + "</div>" : '<p class="help noprint">No weekly check-ins yet.</p>') + X.planHtml(r.answers);
     });
