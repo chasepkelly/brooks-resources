@@ -180,4 +180,4 @@ h2,h3,.lead25{break-after:avoid}.lead25{break-inside:avoid}.stay,.own{break-befo
 .weeknav{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 12px}.weeknav h2{margin:0;flex:1 1 auto}@media(max-width:520px){.weeknav .btn{width:auto;flex:1 1 40%}.weeknav h2{flex:1 0 100%;order:-1}}
 .btn:disabled{opacity:.6;cursor:default}
 .weeks td{vertical-align:middle}.weeks .linkbtn{min-width:44px}
-@media(max-width:520px){#nav{flex-wrap:nowrap;gap:14px}#nav a{white-space:nowrap}.brand{letter-spacing:.02em}}
+@media(max-width:520px){#nav{flex-wrap:nowrap;gap:14px}#nav .wide{display:none}#nav a{white-space:nowrap}.brand{letter-spacing:.02em}}

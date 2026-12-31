@@ -5,7 +5,7 @@
   "use strict";
   var API = "https://oznktsrggzrzjgzzhyxv.supabase.co/functions/v1/business-plan";
   var SKEY = "bp2027-session", DOMAIN = "@planethomelending.com";
-  var X, session = null, me = null, linkToken = "", timer = 0, busy = false, seen = "", seq = 0, flash = "";
+  var X, session = null, me = null, linkToken = "", linkEmail = "", timer = 0, busy = false, seen = "", seq = 0, flash = "";
   try { session = localStorage.getItem(SKEY) || null; } catch (e) {}
 
   var WORDS = [["win", "1 professional win from this week", "Your win"], ["question", "1 question about prospecting, sales or scripting", "Your question"], ["struggle", "1 struggle", "Your struggle"]];
@@ -40,8 +40,10 @@
     var h = { "Content-Type": "application/json" };
     if (session) h.Authorization = "Bearer " + session;
     var used = session;
-    return fetch(API, { method: "POST", headers: h, body: JSON.stringify(Object.assign({ action: action }, body || {})) }).then(function (r) {
+    var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 45000);
+    return fetch(API, { method: "POST", signal: stop.signal, headers: h, body: JSON.stringify(Object.assign({ action: action }, body || {})) }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
+        clearTimeout(t);
         if (j.error === "session" && used === session) setSession(null);
         return Object.assign({}, j, { ok: r.ok, status: r.status });
       });
@@ -56,9 +58,17 @@
     var S = X.S(), nowA = JSON.stringify(S.a);
     if (nowA === seen) return;
     seen = nowA; S.dirty = true; S.changed = true; X.save();
-    if (!session || !S.owner) return;
+    if (!session || !S.owner) { if (S.owner) status("Saved on this device. Sign in again to save it to your account."); return; }
     status("Saving to your account...");
     clearTimeout(timer); timer = setTimeout(push, 1200);
+  }
+  // Another copy is in the account. If it is the same answers (a reply got lost on the way), carry on. True when the person has to choose.
+  function clash(plan) {
+    var S = X.S();
+    if (!plan) return false;
+    if (same(plan.draft, S.a)) { S.base = plan.draft_updated_at; X.save(); return false; }
+    S.other = { a: plan.draft, at: plan.draft_updated_at }; X.save(); X.go("#choose");
+    return true;
   }
   function push() {
     var S = X.S();
@@ -74,13 +84,14 @@
         X.save();
         return true;
       }
-      if (r.status === 409) { S.other = { a: r.plan.draft, at: r.plan.draft_updated_at }; X.go("#choose"); }
-      else status("Saved on this device. " + (r.error === "session" ? "Sign in again to save it to your account." : "It will save to your account when the connection is back."));
+      if (r.status === 409) { if (!clash(r.plan)) return push(); }
+      else status("Saved on this device. " + (r.error === "session" ? "Sign in again to save it to your account." : r.status ? sorry(r) : "It will save to your account when the connection is back."));
       return false;
     });
   }
   function take(plan) {
     var S = X.S();
+    if (answered(S.a) && !same(S.a, plan.draft)) X.backup();
     S.a = Object.assign({}, plan.draft); S.base = plan.draft_updated_at; S.dirty = false; S.changed = !!plan.submitted && !same(plan.draft, plan.submitted);
     S.started = answered(S.a); S.done = !!plan.submitted || X.ready(); S.step = 0;
     X.clean(); X.save(); seen = JSON.stringify(S.a);
@@ -107,7 +118,7 @@
     var n = el("nav");
     if (!n) return;
     n.innerHTML = session
-      ? '<a href="#dashboard">Dashboard</a>' + (me && (me.teamCount || me.everyone) ? '<a href="#team">' + (me.everyone ? "Everyone" : "My team") + "</a>" : "")
+      ? '<a href="#dashboard">Dashboard</a>' + (me && (me.teamCount || me.everyone) ? '<a href="#team">' + (me.everyone ? "Everyone" : "My team") + "</a>" : "") + '<a class="wide" href="#signout">Sign out</a>'
       : '<a href="#signin">Sign in</a>';
   }
 
@@ -115,8 +126,17 @@
   function signinView(message) {
     var S = X.S(), w = S.signin && Date.now() - S.signin.at < 18e5 ? S.signin : null;
     var note = message ? '<div class="errs" role="alert">' + esc(message) + "</div>" : "";
-    if (linkToken) {
-      X.app.innerHTML = "<h1>Welcome</h1>" + note + '<p class="lead">Press the button to sign in.</p><div class="btns"><button class="btn primary" data-act="t_link">Sign in</button></div>' +
+    if (linkToken && !linkEmail) {
+      // Say whose account this opens, so a link passed on by someone else is easy to spot.
+      var t = linkToken, n = seq;
+      X.app.innerHTML = '<p class="lead">Checking your link...</p>';
+      call("link_email", { token: t }).then(function (r) {
+        if (n !== seq || t !== linkToken) return;
+        if (r.ok && r.email) { linkEmail = r.email; signinView(); }
+        else { linkToken = ""; signinView(r.ok ? "That link was already used or is too old. Ask for a new code." : sorry(r)); }
+      });
+    } else if (linkToken) {
+      X.app.innerHTML = "<h1>Welcome</h1>" + note + '<p class="lead">You are signing in as <b>' + esc(linkEmail) + '</b>. If that is not you, close this page.</p><div class="btns"><button class="btn primary" data-act="t_link">Sign in</button></div>' +
         '<p class="help">Did you start your plan in another browser? Go back to it and type the code from the email there, so your answers come with you.</p>';
     } else if (w) {
       X.app.innerHTML = "<h1>Check your email</h1>" + note + '<p class="lead">We sent a 6 digit code to <b>' + esc(w.email) + "</b>. Type it here.</p>" +
@@ -128,6 +148,12 @@
         '<div class="f"><label for="t_email">Your Planet Home Lending email</label><input type="email" id="t_email" autocomplete="email" data-enter="t_send" value="' + esc(me ? me.email : S.a.workEmail || "") + '"></div>' +
         '<div class="btns"><button class="btn primary" data-act="t_send">Email me a code</button><button class="btn" data-act="home">Back</button></div>';
     }
+  }
+  function signoutView() {
+    var note = flash; flash = "";
+    X.app.innerHTML = "<h1>Sign out</h1>" + (note ? '<div class="errs" role="alert">' + esc(note) + "</div>" : "") +
+      '<p class="lead">This signs you out and clears your answers from this browser. They stay in your account.</p>' +
+      '<div class="btns"><button class="btn primary" data-act="t_out">Sign out</button><a class="btn" href="#dashboard">Back to my dashboard</a></div>';
   }
   function wait(b, text) { b.disabled = true; b.dataset.was = b.textContent; b.textContent = text; }
   function sendCode(email, b) {
@@ -147,7 +173,7 @@
       if (!m.ok) { signinView(sorry(m)); return; }
       var S = X.S(), next = S.next;
       S.signin = null; S.next = null; X.leaveSample(); X.save();
-      if (reconcile()) { S.next = next; X.go("#choose"); return; }
+      if (reconcile()) { X.S().next = next; X.go("#choose"); return; }
       after(next);
     });
   }
@@ -315,10 +341,25 @@
     if (!session) { S.next = "#plan"; X.save(); X.go("#signin"); return; }
     clearTimeout(timer); wait(b, "Sending...");
     var say = function (t) { var s = el("sentState"); if (s) s.textContent = t; b.disabled = false; b.textContent = b.dataset.was; };
-    call("submit", { answers: S.a }).then(function (r) {
+    sendNow(b, say, true);
+  }
+  function sendNow(b, say, retry) {
+    if (busy) { setTimeout(function () { sendNow(b, say, retry); }, 300); return; } // a save is on its way: let it land first
+    var S = X.S(), copy = JSON.stringify(S.a);
+    busy = true;
+    call("submit", { answers: S.a, base: S.base || undefined }).then(function (r) {
+      busy = false; S = X.S();
       if (r.error === "session") { S.next = "#plan"; X.save(); X.go("#signin"); return; }
+      if (r.status === 409) {
+        S.next = "#plan";
+        if (clash(r.plan)) return;
+        S.next = null;
+        if (retry) { sendNow(b, say, false); return; }
+      }
       if (!r.ok) { say(sorry(r)); return; }
-      S.base = r.savedAt; S.sentAt = r.submittedAt; S.dirty = false; S.changed = r.failed.length > 0; X.save();
+      S.base = r.savedAt; S.sentAt = r.submittedAt;
+      if (JSON.stringify(S.a) === copy) { S.dirty = false; S.changed = r.failed.length > 0; } else push();
+      X.save();
       if (r.failed.length) { say("Your plan is saved, but the email to " + r.failed.map(function (f) { return f === "self" ? "you" : f === "manager" ? X.first(S.a.managerName) : "Brooks"; }).join(" and ") + " did not go out. Press the button to try again."); return; }
       flash = "Your plan is sent."; X.go("#dashboard");
     });
@@ -345,7 +386,7 @@
     t_out: function (b) {
       wait(b, "Signing out..."); clearTimeout(timer);
       push().then(function (ok) {
-        if (!ok) { flash = "Not signed out yet. Your newest answers are not in your account. Check your connection and try again."; if (location.hash === "#dashboard") X.route(); return; }
+        if (!ok) { flash = "Not signed out yet. Your newest answers are not in your account. Check your connection and try again."; X.route(); return; }
         call("sign_out").then(function () { setSession(null); X.reset(true); X.go(""); });
       });
     }
@@ -357,10 +398,13 @@
     init: function (ctx) {
       X = ctx; seen = JSON.stringify(X.S().a); nav();
       X.app.addEventListener("input", function (ev) { var k = ev.target.dataset.w, S = X.S(); if (k && S.wk) { S.wk.e[k] = ev.target.value; X.save(); } });
-      X.app.addEventListener("change", function (ev) { if (ev.target.id === "t_week") { X.S().wk = { week: ev.target.value, e: {} }; checkinView(); } });
+      X.app.addEventListener("change", function (ev) { if (ev.target.id === "t_week") { var S = X.S(), old = (me && me.weeks || []).some(function (w) { return w.week_start === S.wk.week || w.week_start === ev.target.value; }); S.wk = { week: ev.target.value, e: old ? {} : S.wk.e }; checkinView(); } });
       X.app.addEventListener("keydown", function (ev) { var a = ev.target.dataset && ev.target.dataset.enter; if (a && ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); X.app.querySelector('button[data-act="' + a + '"]').click(); } });
       window.addEventListener("online", push);
-      document.addEventListener("visibilitychange", function () { if (document.hidden && X.S().dirty) { clearTimeout(timer); push(); } });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) { if (X.S().dirty) { clearTimeout(timer); push(); } }
+        else if (!X.S().dirty && !busy) root.BPT.start(); // back to this tab: pick up changes from another device
+      });
     },
     // Runs once when the page opens: pick up changes made on another device.
     start: function () {
@@ -371,9 +415,10 @@
     route: function (h) {
       var m;
       seq++;
-      if ((m = /^#signin(?:=([\w-]+))?$/.exec(h))) { if (m[1]) { linkToken = m[1]; X.fixUrl("#signin"); } signinView(); }
+      if ((m = /^#signin(?:=([\w-]+))?$/.exec(h))) { if (m[1]) { linkToken = m[1]; linkEmail = ""; X.fixUrl("#signin"); } signinView(); }
       else if (h === "#dashboard") dashboardView();
       else if (h === "#choose") chooseView();
+      else if (h === "#signout") { if (session) signoutView(); else signinView(); }
       else if (h === "#checkin" && !X.S().sample) checkinView();
       else if ((m = /^#team(?:-(\d{4}-\d\d-\d\d))?$/.exec(h))) teamView(m[1]);
       else if ((m = /^#person-(\d+)$/.exec(h))) personView(+m[1]);
