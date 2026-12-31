@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="description" content="Test version of the loan officer 2027 business plan tool.">
-<title>2027 Business Plan (test version)</title>
-<link rel="stylesheet" href="plan.css?v=7">
+<meta name="description" content="The loan officer 2027 business plan tool.">
+<title>2027 Business Plan</title>
+<link rel="stylesheet" href="plan.css?v=8">
 </head>
 <body>
-<header class="top noprint"><div class="bar"><div class="brand">2027 Business Plan</div><span class="pill">Test version</span></div></header>
+<header class="top noprint"><div class="bar"><div class="brand">2027 Business Plan</div><nav id="nav" aria-label="Account"></nav></div></header>
 <main id="app"></main>
 <noscript><p style="padding:24px">This page needs JavaScript turned on.</p></noscript>
-<script src="plan-logic.js?v=7"></script>
-<script src="plan-content.js?v=7"></script>
-<script src="plan-style-content.js?v=7"></script>
-<script src="plan-style.js?v=7"></script>
-<script src="plan-look.js?v=7"></script>
-<script src="plan-style-view.js?v=7"></script>
-<script src="plan-paper.js?v=7"></script>
+<script src="plan-logic.js?v=8"></script>
+<script src="plan-content.js?v=8"></script>
+<script src="plan-style-content.js?v=8"></script>
+<script src="plan-style.js?v=8"></script>
+<script src="plan-look.js?v=8"></script>
+<script src="plan-style-view.js?v=8"></script>
+<script src="plan-paper.js?v=8"></script>
+<script src="plan-team.js?v=8"></script>
 <script>
 (function () {
   "use strict";
@@ -108,7 +109,7 @@
       F("name", "Your name", { ac: "name" }),
       F("workEmail", "Your work email", { type: "email", ac: "email", help: "So your manager and Brooks know whose plan this is.", short: "Your work email" }),
       F("managerName", "Who is your direct manager?"),
-      F("managerEmail", "What is their email?", { type: "email", short: "Your manager's email" }),
+      F("managerEmail", "What is their email?", { type: "email", help: "Their Planet Home Lending email. Your plan goes there when you press Send.", short: "Your manager's email" }),
       F("source", "Where do most of your loans come from?", { type: "radio", short: "Where most of your loans come from",
         opts: C.SOURCE_KEYS.map(function (k) { return [k, SOURCES[k].choice]; }) }),
       F("tenure", "Did you fund loans for all of 2026?", { type: "radio", short: "Whether you funded loans for all of 2026",
@@ -198,11 +199,16 @@
 
   // Saved answers from an older copy of this page can be out of range. Clamp them instead of crashing.
   S.step = Math.min(Math.max(0, S.step | 0), STEPS.length - 1);
-  S.a = BP.cleanAnswers(S.a, { sources: C.SOURCE_KEYS, blockers: BLOCKERS.map(function (b) { return b.k; }) }).a; // a value that is not one of the options counts as unanswered
+  // A value that is not one of the options counts as unanswered. Runs on this browser's saved answers and on a copy from the account.
+  function cleanSaved(styleV) {
+    S.a = BP.cleanAnswers(S.a, { sources: C.SOURCE_KEYS, blockers: BLOCKERS.map(function (b) { return b.k; }) }).a;
+    S.a.style = BPS.cleanStyle(S.a.style, styleV);
+    normBlocks();
+  }
   if (!S.entry || typeof S.entry !== "object") S.entry = {};
   // Answers from the 12 question quiz mean nothing now: keep a copy, clear them, and the person lands on the quiz step with everything else kept.
   if (styleFrom !== BPS.VERSION && Array.isArray(S.a.style) && S.a.style.length) backupRaw(raw);
-  S.a.style = BPS.cleanStyle(S.a.style, styleFrom);
+  cleanSaved(styleFrom);
   S.styleV = BPS.VERSION;
   function normBlocks() { S.a.blocks = BP.normBlocks(S.a.blocks); }
   normBlocks();
@@ -366,7 +372,7 @@
       '<p class="help">The example is Sam Carter, a made-up loan officer.</p>' +
       '<div class="note"><strong>Who sees what</strong><ul><li>Your plan: you, your manager and Brooks see the whole plan. That includes your income goal, your commission and the \u201CHow you sell\u201D read.</li>' +
       "<li>What it is for: coaching and development.</li></ul></div>" +
-      '<div class="note"><strong>This is a test version.</strong> Nothing you type is sent anywhere. It stays in this browser until you save your plan and email it yourself. Start and finish on the same phone or computer.' +
+      '<div class="note"><strong>' + (BPT.signedIn() ? "You are signed in.</strong> Your answers save to your account, so you can pick up on any phone or computer." : 'Your answers save on this device as you type.</strong> <a href="#signin">Sign in with your work email</a> to pick up on any phone or computer. Nothing is sent to your manager or Brooks until you press Send.') +
       (canSave ? "" : " This browser is not keeping answers (private browsing), so finish in one sitting and keep this tab open.") + "</div>";
   }
   function stepNo() {
@@ -388,7 +394,7 @@
     var body = st.style ? styleHtml() : st.block ? blockerHtml() : itemsOf(st).map(function (it) { return itemHtml(it); }).join("");
     app.innerHTML = '<div class="eyebrow" id="stepno">Step ' + (q.pos + 1) + " of " + q.n + '</div><h1>' + esc(st.title) + "</h1>" +
       '<div class="prog" id="prog" role="progressbar" aria-valuemin="0" aria-valuemax="' + q.n + '" aria-valuenow="' + (q.pos + 1) + '" aria-label="Progress"><i style="width:' + Math.round(((q.pos + 1) / q.n) * 100) + '%"></i></div>' +
-      (canSave ? '<p class="saved">Saved as you type. You can close this page and come back later on this same phone or computer.</p>' : "") +
+      (canSave ? '<p class="saved"><span id="saveState" role="status">' + (BPT.signedIn() ? "Saved to your account as you type. Pick up on any phone or computer." : 'Saved on this device as you type. <a href="#signin">Sign in</a> to pick up on any phone or computer.') + "</span></p>" : "") +
       (st.intro ? '<p class="lead">' + esc(st.intro) + "</p>" : "") + body +
       '<div class="errs" id="errs" role="alert" hidden></div>' +
       '<div class="btns">' + (q.pos > 0 ? '<button class="btn" data-act="back">Back</button>' : "") +
@@ -525,20 +531,17 @@
     return out.join("\n");
   }
   function planView() {
-    var a = A(), addr = function (x) { return encodeURIComponent(x).replace(/%40/g, "@"); };
-    var mgrMail = esc("mailto:" + addr(a.managerEmail || "") + "?subject=" + encodeURIComponent("My 2027 business plan") + "&cc=" + addr(BROOKS_EMAIL) +
-      "&body=" + encodeURIComponent(first(a.managerName) + ",\n\nMy 2027 business plan is attached.\n\n" + (a.name || "")));
+    var a = A();
     app.innerHTML = (S.sample
       ? '<div class="note noprint"><strong>This is the finished example.</strong> Sam Carter is a made-up loan officer. <button class="linkbtn" data-act="own">Build my own plan</button> <button class="linkbtn" data-act="toSend">Go to the send steps</button></div>'
-      : '<div class="note noprint"><strong>Here is your plan.</strong> In this test nothing is sent for you. Save it and email it to your manager and Brooks with the steps below. <button class="linkbtn" data-act="toSend">Go to the send steps</button> <button class="linkbtn" data-act="edit">Change my answers</button></div>') +
-      planHtml(a) + '<div class="send noprint" id="sendBox" tabindex="-1"><h2>Send it</h2><ol><li><button class="btn primary" data-act="pdf">Save my plan as a PDF</button><p class="help">On an iPhone, a print screen opens. Tap the share icon at the top, then Save to Files.</p></li>' +
-      '<li><a class="btn" id="mailLink" href="' + mgrMail + '">Start the email to my manager</a><p class="help">Attach the PDF you just saved. Brooks is already on the copy line.</p></li>' +
+      : '<div class="note noprint"><strong>Here is your plan.</strong> ' + (S.sentAt ? "" : "Look it over, then send it. ") + '<button class="linkbtn" data-act="toSend">Go to the send steps</button> <button class="linkbtn" data-act="edit">Change my answers</button></div>') +
+      planHtml(a) + '<div class="send noprint" id="sendBox" tabindex="-1"><h2>Send it</h2><ol>' + BPT.sendBox(a) + '<li><button class="btn" data-act="pdf">Save my plan as a PDF</button><p class="help">On an iPhone, a print screen opens. Tap the share icon at the top, then Save to Files.</p></li>' +
       '<li><button class="btn" data-act="ics">Add my call blocks to my calendar</button></li>' +
       '<li><button class="btn" data-act="tracker">Save my weekly tracker</button><p class="help">One page you can type in or print. Fill it in each day and your week is ready to report on Friday. Save a new copy each week.</p></li></ol></div>' +
       '<div class="btns"><button class="btn" data-act="copy">Copy the plan as text</button>' + (S.sample ? "" : '<button class="btn" data-act="edit">Change my answers</button>') + "</div>" +
       '<p class="help noprint" id="copied" role="status"></p>' +
-      '<p class="help noprint"><button class="linkbtn" data-act="toCheckin">Preview the Friday check-in (coming later)</button></p>' +
-      (S.sample ? "" : '<p class="help noprint"><button class="linkbtn" data-act="reset">Clear everything in this browser and start over</button></p>');
+      (S.sample ? '<p class="help noprint"><button class="linkbtn" data-act="toCheckin">See Sam\'s Friday check-in</button></p>' : "") +
+      (S.sample || BPT.signedIn() ? "" : '<p class="help noprint"><button class="linkbtn" data-act="reset">Clear everything in this browser and start over</button></p>');
   }
   function paperView() {
     app.innerHTML = '<div class="note noprint"><strong>Print this and work on paper.</strong> Your answers still need to be typed in to build your plan.<div class="btns"><button class="btn primary" data-act="pdf">Print the questions</button><button class="btn" data-act="home">Back</button></div></div>' +
@@ -553,22 +556,31 @@
       return '<div class="wk"><label for="e_' + key + '">' + label + "<small>" + hint + '</small></label><input type="number" min="0" step="any" inputmode="decimal" id="e_' + key + '" data-e="' + key + '" value="' + esc(e[key]) + '"></div>';
     }
     function tx(key, label) { return '<div class="f"><label for="e_' + key + '">' + label + '</label><textarea rows="2" id="e_' + key + '" data-e="' + key + '">' + esc(e[key]) + "</textarea></div>"; }
-    app.innerHTML = '<div class="eyebrow">Preview. Coming with the full tool</div><h1>The Friday check-in</h1>' +
+    app.innerHTML = '<div class="eyebrow">Example</div><h1>The Friday check-in</h1>' +
       (!S.sample && usingSam() ? '<div class="note">You have not built a plan in this browser yet, so this check-in uses Sam Carter\'s commitments. <button class="linkbtn" data-act="start">Build my plan first</button></div>' : "") +
-      '<p>In the real tool this email arrives every Friday at noon. In this test nothing is sent.</p><div class="mail"><div class="mailhead"><b>From:</b> Brooks Kelly<br><b>Subject:</b> ' + esc(n) + ", your week " + weekNum() + ' check-in (2 minutes)</div><div class="mailbody"><p>' + esc(n) + ",</p><p>Time to log your week. Eight numbers and three short answers.</p><p><span class=\"fake\">Log my week</span></p><p style=\"margin:0\">No login. The link is yours alone.</p></div></div>" +
+      '<p>This email arrives every Friday at noon Central.</p><div class="mail"><div class="mailhead"><b>From:</b> Brooks Kelly<br><b>Subject:</b> ' + esc(n) + ", your week " + weekNum() + ' check-in (2 minutes)</div><div class="mailbody"><p>' + esc(n) + ",</p><p>Time to log your week. Eight numbers and three short answers.</p><p><span class=\"fake\">Log my week</span></p><p style=\"margin:0\">It opens your dashboard.</p></div></div>" +
       "<p>The button opens this:</p><h2>My week</h2>" +
       p.rows.map(function (r) { return wk(r.key, r.label, "You committed to " + fmt(r.week)); }).join("") +
       wk("leads", LL, "Your goal needs " + p.leadsWeek + " a week") + wk("pulls", "Credit pulls", "This week") + wk("funded", "Loans funded", "This week") +
       '<h2 style="margin-top:22px">Three short answers</h2>' + tx("win", "1 professional win from this week") + tx("question", "1 question about prospecting, sales or scripting") + tx("struggle", "1 struggle") +
-      '<fieldset class="q"><legend>For this test, show my scorecard as:</legend>' +
+      '<fieldset class="q"><legend>Show the scorecard as:</legend>' +
       '<label class="choice"><input type="radio" name="mode" value="demo"' + (S.demo ? " checked" : "") + "><span>Week 6. Adds five made-up earlier weeks so the pace column has something to show.</span></label>" +
       '<label class="choice"><input type="radio" name="mode" value="first"' + (S.demo ? "" : " checked") + "><span>My first week. Only the numbers I typed above.</span></label></fieldset>" +
       '<div class="errs" id="errs" role="alert" hidden></div>' +
       '<div class="btns"><button class="btn primary" data-act="send">See my scorecard</button><button class="btn" data-act="sampleWeek">Fill in a sample week</button><button class="btn" data-act="toPlan">Back to the plan</button></div>';
   }
   function scoreView() {
-    var a = usingSam() ? SAM : S.a, p = BP.buildPlan(a), n = first(a.name), mgr = first(a.managerName), e = S.entry, L = srcOf(a).leads;
-    var sc = BP.buildScorecard(p, e, S.demo ? BP.demoHistory(p) : []);
+    var a = usingSam() ? SAM : S.a, p = BP.buildPlan(a), n = first(a.name), mgr = first(a.managerName), hist = S.demo ? BP.demoHistory(p) : [];
+    app.innerHTML = '<div class="eyebrow">Example</div><h1>The scorecard</h1>' +
+      "<p>" + esc(n) + ", " + esc(mgr) + " and Brooks see this.</p>" +
+      '<div class="mail"><div class="mailhead"><b>From:</b> Brooks Kelly<br><b>To:</b> ' + esc(a.name) + ". <b>Copies:</b> " + esc(a.managerName) + ", Brooks Kelly<br><b>Subject:</b> " + esc(a.name) + ", week " + (hist.length + 1) + ' scorecard</div><div class="mailbody">' +
+      scoreBody(a, S.entry, hist) + "</div></div>" +
+      '<p class="help">Pace is on the year to date number: 90% or more of the commitment is on pace, 70% to 89% is drifting, under 70% is off pace. Funded loans are measured against the yearly goal of ' + p.loans + " spread over " + BP.WEEKS + ' weeks.' + (S.demo ? " Weeks 1 to 5 here are made up for the test." : "") + "</p>" +
+      '<div class="btns"><button class="btn primary" data-act="toPlan">Back to the plan</button><button class="btn" data-act="editWeek">Change my week</button></div>';
+  }
+  // One week's scorecard. e is that week's check-in, history the earlier ones, oldest first.
+  function scoreBody(a, e, history) {
+    var p = BP.buildPlan(a), n = first(a.name), L = srcOf(a).leads, sc = BP.buildScorecard(p, e, history);
     function of(x, t) { return t > 0 ? fmt(x) + " of " + fmt(t) : fmt(x); }
     function lab(r) { return r.key === "leads" ? cap(L) : r.label; }
     var rows = sc.rows.map(function (r) {
@@ -587,18 +599,13 @@
       '<p class="pbl"><span>Great calls this week</span><b>' + of(gc.week, gc.target) + "</b></p>" + bar(gc.week, gc.target, null, of(gc.week, gc.target) + " great calls this week") +
       '<p class="kv" style="margin-top:12px"><b>Streak:</b> ' + (sc.streak ? "On pace " + pl(sc.streak, "week") + " in a row (90% or more of the calls you committed to)" : "Not on pace yet. A week counts at 90% of its great calls.") + "</p>";
     var top3 = [1, 2, 3].map(function (i) { return a["p" + i + "_what"] ? sentence(a["p" + i + "_what"]).replace(/\.$/, "") + (a["p" + i + "_by"] ? " by " + niceDate(a["p" + i + "_by"]).replace(/, \d{4}$/, "") : "") + "." : ""; }).filter(Boolean).join(" ");
-    app.innerHTML = '<div class="eyebrow">Preview. Coming with the full tool</div><h1>The scorecard email</h1>' +
-      "<p>This goes to " + esc(n) + ", " + esc(mgr) + " and Brooks. In this test it only shows here.</p>" +
-      '<div class="mail"><div class="mailhead"><b>From:</b> Brooks Kelly<br><b>To:</b> ' + esc(a.name) + ". <b>Copies:</b> " + esc(a.managerName) + ", Brooks Kelly<br><b>Subject:</b> " + esc(a.name) + ", week " + sc.weekNum + ' scorecard</div><div class="mailbody">' +
-      '<div class="scroll"><table><thead><tr><th>Activity</th><th>This week</th><th>Month so far</th><th>Year to date</th><th>Pace</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+    return '<div class="scroll"><table><thead><tr><th>Activity</th><th>This week</th><th>Month so far</th><th>Year to date</th><th>Pace</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       yearSoFar + '<p style="margin-top:16px"><b>Hit this week:</b> ' + sc.hits + " of " + sc.hitsOf + ".</p>" +
       (sc.watch ? "<p><b>The one to watch:</b> " + lab(sc.watch) + ", " + of(sc.watch.ytd, sc.watch.ytdTarget) + " for the year. " + sc.watch.status + ".</p>" : "") +
       "<p><b>25-5-1 check:</b> " + fmt(sc.check.calls) + " great calls should bring about " + fmt(sc.check.expectedLeads) + " " + L + ". " + esc(n) + " has logged " + fmt(sc.check.leads) + ".</p>" +
       "<h3>" + esc(n) + "'s week in " + esc(n) + "'s words</h3>" +
       '<p class="kv"><b>Win:</b> ' + esc(e.win) + '</p><p class="kv"><b>Question:</b> ' + esc(e.question) + '</p><p class="kv"><b>Struggle:</b> ' + esc(e.struggle) + "</p>" +
-      (top3 ? '<p class="help" style="margin-top:14px"><b>Top 3:</b> ' + esc(top3) + "</p>" : "") + "</div></div>" +
-      '<p class="help">Preview only. Pace is on the year to date number: 90% or more of the commitment is on pace, 70% to 89% is drifting, under 70% is off pace. Funded loans are measured against the yearly goal of ' + p.loans + " spread over " + BP.WEEKS + ' weeks.' + (S.demo ? " Weeks 1 to 5 here are made up for the test." : "") + "</p>" +
-      '<div class="btns"><button class="btn primary" data-act="toPlan">Back to the plan</button><button class="btn" data-act="editWeek">Change my week</button></div>';
+      (top3 ? '<p class="help" style="margin-top:14px"><b>Top 3:</b> ' + esc(top3) + "</p>" : "");
   }
 
   // The first step (its number in STEPS) that still has something missing, or -1 when every step is complete.
@@ -614,6 +621,7 @@
   function route() {
     var h = location.hash, m = /^#q(\d+)$/.exec(h);
     shown = h;
+    if (BPT.route(h)) return;
     if (h === "#paper") paperView();
     else if (h === "#checkin") checkinView();
     else if (h === "#scorecard") (S.sent ? scoreView : checkinView)();
@@ -691,6 +699,7 @@
     else if (t.name === "mode") S.demo = t.value === "demo";
     else return;
     save();
+    if (!d.e && t.name !== "mode") BPT.touch();
     app.querySelectorAll("[data-live]").forEach(function (el) { el.innerHTML = LIVE[el.getAttribute("data-live")](); });
     // Once the red box is showing, keep it true: fewer things left as they are fixed, gone when none are.
     var eb = document.getElementById("errs");
@@ -730,7 +739,7 @@
         else if (k === "blocks") { normBlocks(); var ch = BP.themeChoices(srcOf(S.a)); S.a.blocks = S.a.blocks.map(function (r, i) { return r.theme ? r : Object.assign({}, r, { theme: ch[i % ch.length], other: "" }); }); }
         else if (k !== "optIn" && (cur == null || String(cur).trim() === "")) S.a[k] = SAM[k]; // never tick the opt in box for someone
       });
-      save(); formView();
+      save(); BPT.touch(); formView();
     },
     back: function () {
       var l = stepList(), i = l.indexOf(S.step), target = "#q" + i; // the step before this one is number i
@@ -792,6 +801,7 @@
       S.sent = true; go("#scorecard");
     }
   };
+  Object.assign(ACT, BPT.ACT);
   app.addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-act]");
     if (!b || !ACT[b.dataset.act]) return;
@@ -801,7 +811,12 @@
   function onNav() { if (location.hash !== shown) safeRoute(); }
   window.addEventListener("popstate", onNav);
   window.addEventListener("hashchange", onNav);
+  BPT.init({ app: app, S: function () { return S; }, save: save, go: go, route: safeRoute, crash: crash, fixUrl: fixUrl, leaveSample: leaveSample, showMissing: showMissing, planHtml: planHtml, scoreBody: scoreBody,
+    esc: esc, fmt: fmt, pl: pl, cap: cap, first: first, chip: chip, leads: function (a) { return srcOf(a).leads; }, ready: function () { return firstIncomplete() < 0; }, clean: function () { cleanSaved(BPS.VERSION); },
+    backup: function () { backupRaw(JSON.stringify(S)); }, // the answers about to be replaced
+    reset: function (all) { S = fresh(); normBlocks(); if (all) { try { localStorage.removeItem(BACKUP); } catch (e) {} } save(); } });
   safeRoute();
+  BPT.start();
 })();
 </script>
 </body>

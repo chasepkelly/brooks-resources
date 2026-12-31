@@ -29,6 +29,7 @@ button{font:inherit;cursor:pointer;touch-action:manipulation}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .linkbtn{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font-weight:600;min-height:44px;text-align:left}
 :focus-visible{outline:3px solid var(--bright);outline-offset:2px}
+#nav{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:flex-end}#nav a{font-weight:700;font-size:15px;padding:10px 0}
 .prog{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:6px 0 22px}
 .prog i{display:block;height:100%;background:var(--bright)}
 .f{margin:0 0 20px}
@@ -172,3 +173,11 @@ h2,h3,.lead25{break-after:avoid}.lead25{break-inside:avoid}.stay,.own{break-befo
 /* iPhones print this page's text about a quarter bigger than a computer does (8 pages instead of 5). Only iOS knows -webkit-touch-callout.
    ponytail: .78 was measured from one iPhone SE print preview. Adjust it here if another iPhone differs. */
 @supports (-webkit-touch-callout:none){@media print{.doc{zoom:.78}}}
+
+/* Dashboard and team list. */
+.people,.said{list-style:none;padding:0;margin:0 0 26px}.person1{border:1px solid var(--line);border-radius:8px;padding:8px 16px 12px;margin:0 0 10px;overflow-wrap:anywhere}
+.person1 p{margin:0 0 6px}.person1 .linkbtn{font-size:18px}.said li{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.weeknav{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 12px}.weeknav h2{margin:0;flex:1 1 auto}@media(max-width:520px){.weeknav .btn{width:auto;flex:1 1 40%}.weeknav h2{flex:1 0 100%;order:-1}}
+.btn:disabled{opacity:.6;cursor:default}
+.weeks td{vertical-align:middle}.weeks .linkbtn{min-width:44px}
+@media(max-width:520px){#nav{flex-wrap:nowrap;gap:14px}#nav a{white-space:nowrap}.brand{letter-spacing:.02em}}
