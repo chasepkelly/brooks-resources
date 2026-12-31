@@ -181,3 +181,4 @@ h2,h3,.lead25{break-after:avoid}.lead25{break-inside:avoid}.stay,.own{break-befo
 .btn:disabled{opacity:.6;cursor:default}
 .weeks td{vertical-align:middle}.weeks .linkbtn{min-width:44px}
 @media(max-width:520px){#nav{flex-wrap:nowrap;gap:14px}#nav .wide{display:none}#nav a{white-space:nowrap}.brand{letter-spacing:.02em}}
+.said1{white-space:pre-line;margin:6px 0}.asked{list-style:decimal;padding-left:22px}.asked p{margin:6px 0}.asked summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.asked ul{list-style:none;padding:0}

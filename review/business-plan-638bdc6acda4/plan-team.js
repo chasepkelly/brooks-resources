@@ -207,13 +207,16 @@
       window.scrollTo(0, 0);
     });
   }
-  function scoreFor(a, weeks) {
+  function worked(weeks) { return weeks.filter(function (w) { return w.entry.off !== true; }); }
+  function scoreFor(a, all) {
+    var weeks = worked(all);
+    if (!weeks.length) return "";
     var last = weeks[weeks.length - 1];
     return '<div class="doc"><h2>' + weekName(last.week_start) + "</h2>" + X.scoreBody(a, last.entry, weeks.slice(0, -1).map(function (w) { return w.entry; })) + "</div>";
   }
   function weekTable(weeks, change) {
     return '<h2>Every week</h2><div class="scroll"><table class="weeks"><thead><tr><th>Week of</th><th>Calls</th><th>Leads</th><th>Funded</th>' + (change ? "<th></th>" : "") + "</tr></thead><tbody>" + weeks.slice().reverse().map(function (w) {
-      return "<tr><td>" + day(w.week_start) + "</td><td>" + X.fmt(+w.entry.v2v || 0) + "</td><td>" + X.fmt(+w.entry.leads || 0) + "</td><td>" + X.fmt(+w.entry.funded || 0) + "</td>" +
+      return "<tr><td>" + day(w.week_start) + "</td>" + (w.entry.off === true ? '<td colspan="3">Off</td>' : "<td>" + X.fmt(+w.entry.v2v || 0) + "</td><td>" + X.fmt(+w.entry.leads || 0) + "</td><td>" + X.fmt(+w.entry.funded || 0) + "</td>") +
         (change ? '<td><button class="linkbtn" data-act="t_week" data-week="' + esc(w.week_start) + '" aria-label="Change the ' + weekName(w.week_start).toLowerCase() + '">Change</button></td>' : "") + "</tr>";
     }).join("") + "</tbody></table></div>";
   }
@@ -221,7 +224,9 @@
     X.leaveSample();
     page(load, function (r) {
       if (reconcile()) { X.go("#choose"); return; }
-      var S = X.S(), sent = r.plan && r.plan.submitted, name = X.first((sent || S.a).name || "");
+      var S = X.S();
+      if (S.wk && r.weeks.some(function (w) { return w.week_start === S.wk.week; })) { S.wk = null; X.save(); } // a change left halfway must not reopen in place of the week that is due
+      var sent = r.plan && r.plan.submitted, name = X.first((sent || S.a).name || "");
       var top = '<div class="eyebrow">' + esc(r.email) + "</div><h1>" + (name === "You" ? "My dashboard" : esc(name) + "'s dashboard") + "</h1>" + (flash ? '<div class="note" role="status"><strong>' + esc(flash) + "</strong></div>" : "");
       flash = "";
       var foot = '<div class="btns"><button class="btn" data-act="toPlan">See my plan</button><button class="btn" data-act="edit">Change my answers</button></div>' +
@@ -239,7 +244,7 @@
           : todo.length ? '<div class="note"><strong>' + (todo.length === 1 ? weekName(todo[0]) + " is not logged yet." : todo.length + " weeks are not logged yet.") + '</strong> It takes about 2 minutes.<div class="btns"><button class="btn primary" data-act="t_week" data-week="' + todo[todo.length - 1] + '">Log my week</button></div></div>'
             : '<div class="note"><strong>You are up to date.</strong> Your next check-in is due Friday at noon Central.</div>') +
         (S.changed ? '<div class="note">You changed your answers after you sent your plan. <button class="linkbtn" data-act="toPlan">See the plan and send the changes</button></div>' : "") +
-        (r.weeks.length ? scoreFor(sent, r.weeks) + weekTable(r.weeks, true) : "") + foot;
+        repliesHtml(r.replies) + (r.weeks.length ? scoreFor(sent, r.weeks) + weekTable(r.weeks, true) : "") + foot;
     });
   }
 
@@ -255,13 +260,14 @@
       choices.sort().reverse();
       var t = r.missing && r.missing.length ? r.missing[r.missing.length - 1] : r.week;
       if (!S.wk || choices.indexOf(S.wk.week) < 0) S.wk = { week: t, e: {} };
-      if (!Object.keys(S.wk.e).length && logged[S.wk.week]) S.wk.e = Object.assign({}, logged[S.wk.week]);
+      if (!Object.keys(S.wk.e).length && logged[S.wk.week] && !logged[S.wk.week].off) S.wk.e = Object.assign({}, logged[S.wk.week]);
       var e = S.wk.e, p = BP.buildPlan(a), L = X.cap(X.leads(a));
       function box(key, label, hint) {
         return '<div class="wk"><label for="e_' + key + '">' + label + "<small>" + hint + '</small></label><input type="number" min="0" step="any" inputmode="decimal" id="e_' + key + '" data-w="' + key + '" value="' + esc(e[key]) + '"></div>';
       }
       X.app.innerHTML = '<div class="eyebrow">About 2 minutes</div><h1>Log my week</h1>' +
-        '<div class="f"><label for="t_week">Which week?</label><select id="t_week">' + choices.map(function (w) { return '<option value="' + esc(w) + '"' + (w === S.wk.week ? " selected" : "") + ">" + weekName(w) + (logged[w] ? " (logged)" : "") + "</option>"; }).join("") + "</select></div>" +
+        '<div class="f"><label for="t_week">Which week?</label><select id="t_week">' + choices.map(function (w) { return '<option value="' + esc(w) + '"' + (w === S.wk.week ? " selected" : "") + ">" + weekName(w) + (logged[w] ? (logged[w].off ? " (off)" : " (logged)") : "") + "</option>"; }).join("") + "</select></div>" +
+        (logged[S.wk.week] ? "" : '<p class="help">On vacation? <button class="linkbtn" data-act="t_off">I was off the ' + weekName(S.wk.week).replace("Week", "week") + "</button> An off week does not count as missed. Your plan already leaves room for 2.</p>") +
         p.rows.map(function (x) { return box(x.key, x.label, "You committed to " + X.fmt(x.week)); }).join("") +
         box("leads", L, "Your goal needs " + X.fmt(p.leadsWeek) + " a week") + box("pulls", "Credit pulls", "This week") + box("funded", "Loans funded", "This week") +
         '<h2 style="margin-top:22px">Three short answers</h2>' +
@@ -281,9 +287,13 @@
     WORDS.forEach(function (x) { if (!String(e[x[0]] || "").trim()) list.push({ label: x[2], anchor: "e_" + x[0] }); });
     X.showMissing(list);
     if (list.length) return;
+    saveWeek(b, e);
+  }
+  function saveWeek(b, e) {
+    var S = X.S();
     wait(b, "Saving...");
     call("check_in", { week: S.wk.week, entry: e }).then(function (r) {
-      if (r.ok) { flash = weekName(S.wk.week) + " is saved."; S.wk = null; X.go("#dashboard", true); return; }
+      if (r.ok) { flash = weekName(S.wk.week) + (e.off ? " is marked as off." : " is saved."); S.wk = null; X.go("#dashboard", true); return; }
       if (r.error === "session") { S.next = "#checkin"; X.save(); X.go("#signin"); return; }
       b.disabled = false; b.textContent = b.dataset.was;
       var box = el("errs"); if (box) { box.hidden = false; box.textContent = sorry(r); }
@@ -295,14 +305,25 @@
     X.leaveSample();
     page(function () { return call("team", week ? { week: week } : {}); }, function (r) {
       if (!me) load();
-      var rows = r.rows, inn = rows.filter(function (x) { return x.checkedIn; }).length, look = rows.filter(function (x) { return x.flags.length; });
+      var rows = r.rows, inn = rows.filter(function (x) { return x.checkedIn; }).length, look = rows.filter(function (x) { return x.flags.length; }), off = rows.filter(function (x) { return x.off; }).length;
       function said(title, k) {
         var l = rows.filter(function (x) { return x[k]; });
         return l.length ? "<h2>" + title + '</h2><ul class="said">' + l.map(function (x) { return "<li><b>" + esc(x.name) + ":</b> " + esc(x[k]) + "</li>"; }).join("") + "</ul>" : "";
       }
+      function asked() {
+        var l = r.asked || [];
+        return l.length ? '<h2>Most asked, with a coaching agenda</h2><p class="help">Topics more than one person raised in the 4 weeks up to this one.</p><ol class="said asked">' + l.map(function (t) {
+          return "<li><b>" + esc(t.title) + "</b> (" + X.fmt(t.people) + " people)<p><b>Agenda:</b> " + esc(t.agenda) + "</p><details><summary>What they said</summary><ul>" +
+            t.said.map(function (x) { return "<li><b>" + esc(x.name) + ":</b> " + esc(x.text) + "</li>"; }).join("") + "</ul></details></li>";
+        }).join("") + "</ol>" : "";
+      }
+      function needs() {
+        var l = rows.filter(function (x) { return x.support; });
+        return l.length ? '<h2>Asked for support, not answered yet</h2><ul class="said">' + l.map(function (x) { return "<li><b>" + esc(x.name) + ":</b> " + esc(x.support) + '<br><button class="linkbtn" data-act="t_open" data-id="' + (+x.personId) + '">Answer ' + esc(X.first(x.name)) + "</button></li>"; }).join("") + "</ul>" : "";
+      }
       function card(x) {
         return '<li class="person1"><div><button class="linkbtn" data-act="t_open" data-id="' + (+x.personId) + '">' + esc(x.name) + "</button>" + (r.everyone && x.manager ? '<span class="help"> Manager: ' + esc(x.manager) + "</span>" : "") + "</div><p>" +
-          (x.checkedIn ? "<b>" + X.fmt(x.calls) + "</b> of " + X.fmt(x.callsGoal) + " great calls this week. " : "") +
+          (x.off ? "Off this week. " : "") + (x.checkedIn ? "<b>" + X.fmt(x.calls) + "</b> of " + X.fmt(x.callsGoal) + " great calls this week. " : "") +
           (x.weeksIn ? "<b>" + X.fmt(x.callsYtd) + "</b> of " + X.fmt(x.callsYtdGoal) + " so far this year. " : "") + "<b>" + X.fmt(x.funded) + "</b> of " + X.fmt(x.loansGoal) + " loans.</p>" +
           "<p>" + X.chip(x.pace) + x.flags.filter(function (f) { return f.indexOf("Calls:") !== 0; }).map(function (f) { return ' <span class="st bad">' + esc(f) + "</span>"; }).join("") + "</p></li>";
       }
@@ -311,17 +332,38 @@
         (!rows.length ? '<div class="note"><strong>No plans yet.</strong> ' + (r.everyone ? "Plans show up here as soon as a loan officer sends one." : "A loan officer shows up here when they send a plan and name you as their manager.") + "</div>"
           : early ? '<div class="note"><strong>' + X.pl(rows.length, "plan") + " in.</strong> Weekly check-ins start the week of " + day(r.firstWeek) + ".</div>"
             : '<div class="weeknav">' + (prev ? '<button class="btn" data-act="t_team" data-week="' + shift(r.week, -7) + '">Earlier week</button>' : "") + "<h2>" + weekName(r.week) + "</h2>" + (next ? '<button class="btn" data-act="t_team" data-week="' + shift(r.week, 7) + '">Later week</button>' : "") + "</div>" +
-              '<p class="lead">' + inn + " of " + rows.length + " checked in." + (look.length ? " " + look.length + (look.length === 1 ? " needs" : " need") + " your attention." : "") + "</p>") +
+              '<p class="lead">' + inn + " of " + (rows.length - off) + " checked in." + (off ? " " + off + " off." : "") + (look.length ? " " + look.length + (look.length === 1 ? " needs" : " need") + " your attention." : "") + "</p>") +
         (rows.length && !early && look.length ? "<h2>Needs your attention</h2>" + '<ul class="people">' + look.map(card).join("") + "</ul>" : "") +
         (rows.length > look.length || early ? "<h2>" + (early ? "Plans" : "Doing well") + '</h2><ul class="people">' + rows.filter(function (x) { return early || !x.flags.length; }).map(card).join("") + "</ul>" : "") +
-        said("Wins to praise", "win") + said("Questions they asked", "question") + said("Where they are struggling", "struggle");
+        needs() + said("Wins to praise", "win") + asked() + said("Questions they asked", "question") + said("Where they are struggling", "struggle");
+    });
+  }
+  // What a manager or Brooks wrote back about "support I need". Everyone on the plan sees all of it.
+  function repliesHtml(list) {
+    return (list || []).map(function (x) {
+      return '<div class="note"><strong>' + esc(x.author_name) + " answered on " + esc(new Date(x.created_at).toLocaleDateString("en-US", { month: "long", day: "numeric" })) + ':</strong><p class="said1">' + esc(x.body) + '</p><p class="help">About: ' + esc(x.ask) + "</p></div>";
+    }).join("");
+  }
+  function sendReply(b) {
+    var S = X.S(), id = +b.dataset.id, text = el("t_text").value, note = el("replyState");
+    if (!text.trim()) { note.textContent = "Type your answer first."; return; }
+    wait(b, "Sending...");
+    call("reply", { personId: id, text: text }).then(function (r) {
+      if (r.error === "session") { S.next = "#person-" + id; X.save(); X.go("#signin"); return; }
+      if (!r.ok || r.failed.length) {
+        note.textContent = r.ok ? "Your answer is saved, but an email did not go out. Press the button to try again." : sorry(r);
+        b.disabled = false; b.textContent = b.dataset.was; return;
+      }
+      S.reply = null; X.save(); flash = "Your answer is sent."; X.route();
     });
   }
   function personView(id) {
     X.leaveSample();
     page(function () { return call("person", { personId: id }); }, function (r) {
-      var last = r.weeks[r.weeks.length - 1];
-      X.app.innerHTML = '<div class="btns noprint"><button class="btn" data-act="t_back">Back to the list</button><button class="btn" data-act="pdf">Print this plan</button></div>' +
+      var last = r.weeks.length, S = X.S(), n = esc(X.first(r.answers.name)), ask = String(r.answers.support || "").trim(), note = flash; flash = "";
+      var support = !ask && !(r.replies || []).length ? "" : '<div class="noprint"><h2>Support ' + n + " asked for</h2>" + (note ? '<div class="note" role="status"><strong>' + esc(note) + "</strong></div>" : "") + repliesHtml(r.replies) +
+        (ask ? "<p>" + esc(ask) + '</p><div class="f"><label for="t_text">Your answer</label><textarea rows="3" maxlength="2000" id="t_text" data-reply="' + id + '">' + esc(S.reply && S.reply.id === id ? S.reply.t : "") + '</textarea></div><div class="btns"><button class="btn primary" data-act="t_reply" data-id="' + id + '">Send my answer</button></div><p class="help" id="replyState" role="status">Emails ' + n + (r.everyone ? "." : ", with a copy to Brooks.") + "</p>" : "") + "</div>";
+      X.app.innerHTML = '<div class="btns noprint"><button class="btn" data-act="t_back">Back to the list</button><button class="btn" data-act="pdf">Print this plan</button></div>' + support +
         (last ? '<div class="noprint">' + scoreFor(r.answers, r.weeks) + weekTable(r.weeks) + "</div>" : '<p class="help noprint">No weekly check-ins yet.</p>') + X.planHtml(r.answers);
     });
   }
@@ -377,6 +419,8 @@
     t_dash: function () { X.go("#dashboard"); },
     t_week: function (b) { X.S().wk = { week: b.dataset.week, e: {} }; X.go("#checkin"); },
     t_log: logWeek,
+    t_off: function (b) { saveWeek(b, { off: true }); },
+    t_reply: sendReply,
     t_team: function (b) { X.go("#team-" + b.dataset.week); },
     t_open: function (b) { X.go("#person-" + b.dataset.id); },
     t_back: function () { if (history.state && /^#team/.test(history.state.from || "")) history.back(); else X.go("#team"); },
@@ -397,7 +441,7 @@
     signedIn: function () { return !!session; },
     init: function (ctx) {
       X = ctx; seen = JSON.stringify(X.S().a); nav();
-      X.app.addEventListener("input", function (ev) { var k = ev.target.dataset.w, S = X.S(); if (k && S.wk) { S.wk.e[k] = ev.target.value; X.save(); } });
+      X.app.addEventListener("input", function (ev) { var k = ev.target.dataset.w, S = X.S(); if (k && S.wk) { S.wk.e[k] = ev.target.value; X.save(); } if (ev.target.dataset.reply) { S.reply = { id: +ev.target.dataset.reply, t: ev.target.value }; X.save(); } });
       X.app.addEventListener("change", function (ev) { if (ev.target.id === "t_week") { var S = X.S(), old = (me && me.weeks || []).some(function (w) { return w.week_start === S.wk.week || w.week_start === ev.target.value; }); S.wk = { week: ev.target.value, e: old ? {} : S.wk.e }; checkinView(); } });
       X.app.addEventListener("keydown", function (ev) { var a = ev.target.dataset && ev.target.dataset.enter; if (a && ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); X.app.querySelector('button[data-act="' + a + '"]').click(); } });
       window.addEventListener("online", push);
